@@ -10,6 +10,7 @@ The person running you wants you to work without stopping. Stop only for the rea
 - **Quote, don't paraphrase,** when a criterion's or requirement's text matters to a choice. Paraphrase drifts, and the drift becomes the spec.
 - **A gate's FAIL is final.** Fix the cause and rerun the gate. Never reword, skip, or work around a gate: the gates are the only part of the process that does not depend on anyone's judgment.
 - **Agents never decide.** Choosing a DEC's option, changing a criterion, changing anything under `docs/`, and changing platform settings need a person. Code that meets an open DEC fails closed (it refuses, or does the least, until the DEC is decided).
+- **Check open decisions before deciding yourself.** In every variant (hotfix stories, spikes, decisions, and other changes included) and at any step, before you decide yourself an item of the kind step 3's "You decide, then log" lists (plumbing, names, the wording of required texts, limits an ADR leaves open), check the open DECs (every DEC that is not `done` or `deferred`). An item that matches an open DEC's option, or otherwise answers an open DEC's question, is not yours to decide: found after step 3, or in a variant that skips step 3, it is a stop under "Stop and ask"; found before or during step 3, it goes into step 3's questions round. Deciding it in passing would settle the DEC without the person seeing it.
 - **Nothing stays only in chat.** Every gap is filed as a ticket, every decision and platform change gets a decision-log entry, and the change request lists them all. Chat is gone after the session; the repository is what the next reader has.
 - **Permission.** Running this playbook is the request to commit, push, open the change request, and (with autonomy `merge`) merge on green, for the ticket it works on. It is not permission for anything in "Stop and ask".
 - **One checkout.** Work in this checkout, on the ticket's own branch. Never create another folder or worktree for the work, and never switch away from uncommitted or unmerged work: the gates read this checkout, and another checkout may hold someone's work in progress.
@@ -109,6 +110,19 @@ Sort everything the ticket leaves open into two kinds.
 - a criterion that depends on a ticket that isn't `done`;
 - a criterion that is ambiguous (two reasonable readings lead to different tests).
 
+Every question of this round follows these parts of `playbooks/define.md`:
+
+- "Check open decisions before recommending" (in "Questioning"): search the decision log and the open DECs before you recommend.
+- From "Decision format": each option lettered, `- (x) …`, with one `For:` and one `Against:` line, and the three rules under its template: "Each option gets one 'For' line and one 'Against' line", "The recommendation compares", and "When the person questions a recommendation".
+
+How those rules fit this round:
+
+- A question that only confirms how to read a criterion lists each reasonable reading as such an option. A question about a criterion that depends on a ticket that isn't `done` lists its real choices (wait for that ticket, split the criterion out, or a stated reading) the same way.
+- A question that is an open DEC gets that DEC's full decision round in define's whole "Decision format", the Defer option and the brief's headings included, so a DEC is decided the same way wherever it comes up.
+- The recommended option still comes first, as above; "The recommendation compares" governs what the recommendation says.
+- Define's round size ("About three questions per round") never applies here: this step asks everything in one round.
+- For every question that is not an open DEC, define's table of small sub-questions and the rest of the template (the Defer option and the brief's headings, the "**Recommendation:**" line among them) do not apply.
+
 If an answer adds or changes behavior, it is a criterion change: draft it in the ticket as `playbooks/define.md` describes, show it, and get a yes before you rely on it.
 
 **You decide, then log.** These go into the decision-log entry you write in step 10:
@@ -117,6 +131,8 @@ If an answer adds or changes behavior, it is a criterion change: draft it in the
 - names;
 - the wording of texts a criterion requires (following the project's style guide, if `## This project` names one);
 - limits an ADR leaves to the implementation.
+
+Before you decide such an item yourself, check the open DECs first. An item that matches an open DEC's option, or otherwise answers an open DEC's question, is not yours: ask it in this questions round instead of deciding it. Such items that come up after step 3 are covered by "Check open decisions before deciding yourself" in "Ground rules".
 
 ### 4. Plan review
 
@@ -198,6 +214,8 @@ Nothing found may stay only in chat.
   - a new DEC (`status: draft`; its options come only from what `docs/` records, otherwise "None recorded");
   - a new SPK, with the next free number in that epic;
   - a note on the later ticket that will close it.
+
+  Write each option of a new DEC in the format `backlog/README.md` sets ("Bodies", Decision): an unindented `- (x) …`, then indented `- For: …` and `- Against: …` lines. Proposals of your own are optional; if you add any, put them after "None recorded. Proposals:", labeled as proposals, in the same format.
 
   Never edit a ticket's criteria or open questions without the person's yes.
 - **Decisions.** Add one entry at the top of `docs/decision-log.md` (`### YYYY-MM-DD — <title>`), shaped like the entries already there. It records who confirmed what, every built behavior the ticket left open, the new user-visible texts, the test changes, and the filed gaps.
@@ -305,7 +323,7 @@ A spike investigates; it does not ship behavior.
 1. Create the spike's branch (its file name, lowercased) and claim it as in step 5.
 2. Read the goal and the "Done when" list. Investigate read-only, unless the spike allows otherwise.
 3. Record the findings under `## Findings`. A finding that changes a requirement goes to the person as a proposed `docs/` change (`playbooks/define.md`, mode `change`); never apply it on your own.
-4. File the follow-ups (DECs, SPKs, draft stories or tasks) and set the spike to `done`.
+4. File the follow-ups (DECs, SPKs, draft stories or tasks) and set the spike to `done`. A follow-up DEC's options come only from what `docs/` records, otherwise "None recorded", and each option, and each proposal after "None recorded. Proposals:", is written as in step 10: `- (x) …` with indented `- For:` and `- Against:` lines.
 5. Open the change request with `## Ticket` starting `None. Spike SPK-…: …` (only story and task change requests carry the ticket checks), write and commit the record, and merge as in step 12.
 
 ### Decisions (DEC)
@@ -379,7 +397,7 @@ Never pass your reasoning, your conclusions, or what you expect it to find. Its 
 Stop, ask the person, and wait when you meet any of these:
 
 - a checkout with uncommitted changes, or on a branch whose work isn't merged;
-- a DEC option to choose;
+- a DEC option to choose, or any answer to an open DEC's question, listed or not;
 - a criterion that is ambiguous, contradicts the plan, or depends on a ticket that isn't done;
 - behavior a user would notice that no criterion, requirement, or accepted ADR settles;
 - any change under `docs/`, or to a ticket's criteria or open questions;
@@ -398,6 +416,9 @@ Stop, ask the person, and wait when you meet any of these:
 How to stop:
 
 - **Ask everything open in one round,** each question with your recommendation first. Several small rounds cost the person more than one complete one.
+- **Every question follows step 3's questions-round rules as a whole,** in every variant and at any step: each option lettered with its For and Against lines, each reasonable reading of an ambiguous criterion listed as such an option, and a question that is an open DEC given that DEC's full decision round.
+- **A question with nothing to choose between** (a location, a credential, an approval) needs only define's "Check open decisions before recommending" and, when the person questions your recommendation, the rule to re-evaluate it and say what you missed, or that nothing changed and why.
+- **A yes on a drafted change** to `docs/`, to criteria, or to open questions is a choice between the draft and leaving things as they are, so it gets its options too. An approval is only the supervised approval of an already-reviewed plan or tests.
 - **Commit and push before you wait,** and note in the draft change request what is waiting, so the work survives the session.
 - **Headless:** print the questions and stop.
 
