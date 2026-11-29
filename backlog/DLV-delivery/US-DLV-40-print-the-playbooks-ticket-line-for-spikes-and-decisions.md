@@ -7,8 +7,9 @@ source_reqs: [DLV-R50]
 blocked_by: [US-DEF-33]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-11-26
+replaces: [US-DLV-04/AC2, US-DLV-04/AC3, US-DLV-04/AC4]
 ---
 
 As an agent delivering a spike or a decision, I want the change-request skeleton to carry the Ticket line the playbook asks for, so that I do not have to rewrite it.
