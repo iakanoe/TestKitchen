@@ -1,4 +1,4 @@
-"""US-DLV-39: release notes leave out adopted tickets on every path (DLV-R49; DEC-DLV-02, option (b)).
+"""US-DLV-39: release notes leave out adopted tickets on every path (DLV-R49; decision log, "Release notes leave out adopted tickets").
 
 `adopt` records behavior that existed before the backlog did, as done tickets marked
 `adopted: true`. Release notes list delivered changes only, so those tickets never appear,

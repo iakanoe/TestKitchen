@@ -964,7 +964,8 @@ def outcome(t):
 def cmd_release_notes(p, slice_=None):
     bl, cfg = p.backlog, p.cfg
     # Adopted tickets record behavior that existed before the backlog did, not a delivered change, so
-    # they are left out here, before any path chooses (DLV-R49; DEC-DLV-02 option (b); US-DLV-39).
+    # they are left out here, before any path chooses (DLV-R49; US-DLV-39; decision log, "Release notes
+    # leave out adopted tickets"). No decision ID: installed projects scan this file for decision mentions.
     done = [t for t in bl.tickets.values()
             if t.type in bc.WITH_CRITERIA and t.status == "done" and t.fm.get("adopted") is not True]
     if slice_:
