@@ -56,7 +56,7 @@ python3 scripts/deliver.py release-notes          # tickets delivered since the 
 python3 scripts/deliver.py release-notes v1       # done tickets in release slice v1
 ```
 
-Markdown on stdout: stories listed by their "so that …" outcome with their IDs, grouped under their epic; tasks and hotfixes under "Other changes". It never invents text: what it prints comes from the tickets.
+Markdown on stdout: stories listed by their "so that …" outcome with their IDs, grouped under their epic; tasks and hotfixes under "Other changes". Tickets marked `adopted: true` are always left out, since they record behavior that existed before the backlog, not a delivered change. It never invents text: what it prints comes from the tickets.
 
 ## Other days
 

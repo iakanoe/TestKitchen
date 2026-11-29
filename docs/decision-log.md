@@ -2,6 +2,16 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-11-29 — How US-DLV-39 was delivered
+
+- Decision: `deliver.py release-notes` drops tickets marked `adopted: true` from the done list before any path chooses (slice, since the last tag, no tag), so all four criteria come from one filter; `adopted` is read with `is True`, as elsewhere in the scripts. `guide/workflow.md` says adopted tickets are always left out. The ticket's Notes listed US-DLV-21/AC1, AC3, AC4 "to become a `replaces:` field once US-DEF-33 is delivered" (owner's yes in the entry closing DEC-DEF-04); US-DEF-33 being done, the claim commit added the field and the capture crossed the three criteria out in US-DLV-21, the one edit a done ticket allows. The leftover local branch `us-dlv-39-…` (no commits of its own, never pushed, no change request) was moved to the default branch's tip and reused.
+- Test changes: the frozen test file's docstring named the decided DEC by ID, which `backlog_check.py` reads as an open-decision seam ("is decided; revisit this seam"); it now cites the decision-log entry. No assertion changed.
+- Code comment: the shipped script cites the requirement and the decision-log title, never a decision ID, because projects whose code globs cover the installed scripts check that every decision ID mentioned exists (the first final review's CRITICAL).
+- Noted, not applied: the `release-notes` line in `template/AGENTS.md.tmpl`'s command list ("markdown from done stories") does not say adopted tickets are left out; it is a one-line summary and stays true of what is printed, and changing it would touch the installed `AGENTS.md`, which asks the person.
+- Why: DLV-R49 and "Release notes leave out adopted tickets" fix the behavior; the rest are the agent's plumbing and wording choices.
+- Decided by: the delivering agent, under DLV-R49 as decided by Ianick Noejovich.
+- Recorded in: US-DLV-39, US-DLV-21; `template/scripts/deliver.py`; `guide/workflow.md`.
+
 ### 2026-11-29 — How delivery words waiting for reviews
 
 - Decision: TASK-DLV-05 wrote DLV-R61 and DLV-R64 into `template/playbooks/deliver.md` (installed into `playbooks/deliver.md` by `init.py update`): a paragraph at the end of "Reviews" says to wait for each review's report before the next step, what may and may not be done meanwhile, and why (AC1); step 6 item 3 reruns `gate red` and the tests review until no CRITICAL finding is left, before the supervised approval and the freeze commit, saying a wrong fix is hard to undo once frozen (AC2); step 6's "Done when" row says no CRITICAL finding of the tests review is left (AC3). Steps 6 and 9 now point to "Reviews" as step 4 does, so the wait rule is seen from every review (the plan review's suggestion). No gaps were filed and no tests changed (an untestable task, DLV-R37).

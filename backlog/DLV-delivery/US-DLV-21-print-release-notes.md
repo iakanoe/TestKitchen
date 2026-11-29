@@ -15,10 +15,10 @@ As a person releasing the product, I want `deliver.py release-notes` to list the
 
 ## Acceptance criteria
 
-- AC1: Given releases are on and a listed slice, when `deliver.py release-notes <slice>` runs, then it prints `# Release notes: <slice>` and the done stories and tasks whose `release` is that slice.
+- AC1: (removed 2026-11-29, replaced by US-DLV-39)
 - AC2: Given a slice argument while `kitchen.yml` lists no releases, or a slice not in the list, when `deliver.py release-notes` runs, then it fails saying there are no slices or that the slice is not in the releases.
-- AC3: Given no slice argument and a git tag, when `deliver.py release-notes` runs, then it prints `# Release notes since <tag>` and the done stories and tasks whose delivery record (including a `-cr<n>` one) was added since the last tag.
-- AC4: Given no slice argument and no git tag, when `deliver.py release-notes` runs, then it prints `# Release notes` and every done story and task.
+- AC3: (removed 2026-11-29, replaced by US-DLV-39)
+- AC4: (removed 2026-11-29, replaced by US-DLV-39)
 - AC5: Given chosen tickets, when `deliver.py release-notes` prints them, then each story appears as `- <its "so that" outcome, capitalized, or its title>. (<ID>)` under a heading with its epic's title, and tasks and hotfix stories appear as `- <title> (<ID>)` (adding `, hotfix`) under `## Other changes`.
 - AC6: Given no ticket is chosen, when `deliver.py release-notes` runs, then it prints the heading and `No changes.`.
 
