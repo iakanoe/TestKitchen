@@ -7,7 +7,7 @@ source_reqs: [DLV-R49]
 blocked_by: [US-DEF-33]
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-11-26
 replaces: [US-DLV-21/AC1, US-DLV-21/AC3, US-DLV-21/AC4]
 ---
@@ -24,7 +24,7 @@ As a project maintainer, I want release notes to list only delivered changes, so
 ## Notes
 
 - Implements DEC-DLV-02, option (b), decided 2026-11-25 by Ianick Noejovich. The slice refusals (US-DLV-21/AC2), the layout (US-DLV-21/AC5), and "No changes." for an empty selection (US-DLV-21/AC6) stay as US-DLV-21 records them.
-- Replaces (to become a `replaces:` field once US-DEF-33 is delivered): US-DLV-21/AC1, US-DLV-21/AC3, US-DLV-21/AC4, which list adopted tickets. AC1 to AC3 restate what those criteria say about the headings and the non-adopted tickets, because that part stays true and must not lose its criterion when they are crossed out.
+- Replaces US-DLV-21's AC1, AC3, and AC4, which listed adopted tickets (the `replaces:` field, added at delivery once US-DEF-33 was done; crossed out in US-DLV-21 on 2026-11-29). AC1 to AC3 restate what those criteria say about the headings and the non-adopted tickets, because that part stays true and must not lose its criterion when they are crossed out.
 
 ## Open questions
 
