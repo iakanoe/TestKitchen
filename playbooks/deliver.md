@@ -59,7 +59,7 @@ With `/deliver all`, once a decision or refinement has reached the default branc
 | 3. Questions | Every question answered or filed |
 | 4. Plan review | No CRITICAL finding left (and, if supervised, the plan approved) |
 | 5. Claim | Ticket `in-progress`, branch pushed, draft change request open |
-| 6. Tests first | `gate red` passes, tests reviewed, tests frozen |
+| 6. Tests first | `gate red` passes, no CRITICAL finding of the tests review left, tests frozen |
 | 7. Implement | Tests pass |
 | 8. Check | `deliver.py check` passes |
 | 9. Final review | Tally shows `CRITICAL: 0` |
@@ -156,7 +156,7 @@ Open a draft change request with the body file as its description (see "Host com
 
 1. Write the tests that prove each live criterion, through the interfaces users and callers use. Tag every test name with its criterion, in either form: `[US-PAY-03/AC2]` or `us_pay_03_ac2` (see `backlog/README.md`). Every live criterion needs at least one tagged test.
 2. Run `python3 scripts/deliver.py gate red <ID>`. It must print `PASS`: each live criterion has tagged tests that ran, and at least one of them fails. A test that fails because of a typo, a missing import, or a broken fixture doesn't count: read each failure and make sure it is the missing behavior. Tests must fail one by one, not all at once while the file loads or compiles: a load error hides the tags, and stub code added to get past it changes code before the freeze, which `gate pr` refuses. Test Kitchen's guide shows how for each runner: https://github.com/iakanoe/TestKitchen/blob/v0.1.0/guide/test-runners.md.
-3. Run the reviewer in `tests` mode, and fix what it finds (then run `gate red` again).
+3. Run the reviewer in `tests` mode (see "Reviews"), and fix what it finds. Then run `gate red` and the tests review again, until no CRITICAL finding is left, before the approval in item 4 and the freeze commit in item 5: a wrong fix to a test is hard to undo once it is frozen.
 4. With autonomy `supervised`, show the tests to a person and wait for their approval. Add `Tests approved by: <name>` to `## Plan`.
 5. Commit only test files (files matching `tests` in `kitchen.yml`), with exactly this message:
 
@@ -200,7 +200,7 @@ python3 scripts/deliver.py check
 ### 9. Final review
 
 1. Update the project's READMEs and in-code documentation first, and commit every file matching `code` or `tests`: any later change to those files fails `gate pr` until it is reviewed again. From step 10 on, touch only `backlog/`, `docs/`, and other files outside `code` and `tests`.
-2. Run the reviewer in `diff` mode, and handle each finding:
+2. Run the reviewer in `diff` mode (see "Reviews"), and handle each finding:
    - CRITICAL: fix it.
    - WARNING: fix it, or file it as a gap and justify it.
    - SUGGESTION: fix it, file it, or note it.
@@ -391,6 +391,8 @@ Each review runs in a fresh context: in Claude Code the `ticket-reviewer` subage
 - what to review: the plan text, the test file paths, or the diff range (`origin/<default>...HEAD`).
 
 Never pass your reasoning, your conclusions, or what you expect it to find. Its report goes into the change request as it is, with what you did about each finding.
+
+After running a review (plan, tests, or diff), wait for its report before the next step. While it runs, you may read files and run read-only checks, but do not edit repository files, run `init.py update`, claim, or commit. Work drafted before the report tends to be checked against the draft instead of against the findings, and is wasted when the report has a CRITICAL.
 
 ## Stop and ask
 
