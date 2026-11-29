@@ -7,8 +7,9 @@ source_reqs: [DLV-R49]
 blocked_by: [US-DEF-33]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-11-26
+replaces: [US-DLV-21/AC1, US-DLV-21/AC3, US-DLV-21/AC4]
 ---
 
 As a project maintainer, I want release notes to list only delivered changes, so that behavior recorded by adopt never reads as part of a release.
