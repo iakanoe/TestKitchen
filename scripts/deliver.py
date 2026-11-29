@@ -963,7 +963,10 @@ def outcome(t):
 
 def cmd_release_notes(p, slice_=None):
     bl, cfg = p.backlog, p.cfg
-    done = [t for t in bl.tickets.values() if t.type in bc.WITH_CRITERIA and t.status == "done"]
+    # Adopted tickets record behavior that existed before the backlog did, not a delivered change, so
+    # they are left out here, before any path chooses (DLV-R49; DEC-DLV-02 option (b); US-DLV-39).
+    done = [t for t in bl.tickets.values()
+            if t.type in bc.WITH_CRITERIA and t.status == "done" and t.fm.get("adopted") is not True]
     if slice_:
         if not cfg.releases:
             raise Stop("kitchen.yml lists no releases, so there are no slices")
