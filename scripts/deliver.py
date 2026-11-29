@@ -316,14 +316,19 @@ def cmd_context(p, tid):
 
 def cmd_pr_body(p, tid):
     t = p.ticket(tid)
+    if t.type == "epic":
+        # An epic is not delivered; its tickets are (DLV-R50; the playbook's "Commands" table).
+        raise Stop(f"{tid} is an epic: an epic is not delivered; deliver its tickets")
     reqs = ", ".join(t.list("source_reqs")) or "none"
     if t.type in bc.WITH_CRITERIA:
         ticket = f"{tid} {t.title} (requirements {reqs}). Status: `{t.status}`." + (" Hotfix." if t.fm.get("hotfix") else "")
         rows = "\n".join(f"| {tid}/AC{n} | |" for n in t.live())
         plan = f"| Criterion | Tests |\n| --- | --- |\n{rows}\n\nConstrained by:"
     else:
-        # Only stories and tasks make ticket change requests; the rest record their work.
-        ticket = f"None. Delivers {tid} {t.title}."
+        # Only stories and tasks make ticket change requests; a spike or a decision records its work under the
+        # Ticket line its playbook variant asks for, so `gate pr` treats it as a non-ticket change request
+        # (DLV-R50; decision log, "pr-body prints the playbook's Ticket line per type").
+        ticket = f"None. Spike {tid}: {t.title}." if t.type == "spike" else f"None. Decides {tid}: {t.title}."
         plan = "None."
     if p.cfg.autonomy == "supervised":
         plan += "\n\nPlan approved by: \nTests approved by: "
