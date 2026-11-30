@@ -15,7 +15,7 @@ As a reviewer or CI job, I want `gate pr` to refuse a change request that delive
 
 ## Acceptance criteria
 
-- AC1: Given a ticket change request whose ticket lists `replaces:` and whose replaced criteria are each `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` at `--head`, when `deliver.py gate pr` runs, then it prints `PASS pr: <ID>` and exits 0, where the `<ID>` in each `replaced by <ID>` is the delivered ticket's own ID.
+- AC1: Given a ticket change request whose ticket lists `replaces:`, when `deliver.py gate pr` runs, then it prints `PASS pr: <ID>` and exits 0 when each replaced criterion is `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` at `--head`, where `<ID>` is the delivered ticket's own ID; a replaced criterion crossed out any other way at `--head` (naming another ticket, or giving another reason) makes it print `FAIL <done ID>/AC<n> is crossed out but not as replaced by <ID>: cross it out as (removed YYYY-MM-DD, replaced by <ID>)` naming that criterion, and exit 1.
 - AC2: Given the same change request with one replaced criterion still live at `--head`, when `deliver.py gate pr` runs, then it prints `FAIL <ID>/AC<n> is replaced but still live: cross it out as (removed YYYY-MM-DD, replaced by <ID>)` naming that criterion, where `<ID>` in `replaced by <ID>` is the delivered ticket's ID, and exits 1.
 
 ## Notes
