@@ -20,7 +20,7 @@ As an agent delivering a ticket, I want the change-request skeleton to hold ever
 
 ## Notes
 
-- Adopted 2026-11-29: the behavior predates the backlog (US-DLV-04, adopted 2026-11-25). These were US-DLV-40's AC4 and AC5, the part of US-DLV-04/AC2 and AC4 that stays true once US-DLV-40 refuses epics; moved here because a criterion that already holds cannot pass `gate red`. Confirmed by Ianick Noejovich (decision log, "Criteria that already hold move to an adopted story").
+- Adopted 2026-11-29: the behavior predates the backlog (US-DLV-04, adopted 2026-11-25). These were US-DLV-40's AC4 and AC5, the part of US-DLV-04's AC2 and AC4 that stays true once US-DLV-40 refuses epics; moved here because a criterion that already holds cannot pass `gate red`. Confirmed by Ianick Noejovich (decision log, "Criteria that already hold move to an adopted story").
 - Tagged tests: `tests/test_dlv_pr_body_sections.py`.
 
 ## Open questions
