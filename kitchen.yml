@@ -4,7 +4,9 @@ tests: ["tests/**"]   # required: globs of test files (and their helpers)
 code: ["init.py", "template/scripts/**", "template/claude/hooks/**"]   # required: globs of product code
 test_command: "python3 -m pytest {files} -q --junitxml={report}"   # required: runs the given test files ({files}) and writes JUnit XML to {report}
 # check_command: "npm run lint && npm run typecheck"   # optional: replaces the default full test run in `deliver.py check`
-# verify: "Open the staging site and try the new behavior."   # optional: plain words; missing → "not verified after deploy"
+# This project ships init.py and template/, not a site, so a merged change is tried on a fresh install of main;
+# the guard probe unsets KITCHEN_GUARD_SANDBOX, which turns every ask into an allow (decision log: "How this project verifies a delivery").
+verify: "On the updated main, make an empty git repository with one commit in a new temporary folder DIR and install into it from this checkout: python3 init.py install --source . --target DIR --yes --tests 'tests/**' --code 'src/**' --test-command 'python3 -m pytest --junitxml={report}'. Run python3 init.py doctor --target DIR and expect 0 failed. Then try the change in DIR: for a guard change, pipe a PreToolUse payload ({\"tool_name\": \"Bash\", \"tool_input\": {\"command\": <a command from the criteria>}, \"cwd\": DIR}) into DIR/.claude/hooks/guard.py with KITCHEN_GUARD_SANDBOX unset and CLAUDE_PROJECT_DIR=DIR, and check the decision it prints; for an install or script change, run the changed command in DIR. Finally run python3 init.py update --source . --dry-run here and expect no file to be added or updated."   # optional: plain words; missing → "not verified after deploy"
 host: github   # optional: github | gitlab | manual; set by init.py --host
 # autonomy: merge   # optional: merge (agent merges on green) | pr (a person merges) | supervised (a person also approves plan and tests)
 # split_threshold: 6   # optional: refine flags stories with more live criteria than this
