@@ -54,6 +54,7 @@ CLEAN = [
     "git apply --check --numstat fix.diff",
     "patch --dry-run -p1 < fix.diff",
     "git apply --check -- fix.diff",
+    "git apply --check --no-add fix.diff",  # a --no- option that does not turn apply on
     "git apply --check fix.diff && patch --dry-run -p1 < fix.diff",
 ]
 WRITES_AGAIN = [
@@ -64,6 +65,10 @@ WRITES_AGAIN = [
     "git apply --stat --app fix.diff",
     "git apply --stat fix.diff --apply",    # git reads options after the file too
     "git apply --check fix.diff --apply",
+    "git apply --stat --no-stat fix.diff",  # a negated option turns apply back on (found by the diff review)
+    "git apply --check --no-check fix.diff",
+    "git apply --numstat --no-numstat fix.diff",
+    "git apply --check --no-ch fix.diff",
 ]
 LOOKS_LIKE_A_FLAG = [
     "git apply -- --check",                 # a file named --check, not the option

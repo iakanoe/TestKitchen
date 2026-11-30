@@ -1299,7 +1299,9 @@ def guard_unseen(cmd):
         return
     words, name = cmd.words, base(cmd.words[cmd.prog])
     if name == "patch":
-        # `patch --dry-run` writes nothing; any other form, `patch -p1 < fix.diff` included, asks.
+        # `patch --dry-run` writes nothing to the files it patches; any other form, `patch -p1 < fix.diff`
+        # included, asks. (`-o <file>` still writes its output file with `--dry-run`; a protected one
+        # asks through guard_writes, and AC2 allows the form otherwise.)
         if "--dry-run" not in option_words(words[cmd.prog + 1:], PATCH_VALUE_OPTIONS):
             ask(UNSEEN_REASON)
     elif name == "git":
@@ -1311,7 +1313,12 @@ def guard_unseen(cmd):
             # `--check`, `--stat`, and `--numstat` turn apply off, but `--apply` after them turns it on
             # again (git-apply documentation); an abbreviated `--check` is not recognized, so it asks.
             applies = any(is_long_option(w, "--apply", 4) for w in opts)
-            if applies or not APPLY_READ_ONLY & set(opts):
+            # `--no-stat`, `--no-check`, `--no-numstat` (and their abbreviations) turn those off again, so
+            # `--stat --no-stat` applies the patch; any such negation asks. Other `--no-` options
+            # (`--no-add`) do not turn apply back on.
+            negated = any(w.startswith("--no-") and any(n.startswith(w[5:]) for n in ("check", "stat", "numstat"))
+                          for w in opts)
+            if applies or negated or not APPLY_READ_ONLY & set(opts):
                 ask(UNSEEN_REASON)
         elif words[si] == "reset":
             if any(is_long_option(w, "--hard", 3) for w in option_words(words[si + 1:], set())):
