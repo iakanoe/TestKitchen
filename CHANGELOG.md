@@ -14,6 +14,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 - The guard asks about every later shell write after a `cd` it cannot follow: `cd -`, `popd`, or a `cd` inside a subshell `( )`, a group `{ }`, a `-c` script of a shell, a `$(…)` or backtick substitution, or a pipeline stage (`|`, `|&`) or background command, as it already did after a `cd` to a folder known only at run time (GRD-R32, US-GRD-11).
 - The guard asks about a git setting change only when git's subcommand, found after git's global options, is `config`. A `config` file or folder name (`git add config`, `git log -- config`) or the value of a global option (`git -C config status`) no longer asks as one; every `git config` write still asks, `git -C <folder> config …` included (GRD-R27, DEC-GRD-02, US-GRD-12).
 - The guard denies, instead of asking, a `gh api graphql` call with the `deleteRef` mutation, sandbox mode included, like the REST calls that write git refs; its denial text now says "merges, moves, or deletes a branch". `updatePullRequestBranch` and other graphql mutations still ask, and a mutation passed from a file (`-F query=@file`, `--input`) still asks (GRD-R28, DEC-GRD-03, US-GRD-13).
+- The guard asks before `git apply`, `patch`, and `git reset --hard`, in every project with or without a `kitchen.lock`, since they may change protected files through a patch or the history, which it cannot read. `git apply` with `--check`, `--stat`, or `--numstat` and without `--apply`, and `patch --dry-run`, write nothing and stay allowed; `--apply` added to them asks (GRD-R33, DEC-GRD-04, US-GRD-14).
 - The `/define` skill tells the agent to read `playbooks/define.md` in full first, then `backlog/README.md` and `AGENTS.md`, with the file-read tool, one file per call, never combined with other commands in one shell call, so a combined call no longer overflows into a saved file that is read twice.
 
 ### Fixed
@@ -26,6 +27,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 - After updating, a call that writes after one of those `cd`s now asks, even to a folder that is not protected, for example `(cd /tmp; echo x > notes.txt)`. Write before the `cd`, or use a plain `cd` to a known folder.
 - After updating, commands that only mention a `config` file or folder, such as `git add config`, no longer ask. Nothing to do; `git config` itself asks as before.
 - After updating, a `gh api graphql` call with `deleteRef` is refused, even with `KITCHEN_GUARD_SANDBOX=1`. Delete a branch yourself, outside the agent.
+- After updating, `git apply`, `patch`, and `git reset --hard` ask. Run them yourself, or use the read-only forms (`git apply --check`, `patch --dry-run`) to look first.
 - After updating, steps a subagent ran that the guard asks about (protected edits, git settings, host writes, force pushes) are refused in the subagent; run them from the main session, where you are asked.
 - After updating, `--gaps` may list new lines for projects that never filled `docs/product.md`, defined no requirements, or gave no epic `code:` globs. Close them with `/define` (`new`, `adopt`, or `sweep`).
 

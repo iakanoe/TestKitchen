@@ -52,6 +52,9 @@ Elsewhere in the shell:
   command naming `.git`, `.gitconfig`, `.config/git`, `.config/gh`, `.config/glab-cli`, or a
   host token. A git alias (matched in any case, as git does) asks, or is denied when it
   pushes, merges, or runs a shell.
+- `git apply`, `patch`, and `git reset --hard` ask, with or without a lock: a patch's file names and
+  the history are targets the guard cannot read. `git apply` with `--check`, `--stat`, or `--numstat`
+  and no `--apply`, and `patch --dry-run`, write nothing and stay allowed.
 - A command that writes a protected path (below) asks: redirects (`>`, `1>`, `&>`, `>|`, …;
   not `>&N` or `/dev/null`), and the files writing programs name (`tee`, `cp`, `mv`, `rm`,
   `sed -i`, `perl -i`, `find -delete`, `curl -o`, `tar -x -C`, `git clean`/`checkout`, …),
@@ -1256,6 +1259,65 @@ def guard_git(cmd, aliases):
             ask(f"`git … {w}` may run a git alias, which the guard can't read; a person approves it.")
 
 
+# Commands that may change protected files through targets the guard cannot read: a patch's own
+# file names (`git apply`, `patch`) and the history (`git reset --hard`). They ask in every
+# project, lock or not, because the guard has no list of targets to check (GRD-R33, DEC-GRD-04
+# option a, US-GRD-14/AC1). The forms that cannot write stay allowed (AC2).
+UNSEEN_REASON = ("`git apply`, `patch`, and `git reset --hard` may change protected files through a patch or the "
+                 "history, which the guard cannot read; a person approves it.")
+# Options that take the next word as their value, so that word is a file or text, never a flag.
+PATCH_VALUE_OPTIONS = {"-i", "--input", "-d", "--directory", "-o", "--output", "-r", "--reject-file", "-B",
+                       "--prefix", "-Y", "--basename-prefix", "-z", "--suffix", "-V", "--version-control", "-F",
+                       "--fuzz", "-D", "--ifdef", "-g", "--get", "-p", "--strip", "-x", "--debug"}
+APPLY_VALUE_OPTIONS = {"--directory", "--include", "--exclude", "--whitespace"}
+APPLY_READ_ONLY = {"--check", "--stat", "--numstat"}
+
+
+def option_words(args, value_options):
+    """The words of `args` that can be options: those before a bare `--`, minus the value of an option
+    that takes one (`patch -i --dry-run` reads a file named `--dry-run`)."""
+    out, skip = [], False
+    for a in args:
+        if skip:
+            skip = False
+        elif a == "--":
+            break
+        else:
+            out.append(a)
+            skip = a in value_options
+    return out
+
+
+def is_long_option(word, name, shortest):
+    """git takes unambiguous abbreviations of long options: `--ap` runs `--apply`, `--h` runs `--hard`.
+    `shortest` is the shortest prefix git still reads as `name` (tried with git 2.39)."""
+    return len(word) >= shortest and name.startswith(word)
+
+
+def guard_unseen(cmd):
+    if cmd.prog >= len(cmd.words):
+        return
+    words, name = cmd.words, base(cmd.words[cmd.prog])
+    if name == "patch":
+        # `patch --dry-run` writes nothing; any other form, `patch -p1 < fix.diff` included, asks.
+        if "--dry-run" not in option_words(words[cmd.prog + 1:], PATCH_VALUE_OPTIONS):
+            ask(UNSEEN_REASON)
+    elif name == "git":
+        si = git_subcommand(words, cmd.prog + 1)
+        if si is None:
+            return
+        if words[si] == "apply":
+            opts = option_words(words[si + 1:], APPLY_VALUE_OPTIONS)
+            # `--check`, `--stat`, and `--numstat` turn apply off, but `--apply` after them turns it on
+            # again (git-apply documentation); an abbreviated `--check` is not recognized, so it asks.
+            applies = any(is_long_option(w, "--apply", 4) for w in opts)
+            if applies or not APPLY_READ_ONLY & set(opts):
+                ask(UNSEEN_REASON)
+        elif words[si] == "reset":
+            if any(is_long_option(w, "--hard", 3) for w in option_words(words[si + 1:], set())):
+                ask(UNSEEN_REASON)
+
+
 ASK_COMMANDS = [
     # A token in a command bypasses the CLIs' own sign-in, and can leak into logs.
     (re.compile(r"\b(?:GH|GITHUB|GH_ENTERPRISE|GITHUB_ENTERPRISE|GITLAB|GITLAB_ACCESS|GL|OAUTH|CI_JOB)_TOKEN\b"
@@ -1432,6 +1494,7 @@ def guard_bash(command, cwd, root, k, lock):
     for cmd in cmds:
         guard_host(cmd)
         guard_git(cmd, aliases)
+        guard_unseen(cmd)
     words = " ".join(w for cmd in cmds for w in cmd.words)
     for pattern, what in ASK_COMMANDS:
         if pattern.search(command) or pattern.search(words):
