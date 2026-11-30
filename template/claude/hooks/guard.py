@@ -55,7 +55,9 @@ Elsewhere in the shell:
 - A command that writes a protected path (below) asks: redirects (`>`, `1>`, `&>`, `>|`, …;
   not `>&N` or `/dev/null`), and the files writing programs name (`tee`, `cp`, `mv`, `rm`,
   `sed -i`, `perl -i`, `find -delete`, `curl -o`, `tar -x -C`, `git clean`/`checkout`, …),
-  resolved against the call's folder and followed through `cd`; so does code run by a shell
+  resolved against the call's folder and followed through `cd` (after `cd -`, `popd`, or a `cd`
+  in a subshell, group, `-c` script, `$(…)`, or pipeline stage, the folder is unknown and every
+  later write asks); so does code run by a shell
   or interpreter that names a protected path or runs inside a protected folder. Reading
   stays free, and a heredoc for `cat` is data.
 
@@ -555,6 +557,14 @@ class Cmd:
         self.prog = 0        # index of the program word, after assignments and wrappers (env, xargs, …)
         self.indirect = False  # runs other text as commands: a shell, eval, a wrapper, find -exec, inline code
         self.code = False    # a shell or interpreter running code given inline or on stdin
+        # Runs where a `cd` does not carry on to the commands after it, or where the guard cannot
+        # tell: inside `( )` or `{ }`, as a pipeline stage, in the background, in a `-c` script, or
+        # in a `$(…)`, backtick, or `<(…)` text. guard_writes treats the folder as unknown after
+        # such a `cd` (GRD-R32, US-GRD-11).
+        self.sub = False
+        # The texts of the `$(…)`/backtick commands inside this command's words, kept with their
+        # owner so analyze() reads them right after it and the order of `cd`s and writes holds.
+        self.subs = []
 
 
 ANSI_SIMPLE = {"a": "\a", "b": "\b", "e": "\x1b", "E": "\x1b", "f": "\f", "n": "\n", "r": "\r", "t": "\t",
@@ -679,9 +689,14 @@ WRITE_REDIRECTS = {">", ">>", ">|", "&>", "&>>", "<>"}
 
 
 def lex(s):
-    """Split shell text into simple commands (Cmd) and the texts of `$(…)`/backtick commands inside it."""
-    cmds, nested, heredocs = [], [], []
-    state = {"cmd": Cmd(), "text": None, "dyn": False, "quo": False, "pending": None}
+    """Split shell text into simple commands (Cmd); the `$(…)`/backtick texts inside one are in its `subs`.
+
+    Marks `Cmd.sub` for commands inside `( )` or `{ }`, in a pipeline (`|` and `|&`, not `||`), or
+    followed by `&` (US-GRD-11). `depth` counts open `(` and `{`; a stray `)` (a `case` pattern)
+    never takes it below zero. `pipe_in` is set while the next command is a pipeline stage.
+    """
+    cmds, heredocs = [], []
+    state = {"cmd": Cmd(), "text": None, "dyn": False, "quo": False, "pending": None, "depth": 0, "pipe_in": False}
 
     def add(text, dyn=False, quo=False):
         state["text"] = (state["text"] or "") + text
@@ -707,13 +722,19 @@ def lex(s):
         cmd.dynamic.append(dyn)
         cmd.quoted.append(quo)
 
-    def end_cmd():
+    def end_cmd(op=""):
+        """Finish the current command; `op` is the operator that ended it (`|`, `&`, `(`, …)."""
         end_word()
         state["pending"] = None
         cmd = state["cmd"]
         while cmd.words and cmd.words[0] in ("{", "}", "!"):  # grouping and negation are not programs
+            if cmd.words[0] != "!":
+                state["depth"] = max(0, state["depth"] + (1 if cmd.words[0] == "{" else -1))
             del cmd.words[0], cmd.dynamic[0], cmd.quoted[0]
         if cmd.words or cmd.redirects or cmd.bodies:
+            cmd.sub = state["depth"] > 0 or state["pipe_in"] or op in ("|", "&")
+            # An empty command (before `(`, or after `|` and a newline) leaves a pipeline open.
+            state["pipe_in"] = op == "|"
             cmds.append(cmd)
         state["cmd"] = Cmd()
 
@@ -730,16 +751,16 @@ def lex(s):
             add(s[i + 1:j], quo=True)
             i = j + 1
         elif c == '"':
-            text, dyn, i = dquote(s, i + 1, nested)
+            text, dyn, i = dquote(s, i + 1, state["cmd"].subs)
             add(text, dyn, True)
         elif c == "$" and s.startswith("$'", i):
             text, i = ansi_c(s, i + 2)
             add(text, True, True)
         elif c == "$" and s.startswith('$"', i):
-            text, _, i = dquote(s, i + 2, nested)
+            text, _, i = dquote(s, i + 2, state["cmd"].subs)
             add(text, True, True)
         elif c == "$":
-            j = dollar(s, i, nested)
+            j = dollar(s, i, state["cmd"].subs)
             if j is None:
                 add("$")
                 i += 1
@@ -748,7 +769,7 @@ def lex(s):
                 i = j
         elif c == "`":
             j = backtick_end(s, i + 1)
-            nested.append(s[i + 1:j])
+            state["cmd"].subs.append(s[i + 1:j])
             add("", True)
             i = j + 1
         elif c == "#" and state["text"] is None:
@@ -780,7 +801,7 @@ def lex(s):
             op = REDIRECT.match(s, i).group(0)
             if op in ("<(", ">("):
                 j = skip_balanced(s, i + 2, "(", ")")
-                nested.append(s[i + 2:j])
+                state["cmd"].subs.append(s[i + 2:j])
                 add("", True)
                 i = j + 1
             else:
@@ -792,15 +813,26 @@ def lex(s):
             state["pending"] = op
             i += len(op)
         elif c in ";&|()":
-            end_cmd()
-            i += 2 if s.startswith(("&&", "||", ";;"), i) else 1
+            if s.startswith(("&&", "||", ";;"), i):
+                end_cmd()
+                i += 2
+            elif c == "|":  # a pipe: `|&` too, so its `&` is not read as a background operator
+                end_cmd("|")
+                i += 2 if s.startswith("|&", i) else 1
+            else:
+                end_cmd(c)
+                if c == "(":
+                    state["depth"] += 1
+                elif c == ")":
+                    state["depth"] = max(0, state["depth"] - 1)
+                i += 1
         else:
             add(c)
             i += 1
     end_cmd()
     for delim, strip_tabs, owner in heredocs:  # a heredoc on the last line: the rest is its body
         owner.bodies.append("")
-    return cmds, nested
+    return cmds
 
 
 def base(word):
@@ -862,15 +894,20 @@ def sub_cmd(cmd, start, end):
     return sub
 
 
-def analyze(text, depth=0):
-    """Every simple command in `text`, nested ones included, with program, indirection, and code marked."""
-    cmds, nested = lex(text)
+def analyze(text, depth=0, scoped=False):
+    """Every simple command in `text`, nested ones included, with program, indirection, and code marked.
+
+    A command's `$(…)` texts follow it directly, so a `cd` in one comes before the commands
+    after its owner. `scoped` marks every command of `text` as `sub` (a `-c` script or a
+    substitution: its `cd` does not reach the caller, or cannot be followed; US-GRD-11).
+    """
     out = []
-    for cmd in cmds:
+    for cmd in lex(text):
+        cmd.sub = cmd.sub or scoped
         out.extend(expand(cmd, depth))
-    if depth < MAX_DEPTH:
-        for inner in nested:
-            out.extend(analyze(inner, depth + 1))
+        if depth < MAX_DEPTH:
+            for inner in cmd.subs:
+                out.extend(analyze(inner, depth + 1, True))
     return out
 
 
@@ -896,7 +933,7 @@ def expand(cmd, depth):
         positional = [w for w in rest if not w.startswith("-")]
         cmd.code = script is not None or not positional or "-s" in rest
         if script is not None and depth < MAX_DEPTH:
-            out.extend(analyze(script, depth + 1))
+            out.extend(analyze(script, depth + 1, True))
     elif name in ("eval", "source", "."):
         cmd.indirect = cmd.code = True
         if name == "eval" and depth < MAX_DEPTH:
@@ -1340,11 +1377,16 @@ def guard_writes(cmds, cwd, root, lock):
     for cmd in cmds:
         i = cmd.prog
         name = base(cmd.words[i]) if i < len(cmd.words) else ""
-        if name in ("cd", "pushd"):
+        if name in ("cd", "pushd", "popd"):
             target = cmd.words[i + 1] if i + 1 < len(cmd.words) else "~"
-            if i + 1 < len(cmd.words) and cmd.dynamic[i + 1]:
-                here = None  # a folder known only at run time
-            elif here is not None and target != "-":
+            if name == "popd" or cmd.sub or target == "-" or (i + 1 < len(cmd.words) and cmd.dynamic[i + 1]):
+                # A folder known only at run time. `cd -` and `popd` go back to a folder the guard
+                # does not track; a `cd` in a subshell, group, `-c` script, substitution, or
+                # pipeline stage may or may not reach the commands after it, so the guard cannot
+                # say where they run. Every later write asks (GRD-R32, DEC-GRD-01 option a, US-GRD-11).
+                # It stays unknown after a later plain `cd`: that one is relative to the unknown folder.
+                here = None
+            elif here is not None:
                 here = Path(os.path.normpath(os.path.join(str(here), os.path.expanduser(target))))
             continue
         targets = [t for _, t in cmd.redirects] + write_targets(cmd)
