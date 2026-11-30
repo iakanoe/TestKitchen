@@ -31,7 +31,7 @@ Constrained by: no accepted ADR. DEC-GRD-02 (done, option a), US-GRD-07 (done).
 
 ## Decisions
 
-- `guard_git` asks as a git setting change only when git's subcommand is `config`; no subcommand means no check. Log: 2026-11-30 — How US-GRD-12 was delivered
+- `guard_git` asks as a git setting change only when git's subcommand is `config`; no subcommand means no check. Log: How US-GRD-12 was delivered
 
 ## Platform changes
 
@@ -44,9 +44,6 @@ None
 ## Review report
 
 - Plan review (4 SUGGESTION, 0 CRITICAL, 0 WARNING): added `--git-dir=config`, `--work-tree config`, and `git --no-pager log -- config` cases; stated that the decision-log edit is the step-10 entry and that no subcommand means no config check.
-
-## Checks
-
 - Tests review (3 SUGGESTION, 0 CRITICAL, 0 WARNING): marked `git --git-dir=config log` as an already-holding regression guard and added stacked-global-option cases (`git --no-pager -C config status`, `git -C a --git-dir config log`, and their `config` subcommand counterparts). The suggestion about reads was left: US-GRD-07 already covers them.
 - Diff review (1 SUGGESTION, 0 CRITICAL, 0 WARNING): `--exec-path` and `--list-cmds` in `GIT_VALUE_OPTIONS` could make `git --exec-path config …` skip the check. Tried with git 2.39.5: a bare `--exec-path` prints the path and exits without running a subcommand, so no setting is written. Not changed; noted in the decision log.
 
