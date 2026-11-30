@@ -2,6 +2,23 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-11-30 — How US-DLV-41 was delivered
+
+- Decision: `deliver.py gate pr` reads, at `--head`, each criterion the delivered ticket lists under `replaces:`. One still live fails with `FAIL <done ID>/AC<n> is replaced but still live: cross it out as (removed YYYY-MM-DD, replaced by <ID>)` (AC2); one crossed out any other way fails with `FAIL <done ID>/AC<n> is crossed out but not as replaced by <ID>: cross it out as (removed YYYY-MM-DD, replaced by <ID>)` (AC1, per "gate pr reads replaced criteria strictly"). "Crossed out" is what `backlog_check.py`'s removed-criterion pattern accepts, so a placeholder with a malformed date counts as live in both tools. An entry that is not a criterion reference, or names a ticket or criterion missing at `--head`, is skipped by the gate and left to `backlog_check.py`, which reports it (US-DEF-33); the gate never crashes on it. `template/playbooks/deliver.md` (step 10, "Replaced criteria"), `template/CONTRIBUTING.md` (the enforcement table), and `guide/concepts.md` (the gates table) now name the check.
+- Gaps: `deliver.py context` does not list the tickets named in `replaces:` (found while planning US-DEF-33; no criterion of US-DLV-41 asks for it), filed as DEC-DLV-04 (draft).
+- Test changes: none after the freeze. Before it, the tests review moved the unresolvable-entry test back to untagged plumbing (the second review: it cannot fail first and no criterion requires it) and added a prefix case (`US-PAY-990`) and a malformed-date case to AC1's refusal.
+- Noted, not applied: the final review suggested that an empty criterion line (`- AC1:`) or a duplicated criterion number could get the "crossed out" message rather than "still live"; `backlog_check.py` already reports both as errors, so the message only matters for a ticket that is already invalid.
+- Why: DLV-R51 and "gate pr reads replaced criteria strictly" fix the behavior; the message wording, the skip of unresolvable entries, and the shared meaning of "crossed out" were the agent's plumbing and wording choices.
+- Decided by: the delivering agent, under DLV-R51 and AC1 as decided by Ianick Noejovich.
+- Recorded in: US-DLV-41, DEC-DLV-04; `template/scripts/deliver.py`; `template/playbooks/deliver.md`; `template/CONTRIBUTING.md`; `guide/concepts.md`.
+
+### 2026-11-30 — gate pr reads replaced criteria strictly
+
+- Decision: US-DLV-41/AC1 is read strictly. `deliver.py gate pr` passes a replaced criterion only when it is `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` at `--head`, with `<ID>` the delivered ticket's own ID; one crossed out naming another ticket, or giving another reason, fails. AC1's wording was changed to say so, with the exact FAIL text.
+- Why: AC1 as first written already held (the gate refused nothing for `replaces:`), so its tests could not fail first and `gate red` refused them. The strict reading keeps the "own ID" clause approved at refinement on 2026-11-26 and makes the done ticket's record name the ticket that replaced the criterion, as DLV-R51's first clause asks. Accepted against: a second refusal the criterion did not word before, which could refuse a placeholder written by hand with another reason.
+- Decided by: Ianick Noejovich (option (a) of three: read AC1 strictly, remove AC1 and file the other-ID case as a decision, defer), and the AC1 wording on the same day.
+- Recorded in: US-DLV-41.
+
 ### 2026-11-30 — How US-DLV-40 was delivered
 
 - Decision: `deliver.py pr-body` refuses an epic before building anything (`FAIL <ID> is an epic: an epic is not delivered; deliver its tickets`, exit 1), and prints `None. Spike <ID>: <title>.` for a spike and `None. Decides <ID>: <title>.` for a decision, with a Plan of `None.`. The title after the prefix and the colon in the decision line are the agent's wording; the tests check only the prefixes the criteria name (the tests review's warning). The ticket's Notes listed US-DLV-04's AC2, AC3, and AC4 for `replaces:`; the claim added the field (owner's yes in the entry closing DEC-DEF-04) and the capture crossed them out. AC4 and AC5 moved to US-DLV-44 ("Criteria that already hold move to an adopted story").

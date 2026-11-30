@@ -665,6 +665,42 @@ def approved(plan, what):
     return bool(m) and not m.group(1).startswith("<") and m.group(1) not in ("TBD", "-")
 
 
+def replaced_failures(p, t):
+    """Each criterion the delivered ticket lists under `replaces:` is crossed out as replaced by it.
+
+    DLV-R51 (US-DLV-41): the change request turns each replaced criterion of its `done` ticket
+    into `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)`, so the done ticket's record says which
+    ticket now binds. `p` is already pinned to `--head`, so the tickets are read there, never from
+    the checkout. A criterion still live fails (AC2). One crossed out any other way, naming another
+    ticket or another reason, fails too (AC1, read strictly as the owner approved on 2026-11-30;
+    decision log, "gate pr reads replaced criteria strictly"). "Crossed out" means what
+    backlog_check.py's REMOVED pattern accepts, so a placeholder with a malformed date counts as
+    live there and here alike. An entry that is not a criterion reference, or names a ticket or
+    criterion that does not exist at --head, is skipped: backlog_check.py reports each with its
+    own error (US-DEF-33), and the gate should not crash on it.
+    """
+    failures = []
+    exact = re.compile(r"^\(removed \d{4}-\d\d-\d\d, replaced by " + re.escape(t.id) + r"\)$")
+    for entry in t.list("replaces"):
+        m = kl.AC_REF.fullmatch(entry)
+        target = m and p.backlog.tickets.get(m.group(1))
+        if not target:
+            continue
+        n = int(m.group(2))
+        # The criterion's text as written (backlog_check keeps only whether it is live).
+        texts = {int(a.group(1)): a.group(2) for a in
+                 (bc.AC_LINE.match("- " + line) for line in kl.bullets(kl.section(target.body, "Acceptance criteria")))
+                 if a}
+        if n not in texts:
+            continue
+        fix = f"cross it out as (removed YYYY-MM-DD, replaced by {t.id})"
+        if target.criteria.get(n):
+            failures.append(f"{entry} is replaced but still live: {fix}")
+        elif not exact.match(texts[n]):
+            failures.append(f"{entry} is crossed out but not as replaced by {t.id}: {fix}")
+    return failures
+
+
 def gate_pr(p, body, branch, base, head):
     """Check a change request's description and history against the workflow; True when it passes."""
     raw = body.replace("\r\n", "\n")
@@ -710,6 +746,7 @@ def gate_pr(p, body, branch, base, head):
             failures.append(f"Plan has no row for {tid}/AC{n}")
     # The final review ran on the code being merged and left no CRITICAL finding.
     failures += review_failures(p, body, base, head)
+    failures += replaced_failures(p, t)
     # The ticket is done, or the description says why not and names the ticket holding the rest.
     if t.status != "done":
         others = [x for x in kl.TICKET_REF.findall(ticket_text) if x != tid]
