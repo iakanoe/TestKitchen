@@ -19,7 +19,16 @@ US-DLV-40 Print the playbook's Ticket line for spikes and decisions (requirement
 | US-DLV-40/AC1 | `tests/test_dlv_pr_body_types.py`, through `deliver.py pr-body <ID>` run as a subprocess in a throwaway project. Allowed: for a spike, the Ticket section starts `None. Spike <ID>: ` (followed by its title) and the Plan section starts `None.`. Denied: the old `None. Delivers` wording does not appear. |
 | US-DLV-40/AC2 | Same file: for a decision, the Ticket section starts `None. Decides <ID>` and the Plan section starts `None.`; `None. Delivers` does not appear. |
 | US-DLV-40/AC3 | Same file: for the epic `EP-PAY`, the output has a `FAIL` line saying an epic is not delivered, no `## Ticket` (no skeleton section at all), and exit code 1. Contrast: an ID that names no ticket still fails as before (US-DLV-22/AC3), so the epic refusal is its own message. |
-| US-DLV-40/AC5 | Same file, with `autonomy: supervised`, for each of a story, a task, a spike, and a decision: the Plan section ends with the empty lines `Plan approved by: ` and `Tests approved by: ` (they are its last lines, right before `## Gaps found
+
+AC4 and AC5 were moved to the adopted story US-DLV-44 with the owner's yes (decision log, "Criteria that already hold move to an adopted story"): they restate behavior that already holds, so `gate red` refused them. Their tests moved unchanged to `tests/test_dlv_pr_body_sections.py`, tagged for US-DLV-44 (AC1: the sections in order for a story, task, spike, and decision; AC2: the supervised approval lines end every Plan, none by default).
+
+Files: `template/scripts/deliver.py` (`cmd_pr_body`: per-type Ticket line for spikes and decisions, refuse an epic with `Stop`, comments citing DLV-R50), installed into `scripts/deliver.py` by `python3 init.py update`; the new test file (no no-trace marker; fixture IDs never written as criterion tags; it and the code comments cite DLV-R50 and the decision-log title, never a decision ID, per the plan review); `tests/test_deliver.py::CommandsTest::test_pr_body`, whose spike assertion expects the replaced `None. Delivers SPK-PAY-01 Probe.` (changed in the freeze commit to the new line, listed under Test changes); the ticket (`replaces:` from its Notes at the claim; AC4 and AC5 placeholders; then `done`); the new adopted story `US-DLV-44` and its test file; US-DLV-04 (AC2, AC3, AC4 crossed out at capture); `docs/decision-log.md`. No data changes. Interface: `deliver.py pr-body <ID>`, run by anyone with the repository. User-visible texts (wording decided and logged): `None. Spike <ID>: <title>.`, `None. Decides <ID>: <title>.`, and the epic refusal `FAIL <ID> is an epic: an epic is not delivered; deliver its tickets`.
+
+`replaces:` field: the Notes list US-DLV-04/AC3, AC2, AC4 "to become a `replaces:` field once US-DEF-33 is delivered"; US-DEF-33 is done and the owner's yes is recorded (decision log, the entry closing DEC-DEF-04). The claim commit adds `replaces: [US-DLV-04/AC2, US-DLV-04/AC3, US-DLV-04/AC4]`; criteria and open questions are not touched.
+
+Constrained by: no ADRs; DEC-DLV-03 (done, option (b)); US-DLV-04 (done, adopted: AC1 and AC5 stay); US-DLV-22 (done: `FAIL` and exit 1 for a refused ID); US-DLV-29 (done: the playbook's spike and decision variants); US-DEF-33 (done: `replaces:`).
+
+## Gaps found
 
 - None
 
