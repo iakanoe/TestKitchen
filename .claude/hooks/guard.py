@@ -1229,8 +1229,12 @@ def guard_git(cmd, aliases):
     if any(w == "-c" or w.startswith("--config-env") for w in words[start:si if si is not None else len(words)]):
         ask("`git -c`/`--config-env` sets git configuration (which can run commands) for this command; a person "
             "approves it.")
-    if "config" in words[start:]:
-        args = words[words.index("config", start) + 1:]
+    # Only git's subcommand, found past its global options, is `git config` (GRD-R27, DEC-GRD-02
+    # option a, US-GRD-12): a `config` file or folder name, or the value of `-C` or `--git-dir`,
+    # is no setting change. Every `git config` write still asks (US-GRD-07/AC1). No subcommand
+    # (`git --version`) means nothing to check.
+    if si is not None and words[si] == "config":
+        args = words[si + 1:]
         names = [a for a in args if not a.startswith("-")]
         if not (CONFIG_READS & {a.split("=", 1)[0] for a in args} or names[:1] in (["get"], ["list"])):
             ask("This is a git setting change (settings can run commands or change where a push goes); a person "

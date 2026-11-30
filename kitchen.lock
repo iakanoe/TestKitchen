@@ -2,7 +2,7 @@
   "about": "Written by Test Kitchen's init.py; do not edit. update and doctor compare files against these hashes.",
   "lock_format": 1,
   "version": "0.1.0",
-  "source": "local checkout (commit 0b6fd649167b)",
+  "source": "local checkout (commit cc25c9a4a1c5)",
   "options": {
     "host": "github",
     "no_claude": false,
@@ -10,7 +10,7 @@
   },
   "files": {
     ".claude/agents/ticket-reviewer.md": "1f6eb905953f6d123c6912cfbd6751431a739e7a3b12e4c5123133ba0273e7f1",
-    ".claude/hooks/guard.py": "2856c21daf12ac324ec489864a51ac1183a5b5c885d72e62081020d019eb2d37",
+    ".claude/hooks/guard.py": "4d2f91096b43bea459a1e73b4316bb77532ac1c95b1a30d90f8a457a4d62ad36",
     ".claude/settings.json": "af0bf7e84ab744abff72a297d4c4ddbb7eb08d76bbb39471c1f2a25ab528c741",
     ".claude/skills/define/SKILL.md": "6ef64ee8a75364902b83d3315b170d9730d6ebc899c38e9ddbfeb981f7b98466",
     ".claude/skills/deliver/SKILL.md": "27d945116220a20548e48549e20909712caab67fa40dfc277351033a07617aa7",
