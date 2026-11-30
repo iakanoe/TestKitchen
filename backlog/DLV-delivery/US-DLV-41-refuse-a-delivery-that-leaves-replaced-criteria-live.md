@@ -7,7 +7,7 @@ source_reqs: [DLV-R51]
 blocked_by: [US-DEF-33]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-11-26
 ---
 
