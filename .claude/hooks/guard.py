@@ -45,8 +45,8 @@ Elsewhere in the shell:
   GLAB_FREE), whichever host kitchen.yml names (a machine may have both CLIs). Other
   built-in commands ask; a command that is not built in (an alias or extension) is denied.
   `gh api`/`glab api` calls that may write (a method other than GET, fields in any form,
-  input, graphql) ask, and those that merge or move a branch (merge endpoints and
-  mutations, git refs, commits to a branch) are denied. `glab mr create`/`new` with `--push`,
+  input, graphql) ask, and those that merge, move, or delete a branch (merge endpoints and
+  mutations, git refs, the `deleteRef` mutation, commits to a branch) are denied. `glab mr create`/`new` with `--push`,
   `--fill` (which pushes), or `--auto-merge` is denied; `gh repo sync <repository>` is denied.
 - Every `git config` that is not a read asks, so do `git -c`, `GIT_*` variables, and any
   command naming `.git`, `.gitconfig`, `.config/git`, `.config/gh`, `.config/glab-cli`, or a
@@ -1075,7 +1075,12 @@ KNOWN_GROUPS = {
 # and repository/files (commit to a branch), merge_when_pipeline_succeeds, rebase.
 MERGE_API = re.compile(r"/merges?\b|/rebase\b|merge_when_pipeline_succeeds|auto_merge|git/refs|/contents/"
                        r"|/repository/(?:commits|files|branches)\b|mergePullRequest|enablePullRequestAutoMerge"
-                       r"|mergeBranch|updateRefs?\b|createRef\b|createCommitOnBranch", re.I)
+                       r"|mergeBranch|updateRefs?\b|createRef\b|createCommitOnBranch"
+                       # GraphQL deleteRef deletes a branch on the host, like a REST DELETE on git/refs
+                       # (GRD-R28, DEC-GRD-03 option a, US-GRD-13). updatePullRequestBranch is not listed:
+                       # it keeps asking as a host API call that may write (US-GRD-06/AC4). A mutation
+                       # passed from a file cannot be read here and also keeps asking.
+                       r"|deleteRef\b", re.I)
 
 
 def api_writes(words):
@@ -1162,7 +1167,8 @@ def guard_host(cmd):
         api = rest[rest.index("api") + 1:]
         if api_writes(api):
             if MERGE_API.search(" ".join(api)):
-                deny("This host API call merges or moves a branch (a merge endpoint, a ref, or a commit to a branch). "
+                deny("This host API call merges, moves, or deletes a branch (a merge endpoint, a ref or its deletion, "
+                     "or a commit to a branch). "
                      "The only merge is the gated command `python3 scripts/deliver.py merge-command` prints, and the "
                      "only push is `git push [-u] origin <branch>`.")
             ask(f"This is a host API call that may write; {STOP}.")

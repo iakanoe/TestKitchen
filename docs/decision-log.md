@@ -2,6 +2,15 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-11-30 — How US-GRD-13 was delivered
+
+- Decision: In `template/claude/hooks/guard.py`, `MERGE_API` gained `deleteRef\b` (case-insensitive, with a word boundary like its neighbours), so a written `gh api` call with the `deleteRef` mutation is denied, sandbox mode included (AC1, AC2; GRD-R28, DEC-GRD-03 option (a)). `updatePullRequestBranch`, other graphql mutations, and a mutation passed from a file still ask (US-GRD-06/AC4). The denial text now reads "merges, moves, or deletes a branch (a merge endpoint, a ref or its deletion, or a commit to a branch)", so a deleteRef denial says what was blocked (the plan review's warning; the agent's wording, since no criterion fixes the text). The docstring and `CHANGELOG.md` (a change and a migration note) say so.
+- Gaps: none. Noted, not applied: the final review suggested that the comment above `MERGE_API` still says "merge or move a branch" (the inline comment on the new entry explains it; changing the comment would change reviewed code) and that no test pins the new denial wording (the tests are frozen; the tests assert the decision only).
+- Test changes: none after the freeze. Before it, the tests review's suggestions added aliased, multi-mutation, `--field`, double-quoted, `-X POST -R`, and chained-command cases and a `deleteRefFoo` case that still asks; its warning on the untagged guard test (`updatePullRequestBranch`, a file-passed mutation, and other mutations still ask) was kept untagged, since no criterion of this ticket covers the second clause of GRD-R28.
+- Why: DEC-GRD-03 option (a) fixes the behavior; the pattern's boundary and the denial wording were the agent's plumbing and wording choices.
+- Decided by: the delivering agent, under GRD-R28 and DEC-GRD-03 as decided by Ianick Noejovich.
+- Recorded in: US-GRD-13; `template/claude/hooks/guard.py`; `.claude/hooks/guard.py` (through `init.py update`); `CHANGELOG.md`; `tests/test_guard_graphql_deleteref.py`.
+
 ### 2026-11-30 — How US-GRD-12 was delivered
 
 - Decision: In `template/claude/hooks/guard.py`, `guard_git` asks as a git setting change only when the word at `git_subcommand()`'s index is `config` (AC1, AC2; GRD-R27, DEC-GRD-02 option (a)). A `config` file or folder name, or the value of a global option such as `-C` or `--git-dir`, no longer asks with that reason; the read forms and the arguments are now taken from after the subcommand. A command with no subcommand (`git --version`) is not checked. The `-c`/`--config-env`, `GIT_*`, and alias asks are unchanged. `CHANGELOG.md` has a change and a migration note.
