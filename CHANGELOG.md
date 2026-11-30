@@ -11,6 +11,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 ### Changed
 
 - The guard refuses, instead of asking, a call made in a subagent that it would ask about (the hook input carries an `agent_id`), keeping the ask's reasons and telling the subagent to hand the step back to the main session. In auto permission mode a subagent's asks were approved by a classifier rather than the person. The sandbox opt-in (`KITCHEN_GUARD_SANDBOX=1`) applies first; a force push from a subagent is refused.
+- The guard asks about every later shell write after a `cd` it cannot follow: `cd -`, `popd`, or a `cd` inside a subshell `( )`, a group `{ }`, a `-c` script of a shell, a `$(…)` or backtick substitution, or a pipeline stage (`|`, `|&`) or background command, as it already did after a `cd` to a folder known only at run time (GRD-R32, US-GRD-11).
 - The `/define` skill tells the agent to read `playbooks/define.md` in full first, then `backlog/README.md` and `AGENTS.md`, with the file-read tool, one file per call, never combined with other commands in one shell call, so a combined call no longer overflows into a saved file that is read twice.
 
 ### Fixed
@@ -20,6 +21,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 ### Migration notes
 
 - After updating, `backlog_check.py` fails on open DECs whose options lack `For:` or `Against:` lines, open DECs that already have an `## Outcome`, and `done` or `deferred` DECs without one. Add the lines or the section (the format is in `backlog/README.md`, Decision).
+- After updating, a call that writes after one of those `cd`s now asks, even to a folder that is not protected, for example `(cd /tmp; echo x > notes.txt)`. Write before the `cd`, or use a plain `cd` to a known folder.
 - After updating, steps a subagent ran that the guard asks about (protected edits, git settings, host writes, force pushes) are refused in the subagent; run them from the main session, where you are asked.
 - After updating, `--gaps` may list new lines for projects that never filled `docs/product.md`, defined no requirements, or gave no epic `code:` globs. Close them with `/define` (`new`, `adopt`, or `sweep`).
 
