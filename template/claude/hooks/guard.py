@@ -46,7 +46,11 @@ Elsewhere in the shell:
   built-in commands ask; a command that is not built in (an alias or extension) is denied.
   `gh api`/`glab api` calls that may write (a method other than GET, fields in any form,
   input, graphql) ask, and those that merge, move, or delete a branch (merge endpoints and
-  mutations, git refs, the `deleteRef` mutation, commits to a branch) are denied. `glab mr create`/`new` with `--push`,
+  mutations, git refs, the `deleteRef` mutation, commits to a branch) are denied, and so are those
+  that write branch protection or rulesets (`gh api` to `repos/<o>/<r>/branches/<b>/protection` or
+  `repos/<o>/<r>/rulesets` or a path under them, `gh api graphql` with a create, update, or delete
+  branch protection rule or repository ruleset mutation, `glab api` to `projects/<id>/protected_branches`
+  or a path under it), in any spelling of the address (URL, encoded, query string). `glab mr create`/`new` with `--push`,
   `--fill` (which pushes), or `--auto-merge` is denied; `gh repo sync <repository>` is denied.
 - Every `git config` that is not a read asks, so do `git -c`, `GIT_*` variables, and any
   command naming `.git`, `.gitconfig`, `.config/git`, `.config/gh`, `.config/glab-cli`, or a
@@ -101,10 +105,12 @@ Python 3.9 compatible; standard library only, plus the project's own scripts.
 import glob
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
 import unicodedata
+import urllib.parse
 from pathlib import Path
 
 # Seconds any one git or gate subprocess may take. The merge gate reads the host through its
@@ -1086,6 +1092,60 @@ MERGE_API = re.compile(r"/merges?\b|/rebase\b|merge_when_pipeline_succeeds|auto_
                        r"|deleteRef\b", re.I)
 
 
+# Host API writes to branch protection and rulesets are denied, sandbox mode included: the
+# host's own branch protection is what holds against everything the guard cannot see, so
+# an agent must not be able to weaken it (GRD-R35, DEC-GRD-04 option a, US-GRD-15; a call
+# that does not write, as api_writes reads it, is a read and stays allowed, US-GRD-06/AC1).
+# The addresses are GRD-R35's: GitHub's branch protection and repository rulesets, GitLab's
+# protected branches, each "or a path under it". Organization rulesets, GitLab groups, and
+# GitLab graphql are not in the decision and are not matched here. A branch name is
+# `.+` because it may hold slashes, and a GitLab project id too (`group%2Fproject` decodes to
+# one); a GitHub path is matched case-insensitively, as the fail-closed side.
+PROTECTION_PATHS = {
+    "gh": (re.compile(r"repos/[^/]+/[^/]+/branches/.+/protection(?:/|$)", re.I),
+           re.compile(r"repos/[^/]+/[^/]+/rulesets(?:/|$)", re.I)),
+    "glab": (re.compile(r"projects/.+/protected_branches(?:/|$)", re.I),),
+}
+# GitHub GraphQL mutations that change protection or rulesets. The word boundaries keep
+# `deleteBranchProtectionRuleFoo` and `xcreateRepositoryRuleset` out, as for MERGE_API.
+PROTECTION_MUTATIONS = re.compile(r"\b(?:create|update|delete)(?:BranchProtectionRule|RepositoryRuleset)\b", re.I)
+GRAPHQL_ADDRESS = re.compile(r"(?:api/)?graphql/?", re.I)
+
+
+def api_addresses(word):
+    """The addresses a `gh api`/`glab api` word may name, as the host would read it.
+
+    Spellings the criteria list (US-GRD-15/AC6): a leading `/`, a full `https://host/…` URL (also
+    GitHub Enterprise's `/api/v3/` and GitLab's `/api/v4/`), a query string or fragment, a trailing
+    `/` (left to the patterns), a URL-encoded path or branch name, a `..` or `.` segment. The word
+    is cut at the first `?` or `#` before decoding, so an encoded `%3F` stays part of a branch name,
+    and decoded until stable, so a double-encoded path is read too. Both the path as written and
+    with dot segments collapsed are returned, because the guard cannot know which one the host reads.
+    """
+    path = re.split(r"[?#]", word, maxsplit=1)[0]
+    for _ in range(4):
+        decoded = urllib.parse.unquote(path)
+        if decoded == path:
+            break
+        path = decoded
+    path = re.sub(r"^[a-z][a-z0-9+.-]*://[^/]*", "", path, flags=re.I).lstrip("/")
+    path = re.sub(r"^api/v[34]/", "", path, flags=re.I)
+    return {path, posixpath.normpath(path) if path else path}
+
+
+def protection_api(name, api):
+    """Does a written `gh api`/`glab api` call (its words after `api`) change branch protection?"""
+    addresses = set()
+    for w in api:
+        addresses |= api_addresses(w)
+    if any(p.match(a) for a in addresses for p in PROTECTION_PATHS.get(name, ())):
+        return True
+    # A mutation name counts only in a graphql call, so a field that merely mentions one
+    # (an issue comment) does not deny the call.
+    return (name == "gh" and any(GRAPHQL_ADDRESS.fullmatch(a) for a in addresses)
+            and bool(PROTECTION_MUTATIONS.search(" ".join(api))))
+
+
 def api_writes(words):
     """Does a `gh api`/`glab api` call (its words after `api`) write?
 
@@ -1174,6 +1234,10 @@ def guard_host(cmd):
                      "or a commit to a branch). "
                      "The only merge is the gated command `python3 scripts/deliver.py merge-command` prints, and the "
                      "only push is `git push [-u] origin <branch>`.")
+            if protection_api(name, api):
+                deny("This host API call writes branch protection or rulesets, which hold against everything the "
+                     "guard cannot see, so it is denied even in sandbox mode (GRD-R35). Change them yourself, "
+                     "outside the agent.")
             ask(f"This is a host API call that may write; {STOP}.")
 
 
