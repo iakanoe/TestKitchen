@@ -1,5 +1,5 @@
-"""US-DLV-41: `gate pr` refuses a delivery that leaves a replaced criterion live (DLV-R51; decision log,
-the entry closing DEC-DEF-04 on `replaces:`).
+"""US-DLV-41: `gate pr` refuses a delivery that leaves a replaced criterion live, or crossed out
+other than as replaced by the delivered ticket (DLV-R51; decision log, the `replaces:` entries).
 
 A ticket that changes done behavior lists the old criteria under `replaces:`; its change request
 crosses each one out in the done ticket as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)`.
@@ -53,6 +53,12 @@ def still_live(n):
             f"cross it out as (removed YYYY-MM-DD, replaced by {TID})")
 
 
+def not_as_replaced(n):
+    """The exact FAIL line AC1 names for a replaced criterion crossed out some other way."""
+    return (f"FAIL {ref(OLD, n)} is crossed out but not as replaced by {TID}: "
+            f"cross it out as (removed YYYY-MM-DD, replaced by {TID})")
+
+
 class ReplacedCriteriaAtHead(ah.AtHead):
     @classmethod
     def setUpClass(cls):
@@ -78,6 +84,31 @@ class ReplacedCriteriaAtHead(ah.AtHead):
         head, body = self.delivered((), ())
         self.assertVerdict(self.gate_at(head, body), 0, f"PASS pr: {TID}")
 
+    def test_us_dlv_41_ac1_crossed_out_naming_another_ticket_or_reason_fails(self):
+        # 990 starts with the delivered ID: a prefix match must not pass it.
+        for reason in ("replaced by " + "US-PAY-" + "77", "replaced by " + "US-PAY-" + "990", "no longer needed"):
+            with self.subTest(reason=reason):
+                self.p.git("checkout", "-q", "--force", "--detach", self.base)
+                # AC1 crossed out with `reason`, AC2 crossed out the way delivery writes it.
+                text = old_story((2,)).replace(f"- AC1: {LIVE[1]}", f"- AC1: (removed 2026-11-30, {reason})")
+                head, body = self.passing(text=replacer(ref(OLD, 1), ref(OLD, 2)),
+                                          before_record=lambda: self.write(OLD_PATH, text))
+                code, out = self.gate_at(head, body)
+                self.assertEqual(code, 1, out)
+                self.assertIn(not_as_replaced(1), out.splitlines())
+                self.assertNotIn(not_as_replaced(2), out.splitlines())
+                self.assertNotIn(still_live(1), out.splitlines())
+
+    def test_us_dlv_41_ac1_a_placeholder_without_a_dated_removal_fails(self):
+        """Only the exact `(removed YYYY-MM-DD, replaced by <ID>)` passes. A malformed date is not a
+        removed criterion to backlog_check.py (its REMOVED pattern), so either refusal line may name it."""
+        text = old_story().replace(f"- AC1: {LIVE[1]}", f"- AC1: (removed 30 Nov 2026, replaced by {TID})")
+        head, body = self.passing(text=replacer(ref(OLD, 1)), before_record=lambda: self.write(OLD_PATH, text))
+        code, out = self.gate_at(head, body)
+        self.assertEqual(code, 1, out)
+        lines = out.splitlines()
+        self.assertTrue(not_as_replaced(1) in lines or still_live(1) in lines, out)
+
     def test_us_dlv_41_ac2_a_replaced_criterion_still_live_at_head_fails(self):
         head, body = self.delivered((ref(OLD, 1), ref(OLD, 2)), (1,))
         code, out = self.gate_at(head, body)
@@ -100,11 +131,13 @@ class ReplacedCriteriaAtHead(ah.AtHead):
             self.assertIn(still_live(n), out.splitlines())
 
     def test_an_entry_the_gate_cannot_resolve_is_left_to_the_backlog_check(self):
-        """Plumbing, not a criterion: a missing ticket or criterion never crashes the gate."""
+        """Plumbing, not a criterion: a missing ticket or criterion is left to backlog_check.py
+        (US-DEF-33), which reports it; the gate never crashes on it."""
         head, body = self.delivered((ref("US-PAY-" + "55", 1), ref(OLD, 7)), ())
         code, out = self.gate_at(head, body)
         self.assertNotIn("Traceback", out)
         self.assertNotIn("is replaced but still live", out)
+        self.assertNotIn("is crossed out but not as replaced", out)
 
 
 if __name__ == "__main__":
