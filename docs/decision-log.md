@@ -2,6 +2,22 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-11-30 — How US-DLV-40 was delivered
+
+- Decision: `deliver.py pr-body` refuses an epic before building anything (`FAIL <ID> is an epic: an epic is not delivered; deliver its tickets`, exit 1), and prints `None. Spike <ID>: <title>.` for a spike and `None. Decides <ID>: <title>.` for a decision, with a Plan of `None.`. The title after the prefix and the colon in the decision line are the agent's wording; the tests check only the prefixes the criteria name (the tests review's warning). The ticket's Notes listed US-DLV-04's AC2, AC3, and AC4 for `replaces:`; the claim added the field (owner's yes in the entry closing DEC-DEF-04) and the capture crossed them out. AC4 and AC5 moved to US-DLV-44 ("Criteria that already hold move to an adopted story").
+- Test changes: `tests/test_deliver.py`'s `test_pr_body` expected the replaced `None. Delivers SPK-PAY-01 Probe.`; it now expects the `None. Spike SPK-PAY-01: ` prefix (changed in the freeze commit).
+- Noted, not applied: the final review suggested naming the decision type explicitly in `cmd_pr_body` rather than letting every non-spike reach the `Decides` line. Today only a decision can reach it (the five types are fixed in `backlog_check.py`, and the epic is refused first); a new type would be a change to the backlog format, where this branch would be revisited.
+- Why: DLV-R50 and "pr-body prints the playbook's Ticket line per type" fix the behavior; the rest are wording and plumbing choices.
+- Decided by: the delivering agent, under DLV-R50 as decided by Ianick Noejovich.
+- Recorded in: US-DLV-40, US-DLV-04, US-DLV-44; `template/scripts/deliver.py`.
+
+### 2026-11-29 — Criteria that already hold move to an adopted story
+
+- Decision: When a ticket that replaces criteria of a done ticket keeps the part that stays true (decision log, "New tickets leave out criteria that are already true") and that part already holds, so no test can fail first and `gate red` refuses it, the part moves to a new done story marked `adopted: true`, and the replacing ticket keeps placeholders. First applied to US-DLV-40: its AC4 and AC5 moved to US-DLV-44.
+- Why: `gate red` needs a failing test for every live criterion, and weakening it for carried-over criteria would open a loophole in tests-first; leaving the replaced criteria live would keep a contradiction (an epic skeleton promised and refused). `adopted` is how the backlog records behavior that predates it, which this does (US-DLV-04 is adopted). Accepted against: "adopted" now also covers a criterion written after the backlog existed, for behavior that predates it.
+- Decided by: Ianick Noejovich (option (a) of four: adopted story, teach `gate red`, leave the old criteria live, defer).
+- Recorded in: US-DLV-40, US-DLV-44.
+
 ### 2026-11-29 — How US-DLV-39 was delivered
 
 - Decision: `deliver.py release-notes` drops tickets marked `adopted: true` from the done list before any path chooses (slice, since the last tag, no tag), so all four criteria come from one filter; `adopted` is read with `is True`, as elsewhere in the scripts. `guide/workflow.md` says adopted tickets are always left out. The ticket's Notes listed US-DLV-21/AC1, AC3, AC4 "to become a `replaces:` field once US-DEF-33 is delivered" (owner's yes in the entry closing DEC-DEF-04); US-DEF-33 being done, the claim commit added the field and the capture crossed the three criteria out in US-DLV-21, the one edit a done ticket allows. The leftover local branch `us-dlv-39-…` (no commits of its own, never pushed, no change request) was moved to the default branch's tip and reused.

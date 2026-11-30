@@ -927,7 +927,7 @@ class CommandsTest(unittest.TestCase):
                         "## Test changes", "## Review report", "## Checks"):
             self.assertIn(section, out)
         code, out = p.run("deliver.py", "pr-body", "SPK-PAY-01")
-        self.assertIn("## Ticket\n\nNone. Delivers SPK-PAY-01 Probe.", out)
+        self.assertIn("## Ticket\n\nNone. Spike SPK-PAY-01: ", out)
 
     def test_merge_command_per_host(self):
         sha = "d" * 40

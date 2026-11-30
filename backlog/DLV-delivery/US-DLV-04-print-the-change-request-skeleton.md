@@ -16,9 +16,9 @@ As an agent delivering a ticket, I want `deliver.py pr-body` to print the descri
 ## Acceptance criteria
 
 - AC1: Given a story or task, when `deliver.py pr-body <ID>` runs, then the Ticket section names the ID, title, cited requirements, and status (adding `Hotfix.` for a hotfix), and the Plan section is a `Criterion | Tests` table with one empty row per live criterion followed by `Constrained by:`.
-- AC2: Given any ticket, when `deliver.py pr-body <ID>` runs, then it prints the sections Ticket, Plan, Gaps found (`- None`), Decisions (`- None`), Platform changes (`- None`), Test changes (`None`), Review report, and Checks, in that order.
-- AC3: Given a ticket that is not a story or task, when `deliver.py pr-body <ID>` runs, then the Ticket section is `None. Delivers <ID> <title>.` and the Plan section is `None.`.
-- AC4: Given autonomy `supervised`, when `deliver.py pr-body <ID>` runs, then the Plan ends with empty `Plan approved by:` and `Tests approved by:` lines.
+- AC2: (removed 2026-11-30, replaced by US-DLV-40)
+- AC3: (removed 2026-11-30, replaced by US-DLV-40)
+- AC4: (removed 2026-11-30, replaced by US-DLV-40)
 - AC5: Given a `hotfix: true` ticket, when `deliver.py pr-body <ID>` runs, then the Decisions section holds a comment saying to replace `None` with the reason for the hotfix lane ending `Log: <decision-log entry title>`, and to name the follow-up ticket under Gaps found.
 
 ## Notes
