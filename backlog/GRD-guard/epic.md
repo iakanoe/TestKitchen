@@ -20,4 +20,4 @@ The Claude Code hook that runs before every shell command and file edit in an in
 
 ## Open
 
-- None.
+- SPK-GRD-01: other addresses of branch-protection writes.
