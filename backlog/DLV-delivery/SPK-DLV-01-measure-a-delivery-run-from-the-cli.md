@@ -7,7 +7,8 @@ source_reqs: []
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: ready
+refined: 2026-12-01
 ---
 
 ## Goal

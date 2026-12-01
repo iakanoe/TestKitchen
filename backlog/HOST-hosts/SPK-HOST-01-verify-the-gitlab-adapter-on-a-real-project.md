@@ -7,7 +7,8 @@ source_reqs: [HOST-R05, HOST-R10, HOST-R11, HOST-R12, HOST-R13, HOST-R16, HOST-R
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: ready
+refined: 2026-12-01
 ---
 
 ## Goal
