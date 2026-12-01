@@ -21,3 +21,4 @@ The host adapters let the workflow scripts work the same way on GitHub (pull req
 ## Open
 
 - SPK-HOST-01.
+- DEC-HOST-03: host CLI JSON of the wrong shape.
