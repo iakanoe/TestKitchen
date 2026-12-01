@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-01 — SPK-DLV-03 found that gate merge refuses a newline sha without saying why
+
+- Decision: SPK-DLV-03 is `done`. Its run showed that `deliver.py gate merge 7 --head=<sha>` followed by a newline passes the dispatch check (`FULL_SHA` uses `$`), is compared with the host's head sha, and is refused with exit 1 and a message that shows the same 8 characters twice (`the merge pins 75320a9f, but the pull request's head is 75320a9f`). It is case (d) of the spike's Done when: refused without saying why. The refusal is safe (a merge cannot happen), and `merge-command` refuses the value with a clear message. A draft DEC, DEC-DLV-05, asks whether to match the whole value, to make the message say why, or to leave it. The agent's proposal is to make the message say why.
+- Why: the spike's own rule files a DEC in case (d); the agent decides nothing about the gate.
+- Gaps: DEC-DLV-05 (draft, owner TBD) holds the choice; its follow-up would be a new story in EP-DLV.
+- Decided by: the delivering agent, under the spike's Done when as refined by Ianick Noejovich; the choice itself is DEC-DLV-05's.
+- Recorded in: SPK-DLV-03 (Findings); DEC-DLV-05; the Open line of EP-DLV.
+
 ### 2026-12-01 — How the three follow-up tickets were refined
 
 - Decision: TASK-DEF-09, TASK-DEF-10, and US-DLV-45 are `ready` with `refined: 2026-12-01`, owned by Ianick Noejovich. Three requirements were written for them (a step the first round skipped: a decided DEC's answer goes into `docs/` before the tickets cite it): DEF-R53 (five texts say a ready or in-progress ticket without `refined:` keeps the product from being fully defined), DEF-R54 (the define and why guides name the one allowed edit to a done ticket), and DLV-R71 (`deliver.py context` also lists the tickets named in `replaces:`, with the replaced criteria on their line). DLV-R05 is unchanged and DLV-R71 adds to it.
