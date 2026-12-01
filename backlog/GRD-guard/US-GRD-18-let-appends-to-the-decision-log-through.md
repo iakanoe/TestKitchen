@@ -20,7 +20,7 @@ As a project owner, I want appends to the decision log to go through without a p
 
 ## Notes
 
-- Adopted 2026-12-01: the behavior predates this ticket (US-GRD-08/AC3 lets every edit of the decision log through, and US-GRD-09/AC6 lets a shell write to it through). These were US-GRD-16's AC1 and AC2, the part of those two criteria that stays true once US-GRD-16 makes a Write call and a replacing or removing shell command ask; moved here because a criterion that already holds cannot pass `gate red`. Confirmed by Ianick Noejovich (decision log, "Criteria that already hold move to an adopted story", applied to US-GRD-16 on 2026-12-01).
+- Adopted 2026-12-01: the behavior predates this ticket (US-GRD-08's AC3 lets every edit of the decision log through, and US-GRD-09's AC6 lets a shell write to it through). These were US-GRD-16's AC1 and AC2, the part of those two criteria that stays true once US-GRD-16 makes a Write call and a replacing or removing shell command ask; moved here because a criterion that already holds cannot pass `gate red`. Confirmed by Ianick Noejovich (decision log, "Criteria that already hold move to an adopted story", applied to US-GRD-16 on 2026-12-01).
 - Implements GRD-R34's first clause (appending is free), as made exact on 2026-11-26. US-GRD-16 holds the other clause (replacing or removing asks).
 - Tagged tests: `tests/test_guard_decision_log.py`.
 

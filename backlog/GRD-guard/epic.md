@@ -21,3 +21,4 @@ The Claude Code hook that runs before every shell command and file edit in an in
 ## Open
 
 - SPK-GRD-01: other addresses of branch-protection writes.
+- DEC-GRD-06: other ways to replace the decision log.
