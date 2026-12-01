@@ -114,7 +114,7 @@ For each framework file:
 | Not installed before | New in this version | Added |
 | Installed before | Removed from this version | Listed, never deleted |
 
-It prints the migration notes of every release between the installed version and the new one ([CHANGELOG.md](../CHANGELOG.md)), rewrites the lock, and runs doctor. It never touches `kitchen.yml`. `--host` switches the host's files; `--no-claude` can be added on an update but not removed. `--dry-run` shows the plan without writing.
+It prints the migration notes of every release between the installed version and the new one ([CHANGELOG.md](../CHANGELOG.md)), rewrites the lock, and runs doctor. It never touches `kitchen.yml`. `--host` switches the host's files, and when it changes the installed host it says (in the plan, on `--dry-run` too, and again after the run) that `host:` in `kitchen.yml` must be set to the new host, since `update` never writes that file; `--no-claude` can be added on an update but not removed. `--dry-run` shows the plan without writing.
 
 `AGENTS.md` is meant to be edited (its `## This project` section), so expect a conflict on it whenever a release changes its framework part: take the diff and carry the framework changes into your copy.
 
@@ -131,7 +131,7 @@ Read-only. A checklist of `PASS`, `WARN`, `FAIL`, and `SKIP` lines, each problem
 - `kitchen.lock` readable; every framework file in it present; `.kitchen-new` copies still waiting (warning).
 - `kitchen.yml` valid (required keys, known keys, allowed values); each glob matches at least one file (warning, since a new project may have no tests yet); `test_command` contains `{report}`.
 - The merge guard registered in `.claude/settings.json` (a PreToolUse hook running `.claude/hooks/guard.py`) and not switched off by `disableAllHooks`; skipped when installed with `--no-claude`.
-- The CI file present and its toolchain step filled (warning when not); a warning when `kitchen.yml` or the remote names a different host than the one the CI files were installed for.
+- The CI file present and its toolchain step filled (warning when not); a warning when `kitchen.yml` or the remote names a different host than the one the CI files were installed for, with both ways out: set `host:` in `kitchen.yml` to the installed host, or run `update --host <the other host>`.
 - `gh` or `glab` installed and signed in (warning).
 - `scripts/backlog_check.py` passes, and every framework script that has a `--self-test` passes it.
 

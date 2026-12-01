@@ -6,7 +6,7 @@ A host is where change requests live: GitHub pull requests, GitLab merge request
 
 `host:` in `kitchen.yml` sets it. When absent, it is detected from `git remote get-url origin`: a `github.com` URL means `github`, a URL containing "gitlab" means `gitlab`, anything else, or no remote, means `manual`. GitHub Enterprise and self-hosted GitLab instances whose URL does not say so need `host:` set.
 
-The installer uses the same detection (or `--host`) to decide which CI files to install. To switch hosts later, set `host:` and run the installer again with `update --host <host>` (`curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - update --host <host>`): the new host's files are added, and the old host's files are listed as no longer part of the install (never deleted).
+The installer uses the same detection (or `--host`) to decide which CI files to install. To switch hosts later, set `host:` and run the installer again with `update --host <host>` (`curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - update --host <host>`): the new host's files are added, and the old host's files are listed as no longer part of the install (never deleted). The update does not write `kitchen.yml`: it prints that `host:` there must be set to the new host, in its plan and again when it finishes.
 
 ## Host settings Test Kitchen needs
 
