@@ -167,7 +167,7 @@ If the guard is not registered, put this block back into `.claude/settings.json`
 | `scripts/kitchen_lib.py`, `scripts/hosts.py`, `scripts/backlog_check.py`, `scripts/deliver.py` | The scripts |
 | `docs/product.md`, `docs/decision-log.md`, `docs/requirements/README.md`, `docs/architecture/README.md` | Definition skeletons |
 | `backlog/README.md` | Ticket rules |
-| `.claude/skills/deliver/SKILL.md`, `.claude/skills/define/SKILL.md`, `.claude/agents/ticket-reviewer.md`, `.claude/hooks/guard.py`, `.claude/settings.json` | Claude Code files; not with `--no-claude` |
+| `.claude/skills/deliver/SKILL.md`, `.claude/skills/define/SKILL.md`, `.claude/agents/ticket-reviewer.md`, `.claude/agents/ticket-deliverer.md`, `.claude/hooks/guard.py`, `.claude/settings.json` | Claude Code files; not with `--no-claude` |
 | `.github/workflows/check.yml`, `.github/pull_request_template.md` | GitHub only |
 | `.gitlab-ci.yml`, `.gitlab/merge_request_templates/Default.md` | GitLab only |
 
