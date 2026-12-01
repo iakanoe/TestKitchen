@@ -61,7 +61,7 @@ class ChangeRequest:
 
 
 class HostError(Exception):
-    """The host CLI is missing, signed out, failed, or exited 0 but printed output that is not JSON (HOST-R26)."""
+    """The host CLI is missing, signed out, failed, or exited 0 but printed output that is not JSON."""
 
 
 class NotSupported(HostError):
@@ -149,11 +149,11 @@ class Host:
         """Run the CLI and return the JSON values it printed; HostError when its output is not JSON.
 
         A CLI that exits 0 may still print a banner, an error page, or a cut-off document, and the
-        scripts must give their own message then, not a traceback (HOST-R26, DEC-HOST-01, US-HOST-13).
+        scripts must give their own message then, not a traceback.
         The message names the command and carries none of the output, so a banner never reaches a
         terminal. A read of one change request (`empty_ok` false) needs exactly one document. A list
         call may print nothing, which counts as no change requests: that is today's behavior, kept
-        until SPK-HOST-01 shows what glab prints for an empty list (the ticket's open question).
+        until a real glab project shows what it prints for an empty list (not yet verified).
         """
         command = f"`{self.cli} {' '.join(args)}`"
         try:
@@ -429,7 +429,7 @@ def self_test():
            ["gh", "pr", "merge", "7", "--merge", "--match-head-commit", sha])
     expect("manual merge", Host(".").merge_argv(7, sha), None)
     expect("paginated json", len(_items('[{"a": 1}]\n[{"a": 2}]')), 2)
-    # Output a CLI may print that is not JSON is a HostError naming the command, not a traceback (US-HOST-13).
+    # Output a CLI may print that is not JSON is a HostError naming the command, not a traceback.
     for out, empty_ok, readable in [("", True, True), ("[]", True, True), ("text", True, False),
                                     ('[{"a": 1}] text', True, False), ("", False, False),
                                     ('{"a": 1}\n{"a": 2}', False, False), ('{"a": 1}', False, True)]:
