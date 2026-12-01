@@ -8,7 +8,7 @@ blocked_by: []
 replaces: [US-DLV-32/AC5]
 owner: Ianick Noejovich
 assignee_type: either
-status: draft
+status: ready
 refined: 2026-12-01
 ---
 
