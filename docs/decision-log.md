@@ -2,6 +2,16 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-01 — TASK-DLV-06 is delivered
+
+- Decision: `template/playbooks/deliver.md` (and the installed root copy, through `init.py update`) gains a section "Under `/deliver all`" with three parts: "The main context" (picks, hands off to define, prints the closing status, starts one helper per ticket in a fresh context, reads its `RESULT:` line, asks the person after `RESULT: question`, stops with a report on the three failure cases), "A helper" (only an agent whose request carries the fixed sentence is one; it delivers one ticket and ends), and "A helper's stop" (commit and push its own work from step 5 on, note what waits, return the question, end with one `RESULT:` line). "One checkout" and "Never" carry the exception for the switch to the default branch at "ready to merge", step 12 gives the commands, and step 14.4, the Commands row, and "Stop and ask" point at the new section (AC1 to AC7; DLV-R52, DLV-R67, DLV-R68, DLV-R70). `US-DLV-32/AC5`, which the switch contradicts, is crossed out as replaced by this task.
+- Built where no criterion settles it: the three section names; the pointers that keep the rest of the playbook consistent with AC3 to AC6; the note at a stop made as a change-request comment, never an edit of the description (the description has to keep matching the delivery record that `gate pr` and `gate merge` compare), with a new row in "Host commands" (`gh pr comment <n> --body-file <file>`, `glab mr note <n> --message <text>`, both already allowed by the guard); a helper's step 14 being 14.1 to 14.3 and then its `RESULT:` line; the `guide/workflow.md` sentence and the `CHANGELOG.md` entries.
+- Gaps: none. TASK-DLV-03 (the Claude Code skill and agent file) is now unblocked.
+- Test changes: none; an untestable task, checked by the final review reading the playbook. The plan review (0 critical, 4 warnings) added the DEC statuses, the decisions above, the stop kinds, the note mechanism, and what a helper does of step 14; the diff review had 0 critical and 0 warnings, its two suggestions being this entry and the crossed-out criterion.
+- Why: the criteria and requirements fix the behavior; the names, pointers, and the comment mechanism were the agent's plumbing and wording choices, none touching an open DEC.
+- Decided by: the delivering agent, under DLV-R52, DLV-R67, DLV-R68, and DLV-R70 as decided by Ianick Noejovich.
+- Recorded in: TASK-DLV-06; `template/playbooks/deliver.md`; `CHANGELOG.md`; `guide/workflow.md`.
+
 ### 2026-12-01 — TASK-DLV-03 and TASK-DLV-06 are ready
 
 - Decision: TASK-DLV-03 and TASK-DLV-06 are `ready` with `refined: 2026-12-01`, both owned by Ianick Noejovich; TASK-DLV-03 is blocked by TASK-DLV-06, which `deliver.py next` now picks. The ticket-mode reviews are settled in "How TASK-DLV-03 was refined and split".
