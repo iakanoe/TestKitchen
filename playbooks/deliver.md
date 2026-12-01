@@ -13,7 +13,7 @@ The person running you wants you to work without stopping. Stop only for the rea
 - **Check open decisions before deciding yourself.** In every variant (hotfix stories, spikes, decisions, and other changes included) and at any step, before you decide yourself an item of the kind step 3's "You decide, then log" lists (plumbing, names, the wording of required texts, limits an ADR leaves open), check the open DECs (every DEC that is not `done` or `deferred`). An item that matches an open DEC's option, or otherwise answers an open DEC's question, is not yours to decide: found after step 3, or in a variant that skips step 3, it is a stop under "Stop and ask"; found before or during step 3, it goes into step 3's questions round. Deciding it in passing would settle the DEC without the person seeing it.
 - **Nothing stays only in chat.** Every gap is filed as a ticket, every decision and platform change gets a decision-log entry, and the change request lists them all. Chat is gone after the session; the repository is what the next reader has.
 - **Permission.** Running this playbook is the request to commit, push, open the change request, and (with autonomy `merge`) merge on green, for the ticket it works on. It is not permission for anything in "Stop and ask".
-- **One checkout.** Work in this checkout, on the ticket's own branch. Never create another folder or worktree for the work, and never switch away from uncommitted or unmerged work: the gates read this checkout, and another checkout may hold someone's work in progress.
+- **One checkout.** Work in this checkout, on the ticket's own branch. Never create another folder or worktree for the work, and never switch away from uncommitted or unmerged work: the gates read this checkout, and another checkout may hold someone's work in progress. The one exception: when any ticket (a story, task, spike, decision, or other change) stops at "ready to merge" (step 12), under any autonomy level or on the manual host, with or without `/deliver all`, switch to the up-to-date default branch before the next ticket starts. The ticket's branch is committed and pushed by then, and a person merges it later from their own checkout. A helper (see "Under `/deliver all`") switches after it has reported the change request, its head sha, and the gate result, and before it writes its `RESULT:` line. A ticket that stops for a question is not at "ready to merge": its agent stays on the branch.
 - **Where rules live.** Ticket format and readiness: `backlog/README.md`. Project coding rules: the `## This project` section of `AGENTS.md`. If they disagree with this playbook, they win, and the disagreement is a gap to file.
 
 ## Commands
@@ -22,7 +22,7 @@ The person running you wants you to work without stopping. Stop only for the rea
 | --- | --- | --- |
 | `/deliver <ID>` | "Deliver US-PAY-03 following `playbooks/deliver.md`." | Delivers that ticket: a story or task through the 14 steps, a spike or DEC through its variant below. An epic is not delivered; its tickets are. |
 | `/deliver next` (or no argument) | "Deliver the next ticket following `playbooks/deliver.md`." | Runs `deliver.py next` and delivers the ticket it names. |
-| `/deliver all` | "Deliver tickets until none is ready, following `playbooks/deliver.md`." | Repeats `next` until nothing is ready and the hand-off to define leaves nothing to do, or a question needs a person. Ends by printing `python3 scripts/deliver.py status`. |
+| `/deliver all` | "Deliver tickets until none is ready, following `playbooks/deliver.md`." | Repeats `next` until nothing is ready and the hand-off to define leaves nothing to do, or a question needs a person, delivering each ticket in a fresh context where the agent can start one (see "Under `/deliver all`"). Ends by printing `python3 scripts/deliver.py status`. |
 
 Keep a list of the steps for the current ticket and tick them off as you go.
 
@@ -49,6 +49,44 @@ When `deliver.py next` prints `NEXT none`, it also prints what would unblock wor
 With `/deliver all`, once a decision or refinement has reached the default branch, run `deliver.py next` again; as soon as it names a ticket, resume delivering.
 
 **Headless** (no person to ask, for example an unattended run): never decide, never mark a ticket ready. Print a decision brief in the decision format of `playbooks/define.md` for each `DECIDE` line, then the `REFINE` list with what each draft lacks, and stop.
+
+## Under `/deliver all`
+
+Each ticket is delivered in a fresh context where the agent can start one (a subagent or a new session), so one ticket's reading, diffs, and test output never carry into the next: the next ticket learns what earlier ones did from the repository only. An agent that cannot start a fresh context delivers the tickets one after another in the same session, taking "Picking" and step 14.4 as its loop.
+
+### The main context
+
+The agent that runs `/deliver all` is the main context. It does the picking ("Picking"), the hand-off to define, and the closing status itself. It delivers each ticket, one at a time, by starting a helper in a fresh context and waiting for the helper to end before it starts another. It gives the helper only:
+
+- the ticket ID;
+- this request, word for word: "Deliver <ID> as a helper under `/deliver all`, following `playbooks/deliver.md`.";
+- when it resumes the helper after a stop, each question the helper returned with the person's answer (for a step the helper handed back, what became of that step).
+
+Never give it anything from earlier tickets. When a helper ends, read the `RESULT:` line that ends its final message:
+
+- `RESULT: finished` or `RESULT: ready to merge`: pick the next ticket with `python3 scripts/deliver.py next`. `NEXT none` leads to the hand-off to define and, when that leaves nothing to do, the closing status. A `next` that fails stops the run with the script's own message.
+- `RESULT: question`: ask the person what the helper returned, in one round as "Stop and ask" says (an open DEC gets its full decision round, presented from the helper's decision brief), and pass the answers back to the same helper, which continues from its stop. Headless, print what the helper returned and stop.
+- Stop `/deliver all`, with a report of what the helper returned, when the helper cannot be resumed, when its `RESULT:` line is missing or says anything else, or when `next` names the ticket just delivered again.
+
+### A helper
+
+An agent is a helper only when the request that started it says so: "Deliver <ID> as a helper under `/deliver all`, following `playbooks/deliver.md`." Any other agent, including one a person asks to "deliver <ID> following `playbooks/deliver.md`", is not a helper: it stops, asks, and waits as the rest of this playbook says.
+
+A helper delivers the one ticket it was given and ends. It follows this playbook for that ticket only: it does not return to "Picking" (step 14.4), pick another ticket, or run the hand-off to define; the main context does those. Its final message ends with one `RESULT:` line (see below).
+
+### A helper's stop
+
+Only a helper does what follows; every other agent stops, asks, and waits. At any stop under "Stop and ask" (a question, an approval when supervised, or any other stop that needs the person, such as a gate that keeps failing or a failed CI run or deploy at step 12 or 13), a helper does not wait. It:
+
+1. Commits and pushes only its own work on its ticket's branch, from step 5 on. A stop before the freeze commit leaves the test files uncommitted (the freeze is one commit) and commits no code. From the freeze on, tests are committed with the code, as steps 7 to 9 say. Before step 5 there is no branch to push: the question carries the plan text, if a plan exists.
+2. Notes what is waiting in the draft change request once it exists, as a comment (see "Host commands"), never by editing the description, which has to keep matching the delivery record. On the manual host the pushed branch is the claim and the returned question is the note.
+3. Returns the question (for an open DEC, its decision brief), or a description of what stopped it, to the context that started it, instead of waiting.
+4. Ends its final message with one line, the last, which the main context reads:
+   - `RESULT: finished`: the ticket is closed as this playbook says for its type.
+   - `RESULT: ready to merge`: it stopped at "ready to merge" as the autonomy level or the manual host requires.
+   - `RESULT: question`: it stopped for the person; the message above the line holds the question or what stopped it.
+
+A helper that stops with `RESULT: question` stays on its ticket's branch, so that it can be resumed. A helper's step 14 is 14.1 to 14.3, then its `RESULT:` line.
 
 ## The steps
 
@@ -276,6 +314,8 @@ In Claude Code, the guard runs `python3 scripts/deliver.py gate merge <number> -
 
 **With autonomy `pr` or `supervised`, or on the manual host:** stop at "ready to merge". Confirm the checks passed and, on GitHub or GitLab, that `deliver.py gate merge <number> --head=<sha>` passes. Then report the change request, its head sha, and the gate result, and say that a person merges it. A person merges with a merge commit, not squash or rebase: squashing or rebasing rewrites the commits the gates and the record point to (the freeze commit, the reviewed commit).
 
+Then, for any ticket (a story, task, spike, decision, or other change) that stops here, switch to the up-to-date default branch (`git switch <default>`, then `git pull --ff-only origin <default>`) before the next ticket starts. The report comes first, because `gate merge` reads a checkout of the change request's head. The branch is committed and pushed, so this is the one move away from unmerged work that "One checkout" allows, and `deliver.py next` then starts from the default branch.
+
 ### 13. Verify
 
 After the merge:
@@ -292,7 +332,7 @@ When a person merges (autonomy `pr` or `supervised`, or the manual host), report
 1. Return to the up-to-date default branch: `git switch <default>` then `git pull --ff-only origin <default>`.
 2. Leave the merged branch as it is.
 3. Report what shipped (with the change request's link), what you decided and logged, and what you filed.
-4. With `/deliver all`, return to "Picking". Change requests waiting for a person's merge do not block it: their branches are taken, so `next` skips them.
+4. With `/deliver all`, the main context returns to "Picking"; a helper does not (see "Under `/deliver all`"). Change requests waiting for a person's merge do not block it: their branches are taken, so `next` skips them.
 
 ## Variants
 
@@ -376,6 +416,7 @@ The host-specific commands the steps refer to. `<n>` is the change request's num
 | Read the merge commit (step 13) | `gh pr view <n> --json mergeCommit -q .mergeCommit.oid` | `glab mr view <n> --output json --jq .merge_commit_sha` |
 | Watch CI on the default branch (step 13) | `gh run list --branch <default> --commit <sha>`, then `gh run watch <run id> --exit-status` | `glab ci status --branch <default> --wait` (check it reports the merge commit) |
 | Merge (step 12) | Only what `deliver.py merge-command` prints | Only what `deliver.py merge-command` prints |
+| Note what is waiting (a helper's stop) | `gh pr comment <n> --body-file <file>` | `glab mr note <n> --message <text>` |
 
 - **GitHub** reruns the check when the description is edited (`edited`) or the draft is marked ready, and the check reads the live description.
 - **GitLab** starts no pipeline when a description is edited or a draft is marked ready, so its check reads the description from the committed delivery record and skips the delivery gate on drafts. At step 11, update the description and mark the merge request ready before the final push, so the pipeline on the final head runs the gate; otherwise start a new pipeline for the merge request. `gate merge` compares the record with the live description before any merge.
@@ -396,7 +437,7 @@ After running a review (plan, tests, or diff), wait for its report before the ne
 
 ## Stop and ask
 
-Stop, ask the person, and wait when you meet any of these:
+Stop, ask the person, and wait when you meet any of these (a helper under `/deliver all` returns the stop instead of waiting: see "A helper's stop"):
 
 - a checkout with uncommitted changes, or on a branch whose work isn't merged;
 - a DEC option to choose, or any answer to an open DEC's question, listed or not;
@@ -421,8 +462,8 @@ How to stop:
 - **Every question follows step 3's questions-round rules as a whole,** in every variant and at any step: each option lettered with its For and Against lines, each reasonable reading of an ambiguous criterion listed as such an option, and a question that is an open DEC given that DEC's full decision round.
 - **A question with nothing to choose between** (a location, a credential, an approval) needs only define's "Check open decisions before recommending" and, when the person questions your recommendation, the rule to re-evaluate it and say what you missed, or that nothing changed and why.
 - **A yes on a drafted change** to `docs/`, to criteria, or to open questions is a choice between the draft and leaving things as they are, so it gets its options too. An approval is only the supervised approval of an already-reviewed plan or tests.
-- **Commit and push before you wait,** and note in the draft change request what is waiting, so the work survives the session.
-- **Headless:** print the questions and stop.
+- **Commit and push before you wait,** and note in the draft change request what is waiting, so the work survives the session. A helper commits, pushes, and notes as "A helper's stop" says, then returns instead of waiting.
+- **Headless:** print the questions and stop. A helper returns them to the main context, which prints them and stops.
 
 ## Never
 
@@ -430,5 +471,5 @@ How to stop:
 - Never skip `gate red`, or commit implementation before the `test: <ID> failing tests` commit.
 - Never merge on a failing or pending check, with a merge command of your own, or with options that bypass the host's checks (administrator overrides, auto-merge).
 - Never record credentials, tokens, keys, or sign-in links.
-- Never create another folder or worktree for the work, and never switch away from uncommitted or unmerged work: ask.
+- Never create another folder or worktree for the work, and never switch away from uncommitted or unmerged work: ask. The one exception is the switch to the default branch at "ready to merge" that "One checkout" describes.
 - Never finish a ticket with a gap, decision, or platform change unrecorded.
