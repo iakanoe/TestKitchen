@@ -178,9 +178,15 @@ def vtuple(version: str) -> Tuple[int, ...]:
     return tuple(int(part) for part in version.lstrip("v").split("."))
 
 
+# The one accepted form of a version: three dot-separated numbers, an optional leading `v`. Used (with
+# fullmatch, so a trailing newline is refused) for --version and for the version a lock records, so the two
+# cannot drift (INST-R36).
+VERSION_FORM = re.compile(r"v?\d+\.\d+\.\d+")
+
+
 def normalize_version(value: str) -> str:
     """'v1.2.3' or '1.2.3' → '1.2.3'; anything else is a usage error."""
-    if not re.fullmatch(r"v?\d+\.\d+\.\d+", value or ""):
+    if not VERSION_FORM.fullmatch(value or ""):
         raise UsageError("--version must look like v1.2.3, got %r" % value)
     return value.lstrip("v")
 
@@ -873,6 +879,15 @@ def read_lock(target: Path) -> Optional[Dict]:
         raise Failure("%s is not valid JSON (%s). Restore it from git history." % (LOCK_NAME, exc))
     if not isinstance(data, dict) or not isinstance(data.get("files"), dict):
         raise Failure("%s has no 'files' table. Restore it from git history." % LOCK_NAME)
+    # A version the update cannot read (it compares versions as numbers) or an options value that is not a
+    # table would end in a traceback further on; report them like the other broken locks (INST-R36). An
+    # absent `options` key is still read as an empty table, as before; `null`, a list, or a string is not a table.
+    version = data.get("version")
+    if not isinstance(version, str) or not VERSION_FORM.fullmatch(version):
+        raise Failure("%s has no version, or its version is not X.Y.Z (got %r). Restore it from git history."
+                      % (LOCK_NAME, version))
+    if "options" in data and not isinstance(data["options"], dict):
+        raise Failure("%s has an 'options' value that is not a table. Restore it from git history." % LOCK_NAME)
     return data
 
 
