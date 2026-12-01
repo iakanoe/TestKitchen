@@ -19,7 +19,7 @@ As a person relying on agents, I want delivery to follow fixed ground rules, so 
 - AC2: Given a gate that prints FAIL, when the agent continues, then it fixes the cause and reruns the gate, never rewording, skipping, or working around it.
 - AC3: Given a DEC option, a criterion change, a `docs/` change, or a platform setting change, when it arises, then a person decides, and code meeting an open DEC fails closed until it is decided.
 - AC4: Given a gap, decision, or platform change, when the ticket finishes, then each is filed as a ticket or a decision-log entry and listed in the change request.
-- AC5: Given the work, when the agent works, then it stays in this checkout on the ticket's branch, never creating another folder or worktree and never switching away from uncommitted or unmerged work.
+- AC5: (removed 2026-12-01, replaced by TASK-DLV-06)
 - AC6: Given credentials, tokens, keys, or sign-in links, when the agent records anything, then none of them is recorded.
 
 ## Notes
