@@ -5,9 +5,10 @@ title: Ask before the decision log is replaced or removed
 epic: EP-GRD
 source_reqs: [GRD-R34]
 blocked_by: [US-DEF-33]
+replaces: [US-GRD-08/AC3, US-GRD-09/AC6]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-11-26
 ---
 
