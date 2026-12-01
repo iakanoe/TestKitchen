@@ -2,6 +2,19 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-01 — How the five open decisions were decided
+
+- Decision: Ianick Noejovich chose, for each of the five open DECs, the option the agent recommended except where noted.
+  - DEC-DEF-06, option (a): the "Done" texts say "every ready or in-progress ticket refined", matching `--gaps` (draft task TASK-DEF-09).
+  - DEC-DEF-07, option (a): `guide/define.md` and `guide/why.md` say that a done ticket's criterion may be crossed out when a ticket that lists it under `replaces:` is delivered (draft task TASK-DEF-10).
+  - DEC-DLV-04, option (a): `deliver.py context` lists each ticket named in `replaces:` among the related tickets (draft story US-DLV-45).
+  - DEC-GRD-06, option (a): GRD-R34's list is the whole decision; no other way to replace the decision log is added. The guard stays a guardrail, and appends by Edit or shell, which delivery uses, stay free.
+  - DEC-HOST-03, option (c): deferred until SPK-HOST-01 shows whether `gh` or `glab` ever prints JSON of the wrong shape. Until decided: output that is JSON but not an object still ends in a traceback, as today, and HOST-R26 is unchanged.
+- Why: DEC-DEF-06 and DEC-DEF-07 make the texts match what the check and the playbook do; DEC-DLV-04 gives the agent the same view of `replaces:` as of `fixes:` at step 1; DEC-GRD-06 (a) avoids a list the guard can never finish and avoids stopping unattended runs; DEC-HOST-03 waits for evidence that is already planned.
+- Gaps: TASK-DEF-09, TASK-DEF-10, and US-DLV-45 are new drafts (owner TBD; criteria and owner wait for `/define refine`). Those three tickets did not get a ticket-mode review yet. DEC-GRD-06 and DEC-HOST-03 had no owner and are now owned by Ianick Noejovich.
+- Decided by: Ianick Noejovich.
+- Recorded in: DEC-DEF-06, DEC-DEF-07, DEC-DLV-04, DEC-GRD-06, DEC-HOST-03 (each `## Outcome`); TASK-DEF-09; TASK-DEF-10; US-DLV-45; the Open lines of EP-DEF, EP-GRD, and EP-HOST.
+
 ### 2026-12-01 — The six test-debt tasks are deferred
 
 - Decision: TASK-CONF-03, TASK-DEF-01, TASK-DLV-01, TASK-GRD-01, TASK-HOST-01, and TASK-INST-01 ("Pay test debt: tagged tests for EP-…") are `deferred`. Interim behavior: the adopted criteria they name stay without tagged tests, and `python3 scripts/backlog_check.py --test-debt` keeps listing them (about 627 story criteria: CONF 78, DEF 156, DLV 178, GRD 53, HOST 54, INST 108). Each task's Notes record why and how to resume.

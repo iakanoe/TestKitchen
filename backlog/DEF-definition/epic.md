@@ -19,4 +19,4 @@ How what people know becomes requirements, decisions, and tickets, and how those
 
 ## Open
 
-- DEC-DEF-06, DEC-DEF-07.
+- None.

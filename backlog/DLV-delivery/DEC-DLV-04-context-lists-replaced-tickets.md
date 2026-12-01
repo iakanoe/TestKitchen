@@ -7,7 +7,7 @@ source_reqs: [DLV-R51]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -34,3 +34,10 @@ None recorded. Proposals:
 ## Decides
 
 - Whether a new story is written for `deliver.py context` and `replaces:`.
+
+## Outcome
+
+- Date: 2026-12-01.
+- Answer: (a) `deliver.py context` lists each ticket named in `replaces:` among the related tickets, with the replaced criterion, through a new story.
+- Decided by: Ianick Noejovich.
+- Recorded in: US-DLV-45; decision log, "How the five open decisions were decided".
