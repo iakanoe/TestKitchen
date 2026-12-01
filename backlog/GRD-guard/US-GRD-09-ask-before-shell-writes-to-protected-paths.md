@@ -20,7 +20,7 @@ As a project owner, I want shell commands that may write a protected path to ask
 - AC3: Given a command that removes or writes a folder or glob holding protected paths (`rm -rf docs`, `rm -rf .claude`, `rm -rf scripts`, `rm -rf *`, `git clean -fdx` with no path), when it runs, then the guard asks a person.
 - AC4: Given a relative write target, when the command runs in a subfolder or after `cd` into one (`cd docs && echo x > product.md`, a call whose folder is `docs/` or `.claude/`), then the guard resolves the target from that folder and asks for protected ones; after a `cd` to a folder known only at run time, any write asks.
 - AC5: Given a shell or interpreter running code inline or on stdin (`bash -c`, `node -e`, `python3 -c`, `python3 -` with a heredoc) whose text names a protected path, or run from inside a protected folder, when it runs, then the guard asks a person.
-- AC6: Given a shell write to `docs/decision-log.md` (appending with `echo` or a `cat` heredoc from the root, or writing `decision-log.md` from inside `docs/`), when it runs, then the guard lets it through.
+- AC6: (removed 2026-12-01, replaced by US-GRD-16)
 
 ## Notes
 

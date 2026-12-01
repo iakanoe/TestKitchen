@@ -17,7 +17,7 @@ As a project owner, I want file edits to the project's definition, process, guar
 
 - AC1: Given an Edit, Write, MultiEdit, or NotebookEdit call on a protected path (a file under `docs/` other than the decision log, `.claude/` or `.git` at any depth, `.github/`, `.gitlab/`, `.gitlab-ci.yml`, `playbooks/`, `kitchen.yml`, `kitchen.lock`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, a framework script, or the git, gh, or glab configuration files in the home folder), when it runs, then the guard asks a person.
 - AC2: Given an edit of any other file (source, tests, tickets, delivery records, `README.md`, a project script, `app/docs/…`, `.gitignore`, `.github-notes.md`, `playbooks.md`, a file outside the project), when it runs, then the guard lets it through.
-- AC3: Given `docs/decision-log.md` (also written `Docs/Decision-Log.md`) is listed in `kitchen.lock`, when an agent edits it, then the guard lets it through; a similarly named file such as `docs/decision-log.md.bak` asks.
+- AC3: (removed 2026-12-01, replaced by US-GRD-16)
 - AC4: Given a file `kitchen.lock` lists, or its `.kitchen-new` copy, when an agent edits it, then the guard asks and says the file is listed in `kitchen.lock`; with no `kitchen.lock`, the four framework scripts and the fixed paths still ask while other scripts go through; with an unreadable `kitchen.lock`, every file under `scripts/` asks.
 - AC5: Given a protected path written in another case or Unicode compatibility form (`DOCS/x.md`, `Kitchen.yml` with a Kelvin sign, a long s), through `..`, relative to the call's working folder, or through a symbolic link into a protected folder, when it is edited, then the guard asks as for the plain path.
 

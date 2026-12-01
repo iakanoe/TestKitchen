@@ -225,7 +225,7 @@ Nothing found may stay only in chat.
 - **Status.** Set the ticket to `done`. If a live criterion can't be proven in this ticket, stop and ask (the ticket would merge `in-progress`, which needs the person's yes and a ticket that holds the rest).
 - **Check.** Run `python3 scripts/backlog_check.py`. It must exit 0.
 
-`docs/decision-log.md` is the one file under `docs/` the guard does not protect: entries are added at every ticket's capture step, and asking each time would stop unattended runs. Every other `docs/` file asks the person first.
+`docs/decision-log.md` is the one file under `docs/` the guard lets you append to: entries are added at every ticket's capture step, and asking each time would stop unattended runs. Add entries with an Edit or MultiEdit call or a shell append (`>>`, `tee -a`); a Write call, a `>` redirect, and any command that replaces or removes the file ask the person first, as does every other `docs/` file.
 
 ### 11. Change request
 

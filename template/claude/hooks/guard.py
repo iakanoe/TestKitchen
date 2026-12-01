@@ -66,10 +66,15 @@ Elsewhere in the shell:
   in a subshell, group, `-c` script, `$(…)`, or pipeline stage, the folder is unknown and every
   later write asks); so does code run by a shell
   or interpreter that names a protected path or runs inside a protected folder. Reading
-  stays free, and a heredoc for `cat` is data.
+  stays free, and a heredoc for `cat` is data. `docs/decision-log.md` is protected only
+  against being replaced or removed: an append (`>>`, `&>>`, `tee -a`) goes through, and a
+  `>` redirect to it, `cp` or `mv` onto it, `mv` or `rm` of it, `truncate`, `sed -i`,
+  `perl -i`, `git checkout` or `git restore` of it, and `tee` without `-a` ask. A copy of
+  it (it is the source) and `touch` or `chmod` on it do not.
 
 File edits (Edit, Write, MultiEdit, NotebookEdit) ask for the protected paths: `docs/`
-except `docs/decision-log.md`, `.claude/`, `.github/`, `.gitlab/`, `.gitlab-ci.yml`, `.git/`,
+except `docs/decision-log.md` (an Edit or MultiEdit call goes through, a Write call, which
+replaces the whole file, asks), `.claude/`, `.github/`, `.gitlab/`, `.gitlab-ci.yml`, `.git/`,
 `playbooks/`, `kitchen.yml`, `kitchen.lock`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, the
 framework scripts, every file listed under `files` in kitchen.lock, and the git, gh, and glab
 configuration files.
@@ -1487,6 +1492,51 @@ def write_targets(cmd):
     return out
 
 
+# Redirects that append. Every other writing redirect (`>`, `>|`, `&>`, `<>`, `>&file`, a numbered
+# descriptor) replaces the file, so the decision log asks about it (GRD-R34; `<>` writes in place,
+# which the guard treats as replacing, the fail-closed side).
+APPEND_REDIRECTS = {">>", "&>>"}
+# Programs that only change a file's metadata: they neither replace nor remove it.
+METADATA_ONLY = {"touch", "chmod", "chown", "chgrp"}
+# Programs that copy: the last operand (every directory named by -t) is written, the others are only read.
+COPY_LIKE = {"cp", "install", "rsync", "scp"}
+
+
+def tee_appends(cmd):
+    """Is this `tee` told to append (`-a`, `-ai`, `--append`), as tee reads its options before `--`?"""
+    for a in cmd.words[cmd.prog + 1:]:
+        if a == "--":
+            return False
+        if a == "--append" or (a.startswith("-") and not a.startswith("--") and "a" in a[1:]):
+            return True
+    return False
+
+
+def read_only_operands(cmd):
+    """Operands of a copy that are only read: all but the last, or all but the directory `-t` names."""
+    args = cmd.words[cmd.prog + 1:]
+    positional = [a for a in args if a and not a.startswith("-")]
+    dirs = []
+    for j, a in enumerate(args):
+        if a in ("-t", "--target-directory") and j + 1 < len(args):
+            dirs.append(args[j + 1])
+        elif a.startswith("--target-directory="):
+            dirs.append(a.split("=", 1)[1])
+    sources = [a for a in positional if a not in dirs] if dirs else positional[:-1]
+    return [a for a in sources if not positional or a != positional[-1]]
+
+
+def replace_targets(cmd, name):
+    """(word, replaces) for each file a command writes: `replaces` is false for an append, a metadata
+    change, or a copy's source, which the decision log lets through (GRD-R34); no other path reads it."""
+    out = [(t, op not in APPEND_REDIRECTS) for op, t in cmd.redirects]
+    harmless = set(read_only_operands(cmd)) if name in COPY_LIKE else set()
+    appends = name == "tee" and tee_appends(cmd)
+    for t in write_targets(cmd):
+        out.append((t, not (appends or name in METADATA_ONLY or t in harmless)))
+    return out
+
+
 # Protected paths named in free text (inline code, a script on stdin): asked about when an
 # interpreter or shell runs that text. A leading `/` counts as a boundary so absolute paths
 # match too. Matched on case-folded text: on macOS's default file system `DOCS/` is `docs/`.
@@ -1532,12 +1582,12 @@ def guard_writes(cmds, cwd, root, lock):
             elif here is not None:
                 here = Path(os.path.normpath(os.path.join(str(here), os.path.expanduser(target))))
             continue
-        targets = [t for _, t in cmd.redirects] + write_targets(cmd)
+        targets = replace_targets(cmd, name)
         if targets and here is None:
             ask(f"This command writes after `cd` to a folder known only at run time; {STOP}.")
             continue
-        for t in targets:
-            why = target_reason(t, here, root, lock)
+        for t, replaces in targets:
+            why = target_reason(t, here, root, lock, replaces)
             if why:
                 ask(f"This command may write to {why}, which a person approves first.")
         if cmd.code:
@@ -1603,15 +1653,22 @@ PROTECTED_REL = re.compile(r"^(?:docs|\.github|\.gitlab|playbooks)/"
 PROTECTED_PREFIXES = ("docs/", ".claude/", ".github/", ".gitlab/", "playbooks/", ".git/", "scripts/kitchen_lib.py",
                       "scripts/hosts.py", "scripts/backlog_check.py", "scripts/deliver.py")
 # Appended to at every ticket's capture step; protecting it would stop every unattended
-# delivery (docs/decision-log.md of Test Kitchen, 2026-11-24).
+# delivery (docs/decision-log.md of Test Kitchen, 2026-11-24). The exemption holds for
+# appending only: replacing or removing it asks (GRD-R34, DEC-GRD-04 option a, US-GRD-16,
+# which supersedes the earlier whole-file exemption of US-GRD-08/AC3 and US-GRD-09/AC6).
 DECISION_LOG = "docs/decision-log.md"
+DECISION_LOG_REPLACE = "the decision log, appended to freely but not replaced or removed unasked"
 
 
-def protected(rel, lock):
-    """Why a repository-relative path is protected, or None."""
+def protected(rel, lock, replace=False):
+    """Why a repository-relative path is protected, or None.
+
+    `replace` is true when the call replaces or removes the file (a Write call, a `>` redirect,
+    `rm`, ...); only the decision log reads it: an append is free, a replace is not.
+    """
     low = fold(rel)
     if low == DECISION_LOG:
-        return None
+        return DECISION_LOG_REPLACE if replace else None
     if PROTECTED_REL.search(low):
         return "a definition, guardrail, process, or instruction file"
     if low in lock.lower:
@@ -1628,8 +1685,8 @@ def relative(path, base):
         return None
 
 
-def path_reason(path, root, lock):
-    """Why writing `path` (absolute, normalized) reaches a protected path, or None."""
+def path_reason(path, root, lock, replace=False):
+    """Why writing `path` (absolute, normalized) reaches a protected path, or None. See `protected` for `replace`."""
     for p in (path, path.resolve()):
         if CONFIG_FILES.search(fold(p.as_posix())):
             return f"{p} (git, gh, or glab configuration)"
@@ -1640,7 +1697,7 @@ def path_reason(path, root, lock):
             continue
         if rel in ("", "."):
             return "the project root, which holds protected paths"
-        why = protected(rel, lock)
+        why = protected(rel, lock, replace)
         if why:
             return f"{rel} ({why})"
         folder = fold(rel).rstrip("/") + "/"
@@ -1653,7 +1710,7 @@ def path_reason(path, root, lock):
 GLOB_LIMIT = 1000  # a glob's matches checked; a protected path sits near the top of a listing anyway
 
 
-def target_reason(word, here, root, lock):
+def target_reason(word, here, root, lock, replace=False):
     """Why a write target (a shell word, relative to `here`) reaches a protected path, or None. Globs expand."""
     if not word or word == "-":
         return None
@@ -1661,7 +1718,7 @@ def target_reason(word, here, root, lock):
     full = w if os.path.isabs(w) else os.path.join(str(here), w)
     paths = glob.glob(full)[:GLOB_LIMIT] if any(ch in w for ch in "*?[") else []
     for p in paths or [full]:
-        why = path_reason(Path(os.path.normpath(p)), root, lock)
+        why = path_reason(Path(os.path.normpath(p)), root, lock, replace)
         if why:
             return why
     return None
@@ -1676,7 +1733,8 @@ def inside_protected(here, root, lock):
     return False
 
 
-def guard_edit(path, cwd, root, lock):
+def guard_edit(path, cwd, root, lock, replace=False):
+    """Ask before an edit of a protected path; `replace` is true for a Write call (the whole file is replaced)."""
     if not path:
         return
     p = Path(path)
@@ -1692,7 +1750,7 @@ def guard_edit(path, cwd, root, lock):
         rel = relative(c, b)
         if rel is None:
             continue
-        why = protected(rel, lock)
+        why = protected(rel, lock, replace)
         if why:
             ask(f"{rel} is {why}; a person approves changes to it first.")
 
@@ -1718,8 +1776,9 @@ def main():
     if tool == "Bash":
         guard_bash(str(args.get("command") or ""), cwd, root, Kitchen(root), lock)
     else:
+        # A Write call replaces the whole file; Edit and MultiEdit change part of it (GRD-R34).
         guard_edit(str(args.get("file_path") or args.get("notebook_path") or ""),
-                   cwd if Path(cwd).is_dir() else str(root), root, lock)
+                   cwd if Path(cwd).is_dir() else str(root), root, lock, replace=tool == "Write")
     finish()
 
 
