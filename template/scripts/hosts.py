@@ -34,7 +34,9 @@ from typing import List, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kitchen_lib  # noqa: E402
 
-SHA = re.compile(r"^[0-9a-f]{40}$")
+# `\Z`, not `$`: in Python `$` also matches just before a final newline, so `$` accepted a 40-character
+# sha followed by "\n". A merge is pinned to exactly the sha the checks passed on, so the whole value must match.
+SHA = re.compile(r"^[0-9a-f]{40}\Z")
 
 
 @dataclass
