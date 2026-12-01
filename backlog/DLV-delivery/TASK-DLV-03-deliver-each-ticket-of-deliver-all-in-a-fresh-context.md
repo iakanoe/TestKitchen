@@ -7,7 +7,7 @@ source_reqs: [DLV-R39, DLV-R46, DLV-R52, DLV-R54, DLV-R68, DLV-R69, DLV-R70, GRD
 blocked_by: [TASK-DLV-06]
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-12-01
 ---
 

@@ -8,7 +8,7 @@ status: ready
 code: ["template/scripts/deliver.py"]
 ---
 
-Delivery takes a ready ticket to merged, verified work under deterministic gates. It covers `deliver.py` (picking the next ticket and handing off to define, a ticket's context, the change-request skeleton, `gate red` with JUnit parsing, delivery records, `gate pr`, `gate merge`, the merge command, `check`, `status`, release notes, and the self-test), the `/deliver` process in `playbooks/deliver.md` (14 steps, variants, autonomy levels, the manual host, and when to stop and ask), the fresh-context reviewer in `playbooks/review.md`, `CONTRIBUTING.md`, and the Claude Code wrappers `.claude/skills/deliver/SKILL.md` `.claude/agents/ticket-reviewer.md`, and `.claude/agents/ticket-deliverer.md`.
+Delivery takes a ready ticket to merged, verified work under deterministic gates. It covers `deliver.py` (picking the next ticket and handing off to define, a ticket's context, the change-request skeleton, `gate red` with JUnit parsing, delivery records, `gate pr`, `gate merge`, the merge command, `check`, `status`, release notes, and the self-test), the `/deliver` process in `playbooks/deliver.md` (14 steps, variants, autonomy levels, the manual host, and when to stop and ask), the fresh-context reviewer in `playbooks/review.md`, `CONTRIBUTING.md`, and the Claude Code wrappers `.claude/skills/deliver/SKILL.md`, `.claude/agents/ticket-reviewer.md`, and `.claude/agents/ticket-deliverer.md`.
 
 ## Boundaries
 
