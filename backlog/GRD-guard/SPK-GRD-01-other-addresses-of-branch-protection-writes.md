@@ -22,13 +22,15 @@ Find out which other addresses of the writes GRD-R35 denies (branch protection a
   - GitLab GraphQL may have protected-branch mutations; GRD-R35 lists GraphQL mutations for GitHub only.
   - A host installed under a path prefix (a GitLab relative URL root, a GitHub Enterprise sub-path) gives addresses such as `https://example.com/gitlab/api/v4/projects/1/protected_branches`; the guard strips only a leading `api/v3/` or `api/v4/`, so a written call to one asks.
 - The proof is documentation only (decided 2026-12-01 by Ianick Noejovich), with no live calls: probing branch-protection routes on a real repository is risky.
+- `docs/` records GRD-R35's denial and the guard's current ask for the addresses it does not list; a DEC's options come from those, and the agent's own proposals follow "None recorded. Proposals:" as `playbooks/deliver.md` ("Spikes") says.
 
 ## Done when
 
-- Findings say, for each of the five candidates (the three above, organization rulesets, and GitLab group protected branches), whether the host's documentation lists a write at that address, with the documentation page and the date checked. "Not documented" is a valid result and is not read as "does not exist".
-- For the path-prefix candidate, Findings say only whether the hosts document an install under a path prefix and which addresses that gives; how the guard matches them is known from the code.
-- An address found beyond the five is recorded in Findings and handled like the rest.
-- For each address that exists, a draft DEC on whether the guard denies it is filed, one per host (GitHub, GitLab), each able to hold several addresses, with its options only from what `docs/` records.
+- Findings have one line per candidate: host, address, whether the host's documentation lists a write there (yes, no, or not documented), the documentation page, and the date checked. The candidates are the five: the `/repositories/{repository_id}/…` routes, GitLab GraphQL mutations, organization rulesets, GitLab group protected branches, and the path-prefix install. "Not documented" is a valid result and is not read as "does not exist".
+- The documentation scanned is the GitHub REST pages for branch protection, repository rules, and organization rules, the GitHub GraphQL mutation list, the GitLab pages for protected branches (project and group), and the GitLab GraphQL mutation list; other sections are not required.
+- For the path-prefix candidate, Findings say whether the hosts document an install under a path prefix and which addresses that gives; if documented, those addresses count as one more address of their host (how the guard matches them is known from the code).
+- An address found beyond the five is recorded in Findings, and handled like the rest if its documentation lists a write.
+- For each address whose documentation lists a write, a draft DEC on whether the guard denies it is filed, one per host (GitHub, GitLab), each able to hold several addresses, with its options in the form `backlog/README.md` sets (`- (x)` with `For:` and `Against:`). An address that is not documented gets no DEC.
 
 ## Findings
 
