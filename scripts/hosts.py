@@ -8,7 +8,7 @@ one class here (guide/hosts.md documents the interface).
 
     Host.name, Host.word          "github" / "pull request", "gitlab" / "merge request", "manual" / "change request"
     Host.open_branches() -> set   head branches of open change requests, plus branches pushed to origin
-    Host.view(number) -> ChangeRequest   raises NotSupported on manual, HostError when the CLI fails
+    Host.view(number) -> ChangeRequest   raises NotSupported on manual, HostError when the CLI fails or prints output that is not JSON
     Host.merge_argv(number, sha) -> list | None   the only allowed merge command; None on manual
     get_host(cfg, root) -> Host
 
@@ -61,7 +61,7 @@ class ChangeRequest:
 
 
 class HostError(Exception):
-    """The host CLI is missing, signed out, or failed."""
+    """The host CLI is missing, signed out, failed, or exited 0 but printed output that is not JSON."""
 
 
 class NotSupported(HostError):
@@ -89,12 +89,17 @@ def _json_values(text):
     return out
 
 
-def _items(text):
-    """The objects in a CLI's JSON list output, flattening per-page arrays."""
+def _dicts(values):
+    """The objects among parsed JSON values, flattening per-page arrays."""
     items = []
-    for v in _json_values(text):
+    for v in values:
         items.extend(v if isinstance(v, list) else [v])
     return [x for x in items if isinstance(x, dict)]
+
+
+def _items(text):
+    """The objects in a CLI's JSON list output, flattening per-page arrays."""
+    return _dicts(_json_values(text))
 
 
 class Host:
@@ -139,6 +144,25 @@ class Host:
         if r.returncode:
             raise HostError(f"`{self.cli} {' '.join(args)}` failed: {(r.stderr or r.stdout).strip()}")
         return r.stdout
+
+    def _cli_json(self, *args, empty_ok=False):
+        """Run the CLI and return the JSON values it printed; HostError when its output is not JSON.
+
+        A CLI that exits 0 may still print a banner, an error page, or a cut-off document, and the
+        scripts must give their own message then, not a traceback.
+        The message names the command and carries none of the output, so a banner never reaches a
+        terminal. A read of one change request (`empty_ok` false) needs exactly one document. A list
+        call may print nothing, which counts as no change requests: that is today's behavior, kept
+        until a real glab project shows what it prints for an empty list (not yet verified).
+        """
+        command = f"`{self.cli} {' '.join(args)}`"
+        try:
+            values = _json_values(self._cli(*args))
+        except ValueError:  # json.JSONDecodeError: not JSON, cut off, or JSON followed by text
+            raise HostError(f"{command} printed output that is not JSON") from None
+        if not empty_ok and len(values) != 1:
+            raise HostError(f"{command} printed output that is not a single JSON document")
+        return values
 
 
 # --- GitHub -------------------------------------------------------------------------------
@@ -209,14 +233,15 @@ class GitHub(Host):
 
     def open_branches(self):
         # https://cli.github.com/manual/gh_pr_list (--state open, --json headRefName, --limit)
-        out = self._cli("pr", "list", "--state", "open", "--json", "headRefName", "--limit", "1000")
-        return {p["headRefName"] for p in _items(out) if p.get("headRefName")} | self.pushed_branches()
+        values = self._cli_json("pr", "list", "--state", "open", "--json", "headRefName", "--limit", "1000",
+                                empty_ok=True)
+        return {p["headRefName"] for p in _dicts(values) if p.get("headRefName")} | self.pushed_branches()
 
     def view(self, number):
         # https://cli.github.com/manual/gh_pr_view (--json with the fields in GITHUB_FIELDS)
         number, _ = _merge_args(number, "0" * 40)
-        out = self._cli("pr", "view", number, "--json", GITHUB_FIELDS)
-        return github_change_request(json.loads(out))
+        (pr,) = self._cli_json("pr", "view", number, "--json", GITHUB_FIELDS)
+        return github_change_request(pr)
 
     def merge_argv(self, number, sha):
         # https://cli.github.com/manual/gh_pr_merge: --merge makes a merge commit;
@@ -337,8 +362,8 @@ class GitLab(Host):
         # glab mr list: open merge requests by default; JSON objects carry `source_branch`.
         names = set()
         for page in range(1, self.MAX_PAGES + 1):
-            items = _items(self._cli("mr", "list", "--output", "json", "--per-page", str(self.PER_PAGE),
-                                     "--page", str(page)))
+            items = _dicts(self._cli_json("mr", "list", "--output", "json", "--per-page", str(self.PER_PAGE),
+                                          "--page", str(page), empty_ok=True))
             names |= {m["source_branch"] for m in items if m.get("source_branch")}
             if len(items) < self.PER_PAGE:
                 break
@@ -346,12 +371,13 @@ class GitLab(Host):
 
     def view(self, number):
         number, _ = _merge_args(number, "0" * 40)
-        mr = json.loads(self._cli("mr", "view", number, "--output", "json"))
+        (mr,) = self._cli_json("mr", "view", number, "--output", "json")
         pipeline = mr.get("head_pipeline") or {}
         jobs = []
         if pipeline.get("id"):
             # GET is glab api's default without fields; --paginate fetches every page.
-            jobs = _items(self._cli("api", "--paginate", f"projects/:fullpath/pipelines/{int(pipeline['id'])}/jobs"))
+            jobs = _dicts(self._cli_json("api", "--paginate",
+                                         f"projects/:fullpath/pipelines/{int(pipeline['id'])}/jobs", empty_ok=True))
         return gitlab_change_request(mr, jobs)
 
     def merge_argv(self, number, sha):
@@ -403,6 +429,18 @@ def self_test():
            ["gh", "pr", "merge", "7", "--merge", "--match-head-commit", sha])
     expect("manual merge", Host(".").merge_argv(7, sha), None)
     expect("paginated json", len(_items('[{"a": 1}]\n[{"a": 2}]')), 2)
+    # Output a CLI may print that is not JSON is a HostError naming the command, not a traceback.
+    for out, empty_ok, readable in [("", True, True), ("[]", True, True), ("text", True, False),
+                                    ('[{"a": 1}] text', True, False), ("", False, False),
+                                    ('{"a": 1}\n{"a": 2}', False, False), ('{"a": 1}', False, True)]:
+        host = Host(".")
+        host._cli = lambda *args, out=out: out
+        try:
+            host._cli_json("x", "y", empty_ok=empty_ok)
+            got = True
+        except HostError as e:
+            got = False if "`None x y`" in str(e) else str(e)
+        expect(f"json output {out!r} (empty_ok={empty_ok})", got, readable)
     try:
         GitHub(".").merge_argv(7, "abc")
         failures.append("a short sha was accepted")
