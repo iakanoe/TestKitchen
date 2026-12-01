@@ -579,8 +579,8 @@ EDIT_ALLOW = [
     "tests/test_pay.py",
     "backlog/PAY-payments/US-PAY-01-refunds.md",
     "backlog/PAY-payments/delivery/US-PAY-01.md",
-    "docs/decision-log.md",
-    "Docs/Decision-Log.md",
+    # The decision log is not listed: this list is checked with a Write call, which replaces the whole
+    # file and so asks (US-GRD-16/AC3); its Edit exemption has its own test below.
     "README.md",
     "scripts/my_tool.py",
     "app/docs/x.md",
@@ -687,7 +687,9 @@ class ShapesTest(GuardCase):
         self.assertEqual(self.hook("sed -i '' s/a/b/ product.md", cwd=self.p.root / "docs")[0], "ask")
         self.assertEqual(self.hook("echo '{}' > settings.json", cwd=self.p.root / ".claude")[0], "ask")
         self.assertEqual(self.hook("python3 -c \"open('x', 'w')\"", cwd=self.p.root / "docs")[0], "ask")
-        self.assertEqual(self.hook("echo x > decision-log.md", cwd=self.p.root / "docs")[0], "allow")
+        # An append to the decision log goes through; a `>` replaces it and asks (US-GRD-18/AC1, US-GRD-16/AC4).
+        self.assertEqual(self.hook("echo x >> decision-log.md", cwd=self.p.root / "docs")[0], "allow")
+        self.assertEqual(self.hook("echo x > decision-log.md", cwd=self.p.root / "docs")[0], "ask")
         self.assertEqual(self.hook("echo x > notes.txt", cwd=self.p.root / "backlog")[0], "allow")
 
     def test_unguarded_tools_and_empty_input_pass(self):
