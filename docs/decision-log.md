@@ -2,6 +2,15 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-01 — How the three follow-up tickets were refined
+
+- Decision: TASK-DEF-09, TASK-DEF-10, and US-DLV-45 are `ready` with `refined: 2026-12-01`, owned by Ianick Noejovich. Three requirements were written for them (a step the first round skipped: a decided DEC's answer goes into `docs/` before the tickets cite it): DEF-R53 (five texts say a ready or in-progress ticket without `refined:` keeps the product from being fully defined), DEF-R54 (the define and why guides name the one allowed edit to a done ticket), and DLV-R71 (`deliver.py context` also lists the tickets named in `replaces:`, with the replaced criteria on their line). DLV-R05 is unchanged and DLV-R71 adds to it.
+- Decided by Ianick Noejovich, on the agent's recommendation each time: DEC-DEF-06 is widened from the two "Done" texts to five places (the playbook's Done paragraph and sweep row, `guide/define.md`, the backlog README's `refined` bullet, and `guide/workflow.md`), because leaving three would keep the mismatch; and the new `context` line is one line per ticket with the replaced criteria after the status (`- <T> (<title>): <status>; replaces AC2, AC4`), over one line per criterion and a separate section.
+- Decided by the agent, logged: the criteria of the three tickets (US-DLV-45 lists the criteria in ascending order, each once, and still names a criterion the replaced ticket lacks, since `backlog_check.py` is what rejects it); a malformed `replaces:` entry is skipped without a criterion (it holds on today's code, so no test can fail first); `docs/spec-v0.1.md` keeps its own wording.
+- Review: two rounds of ticket-mode reviews on each. Round 1 found 5 critical findings (the requirements did not cover the behavior, two of US-DLV-45's criteria could not fail first, its line format was not fixed). Round 2 found 1 critical finding (the line format and the widening were not in the log, settled by this entry), 4 warnings, and 7 suggestions, each settled. The last edits were not reviewed again, as the refine pass rule allows (no CRITICAL left, every WARNING settled).
+- Gaps: none new.
+- Recorded in: DEF-R53, DEF-R54, DLV-R71 (`docs/requirements/`); TASK-DEF-09, TASK-DEF-10, US-DLV-45; the Outcomes of DEC-DEF-06, DEC-DEF-07, and DEC-DLV-04 (now naming their requirement).
+
 ### 2026-12-01 — How the five open decisions were decided
 
 - Decision: Ianick Noejovich chose, for each of the five open DECs, the option the agent recommended except where noted.

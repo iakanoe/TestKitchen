@@ -43,4 +43,4 @@ A follow-up documentation task under EP-DEF on (a); nothing on (b).
 - Date: 2026-12-01.
 - Answer: (a) `guide/define.md` and `guide/why.md` say that a done ticket's criterion may be crossed out when a ticket that lists it under `replaces:` is delivered, in the playbook's words.
 - Decided by: Ianick Noejovich.
-- Recorded in: TASK-DEF-10; decision log, "How the five open decisions were decided".
+- Recorded in: requirement DEF-R54; TASK-DEF-10; decision log, "How the five open decisions were decided".
