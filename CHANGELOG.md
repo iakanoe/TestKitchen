@@ -21,6 +21,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 
 ### Fixed
 
+- The commit sha check behind the merge command (`hosts.py`, both hosts) now matches the whole value, so a 40-character sha followed by a newline raises `ValueError` before any host CLI runs; it used to be accepted. An exact 40-character sha builds the same command as before (HOST-R27, DEC-HOST-02, US-HOST-14).
 - A host CLI (`gh` or `glab`) that exits 0 but prints output that is not JSON (a banner, an error page, a cut-off document, or text after the JSON), when the scripts list the open change requests, read a change request, or read a GitLab pipeline's jobs, is now reported as a host error naming the command, where `deliver.py` used to end in a traceback. `next` and `status` already turn a host error into their own message. Empty list output still counts as no open change requests (HOST-R26, DEC-HOST-01, US-HOST-13).
 - `backlog_check.py --gaps` no longer reports an installed but undefined project as fully defined. It now lists a missing or skeleton-only `docs/product.md`, a project with no requirements, and existing code while no epic claims any with `code:`.
 
@@ -30,6 +31,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 - After updating, a call that writes after one of those `cd`s now asks, even to a folder that is not protected, for example `(cd /tmp; echo x > notes.txt)`. Write before the `cd`, or use a plain `cd` to a known folder.
 - After updating, commands that only mention a `config` file or folder, such as `git add config`, no longer ask. Nothing to do; `git config` itself asks as before.
 - After updating, a `gh api graphql` call with `deleteRef` is refused, even with `KITCHEN_GUARD_SANDBOX=1`. Delete a branch yourself, outside the agent.
+- After updating, a merge whose head sha ends in a newline is refused (it was accepted). Pass the sha exactly as `deliver.py merge-command` prints it; nothing else to change.
 - After updating, a host CLI that prints output that is not JSON stops `deliver.py` with a host error naming the command (it was a traceback). Run the named command yourself to see what it prints; nothing else to change.
 - After updating, replacing or removing `docs/decision-log.md` asks: a Write call to it, `echo … > docs/decision-log.md`, `rm`, and the like. Add entries with an Edit or MultiEdit call or a shell append (`>>`, `tee -a`), which still go through.
 - After updating, a host API write to branch protection or rulesets is refused, even with `KITCHEN_GUARD_SANDBOX=1`. Change them yourself, outside the agent, or in the host's settings page.
