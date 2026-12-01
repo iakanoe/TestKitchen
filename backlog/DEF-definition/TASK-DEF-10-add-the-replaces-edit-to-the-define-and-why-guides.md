@@ -5,16 +5,17 @@ title: Add the replaces edit to the define and why guides
 epic: EP-DEF
 source_reqs: [DEF-R46, DEF-R54]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: either
-status: draft
+status: ready
+refined: 2026-12-01
 ---
 
-`guide/define.md` and `guide/why.md` say done tickets are never rewritten, with no mention of the one allowed edit: a criterion is crossed out when a ticket that lists it under `replaces:` is delivered. This task adds the edit to both guides, in the words `playbooks/define.md` uses (its "Checkpoints" bullet "Done tickets are never rewritten").
+`guide/define.md` and `guide/why.md` say done tickets are never rewritten, with no mention of the one allowed edit: a criterion is crossed out when a ticket that lists it under `replaces:` is delivered. This task adds the edit to both guides, in the criteria's own words, which follow `playbooks/define.md` (its "Checkpoints" bullet "Done tickets are never rewritten").
 
 ## Acceptance criteria
 
-- AC1: `guide/define.md`, where it says "Done tickets are never rewritten: a change to delivered behavior is a new ticket.", also says that the one allowed edit is crossing out a replaced criterion as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` when the ticket that lists it under `replaces:` is delivered.
+- AC1: `guide/define.md`, where it says "Done tickets are never rewritten: a change to delivered behavior is a new ticket.", also says that the one allowed edit is crossing out a replaced criterion as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` when the ticket that lists it under `replaces:` is delivered, so the old line stays visible as history.
 - AC2: `guide/why.md`, the bullet "Done tickets are never rewritten.", says that one edit is allowed: when the ticket that lists a criterion under `replaces:` is delivered, that criterion is crossed out as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)`, so the old line stays visible as history.
 
 ## Notes
