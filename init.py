@@ -1107,6 +1107,13 @@ def cmd_update(args: argparse.Namespace, prompter: Prompter) -> int:
     old_version = str(lock.get("version", "0.0.0"))
     options = lock.get("options") or {}
     host = args.host or options.get("host") or detect_host(target)[0]
+    # An update that changes the installed host never writes kitchen.yml (it is the project's file), so
+    # the person is told, in the plan (on --dry-run too) and again after the run, that `host:` there is
+    # theirs to set (INST-R37, US-INST-25). A lock with no host reads as "manual", as doctor reads it;
+    # --host equal to the installed host, or no --host, changes nothing and says nothing.
+    switching_host = bool(args.host) and args.host != options.get("host", "manual")
+    host_switch_line = ("  kitchen.yml is not changed: `host:` in `kitchen.yml` must be set to %s by hand "
+                        "(update never writes it)." % host)
     # --no-claude can be turned on by an update but not off: dropping the
     # flag is not a request to install Claude Code files the person refused.
     no_claude = bool(args.no_claude or options.get("no_claude"))
@@ -1162,6 +1169,8 @@ def cmd_update(args: argparse.Namespace, prompter: Prompter) -> int:
         say("Test Kitchen update %s → %s in %s" % (old_version, source.version, target))
         say("  source: %s" % source.label)
         say("  host: %s; Claude Code files: %s" % (host, "no (--no-claude)" if no_claude else "yes"))
+        if switching_host:
+            say(host_switch_line)
         if vtuple(source.version) < vtuple(old_version):
             warn("%s is older than the installed %s." % (source.version, old_version))
         if rows:
@@ -1204,6 +1213,8 @@ def cmd_update(args: argparse.Namespace, prompter: Prompter) -> int:
 
     say("")
     say("Updated Test Kitchen to %s." % source.version)
+    if switching_host:
+        say(host_switch_line)
     if conflicts_kept:
         say("Kept your version of: %s. The new versions are next to them as <name>%s; merge by hand, then delete them."
             % (", ".join(conflicts_kept), NEW_SUFFIX))
@@ -1412,7 +1423,9 @@ def run_doctor(target: Path) -> int:
         if config_host != installed_host:
             c.add("WARN", "kitchen.yml or the origin remote says host %s, but the CI files installed are for %s"
                   % (config_host, installed_host),
-                  "Run: " + rerun("update --host %s" % config_host))
+                  # Both directions (INST-R31, US-INST-25): the CI files may be the ones that are right.
+                  "Either set `host:` in kitchen.yml to %s (the host the CI files are for),\n" % installed_host
+                  + "or switch the installed files with: " + rerun("update --host %s" % config_host))
         ci_files = [dest for dest in sorted(locked) if ci_style(dest)]
         if installed_host == "manual":
             c.add("SKIP", "CI: manual host, no CI files",
