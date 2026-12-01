@@ -40,4 +40,4 @@ None recorded. Proposals:
 - Date: 2026-12-01.
 - Answer: (a) `deliver.py context` lists each ticket named in `replaces:` among the related tickets, with the replaced criterion, through a new story.
 - Decided by: Ianick Noejovich.
-- Recorded in: US-DLV-45; decision log, "How the five open decisions were decided".
+- Recorded in: requirement DLV-R71; US-DLV-45; decision log, "How the five open decisions were decided".

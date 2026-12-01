@@ -3,26 +3,28 @@ id: TASK-DEF-09
 type: task
 title: Say that in-progress tickets need a refined date in the Done texts
 epic: EP-DEF
-source_reqs: [DEF-R20, DEF-R44]
+source_reqs: [DEF-R20, DEF-R53]
 blocked_by: []
 owner: TBD
 assignee_type: either
 status: draft
 ---
 
-The "Done" texts say every ready ticket is refined, while `backlog_check.py --gaps` (DEF-R20) lists every ready or in-progress story, task, or spike without `refined:`. This task rewords the texts to match; `--gaps` does not change.
+Five texts say a ready ticket without `refined:` keeps the product from being fully defined, while `backlog_check.py --gaps` (DEF-R20) lists every ready or in-progress story, task, or spike without `refined:`. This task rewords the five texts to match; `--gaps` does not change.
 
 ## Acceptance criteria
 
-- AC1: The "Done" paragraph of `template/playbooks/define.md` says "every ready or in-progress ticket refined" where it now says "every ready ticket refined", and the sweep table's row "A ready ticket without `refined:`" says "A ready or in-progress ticket without `refined:`".
-- AC2: `guide/define.md`, "Done means no gaps", says "every ready or in-progress ticket is refined" where it now says "every ready ticket is refined".
+- AC1: The "Done" paragraph of `template/playbooks/define.md` says "every ready or in-progress ticket refined" where it now says "every ready ticket refined".
+- AC2: The sweep table row of `template/playbooks/define.md` reads "A ready or in-progress ticket without `refined:`" where it now reads "A ready ticket without `refined:`".
+- AC3: `guide/define.md`, "Done means no gaps", says "every ready or in-progress ticket is refined" where it now says "every ready ticket is refined".
+- AC4: The `refined` bullet of `template/backlog/README.md` says "A ready or in-progress ticket without it counts as a definition gap." where it now says "A ready ticket without it counts as a definition gap."
+- AC5: The `--gaps` sentence of `guide/workflow.md` says "ready or in-progress tickets not yet refined" where it now says "ready tickets not yet refined".
 
 ## Notes
 
-- Implements DEC-DEF-06, option (a), decided 2026-12-01 by Ianick Noejovich. No requirement text changes: DEF-R44 already says the texts describe a fully defined product as `--gaps` checks it.
-- The difference rarely shows, since a ticket becomes in-progress from ready, so it was normally refined before.
-- An untestable task: the final review verifies each criterion by reading the files (decision log, "Review-only work stays in untestable tasks"). The product copy is `template/playbooks/define.md`; the root copy is an installed release that changes only through `init.py update`. `guide/` is not installed and is edited in place.
-- Draft: written when DEC-DEF-06 was decided; its criteria and owner wait for `/define refine`.
+- Implements DEC-DEF-06, option (a), decided 2026-12-01 by Ianick Noejovich, widened the same day to the sweep row, the backlog README, and the workflow guide (requirement DEF-R53). The difference rarely shows, since a ticket becomes in-progress from ready, so it was normally refined before.
+- An untestable task: the final review verifies each criterion by reading the files (decision log, "Review-only work stays in untestable tasks"). The product copies are `template/playbooks/define.md` and `template/backlog/README.md`; the root copies are an installed release that changes only through `init.py update`. `guide/` is not installed and is edited in place.
+- Related, compatible: TASK-DEF-03 (done) and DEF-R44 reworded the same Done texts for observed requirements, drafts, and coverage; this task adds the refined clause only.
 
 ## Open questions
 
