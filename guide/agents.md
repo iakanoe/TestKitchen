@@ -14,9 +14,10 @@ Any agent that reads files and runs shell commands can follow them. What differs
 Test Kitchen was developed and tested in Claude Code, and it is the only agent where the merge guard is enforced.
 
 - **Commands.** `/define [mode]` runs `playbooks/define.md`. `/deliver <ID>` delivers one ticket, `/deliver next` picks one, `/deliver all` keeps going until nothing is ready or a question needs a person. The skills in `.claude/skills/` are thin wrappers that point at the playbooks.
+- **Fresh context per ticket.** Under `/deliver all`, each ticket is delivered by its own subagent (`.claude/agents/ticket-deliverer.md`, which follows `playbooks/deliver.md` for that ticket as a helper), so one ticket's reading and output do not weigh on the next. The main session picks the tickets, asks you what a subagent returns, and passes your answers back; the subagent saves its work and ends with a `RESULT:` line. `/deliver <ID>` and `/deliver next` run in the current session.
 - **Reviews.** The reviewer is a subagent (`.claude/agents/ticket-reviewer.md`, read-only tools) that follows `playbooks/review.md`, so each review starts with fresh context.
 - **Questions.** Decision rounds use Claude Code's question prompts.
-- **Model.** The skills and the reviewer set no model; they run on the model you pick for the session.
+- **Model.** The skills, the reviewer, and the deliverer set no model; they run on the model you pick for the session.
 - **The guard.** `.claude/hooks/guard.py`, registered in `.claude/settings.json` as a hook that runs before every shell command and file edit, in every session and subagent:
   - a push must be exactly `git push [-u] origin <branch>`, never the default branch; force pushes ask, even in sandbox mode;
   - a merge must be exactly the command the host adapter allows, and the guard runs `deliver.py gate merge` first; on the manual host, and with `autonomy: pr` or `supervised`, every agent merge is refused;

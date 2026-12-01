@@ -59,10 +59,10 @@ The workflow does not depend on a model or a tool: it is the playbooks, the rule
 
 **In Claude Code** (recommended: the workflow was developed and tested there, and it is the only agent where the guard enforces the merge and push rules):
 
-- `/define` defines (modes in `playbooks/define.md`); `/deliver US-PAY-03` delivers one ticket, `/deliver next` picks one, and `/deliver all` keeps going until nothing is ready or a question needs a person.
-- The skills (`.claude/skills/`) and the reviewer (`.claude/agents/ticket-reviewer.md`) set no model: they run on the session's model (the model picker, `/model`, or `claude --model <name>`).
+- `/define` defines (modes in `playbooks/define.md`); `/deliver US-PAY-03` delivers one ticket, `/deliver next` picks one, and `/deliver all` keeps going until nothing is ready or a question needs a person, delivering each ticket in its own subagent (`.claude/agents/ticket-deliverer.md`) so one ticket's context does not weigh on the next.
+- The skills (`.claude/skills/`), the reviewer (`.claude/agents/ticket-reviewer.md`), and the deliverer (`.claude/agents/ticket-deliverer.md`) set no model: they run on the session's model (the model picker, `/model`, or `claude --model <name>`).
 - Running `/deliver` is the request to commit, push, open the change request, and merge on green (with autonomy `merge`) for the ticket it works on.
-- Unattended: `claude -p "/deliver all" --permission-mode acceptEdits`, adding `--model <name>` to choose one and `--allowedTools` for `Bash(git *)`, `Bash(python3 scripts/*)`, your host CLI (`Bash(gh *)` or `Bash(glab *)`), and your test tools. The guard's asks become refusals there (edits under `docs/` ask, except appending to the decision log with an Edit or MultiEdit call or a shell append), so a run that needs a person stops, unless the sandbox opt-in is set.
+- Unattended: `claude -p "/deliver all" --permission-mode acceptEdits`, adding `--model <name>` to choose one and `--allowedTools` for `Bash(git *)`, `Bash(python3 scripts/*)`, your host CLI (`Bash(gh *)` or `Bash(glab *)`), and your test tools. The guard's asks become refusals there (edits under `docs/` ask, except appending to the decision log with an Edit or MultiEdit call or a shell append), so a run that needs a person stops, unless the sandbox opt-in is set. `/deliver all` starts a subagent per ticket; if a run stops with a report that a subagent could not be started, the listed tools may need an allow for the subagent tool as well (this has not been verified in a headless run).
 
 **In another agent** (Codex, Cursor, or any other that reads `AGENTS.md`):
 
