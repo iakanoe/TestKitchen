@@ -7,7 +7,7 @@ source_reqs: [DEF-R20, DEF-R44]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -38,3 +38,10 @@ None recorded. Proposals:
 ## Decides
 
 A follow-up documentation task under EP-DEF on (a); nothing on (b).
+
+## Outcome
+
+- Date: 2026-12-01.
+- Answer: (a) The "Done" texts say "every ready or in-progress ticket refined", matching `--gaps`.
+- Decided by: Ianick Noejovich.
+- Recorded in: TASK-DEF-09; decision log, "How the five open decisions were decided".

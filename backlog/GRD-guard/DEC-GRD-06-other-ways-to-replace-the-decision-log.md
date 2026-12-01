@@ -5,9 +5,9 @@ title: Other ways to replace the decision log
 epic: EP-GRD
 source_reqs: [GRD-R34]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -44,3 +44,10 @@ None yet; a person decides. The agent notes that (b) and (c) are separate: (b) c
 ## Decides
 
 US-GRD-16 and US-GRD-18 (their behavior is unchanged by it); a change to the guard would be a new story in this epic.
+
+## Outcome
+
+- Date: 2026-12-01.
+- Answer: (a) GRD-R34's list is the whole decision; the guard stays a guardrail against mistakes, and no other way to replace the decision log is added.
+- Decided by: Ianick Noejovich.
+- Recorded in: GRD-R34 (unchanged); decision log, "How the five open decisions were decided".

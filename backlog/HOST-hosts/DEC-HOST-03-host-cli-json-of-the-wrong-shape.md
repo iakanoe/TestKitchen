@@ -5,9 +5,9 @@ title: Host CLI JSON of the wrong shape
 epic: EP-HOST
 source_reqs: [HOST-R26]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: deferred
 ---
 
 ## Question
@@ -39,3 +39,10 @@ None yet; a person decides. The agent notes that no such output has been observe
 ## Decides
 
 A change to `hosts.py`'s parsing would be a new story in this epic; HOST-R26 would be superseded by a wider requirement.
+
+## Outcome
+
+- Date: 2026-12-01.
+- Answer: (c) Deferred until SPK-HOST-01 shows whether `gh` or `glab` ever prints JSON of the wrong shape. Until decided: output that is JSON but not an object still ends in a traceback in `deliver.py`, as today, and HOST-R26 stays as it is.
+- Decided by: Ianick Noejovich.
+- Recorded in: decision log, "How the five open decisions were decided"; SPK-HOST-01 (its findings feed this decision).
