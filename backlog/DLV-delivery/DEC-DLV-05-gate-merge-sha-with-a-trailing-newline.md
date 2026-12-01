@@ -5,9 +5,9 @@ title: Gate merge head sha with a trailing newline
 epic: EP-DLV
 source_reqs: []
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -42,3 +42,10 @@ Proposal: (b). The only problem found is what a reader sees, and (b) fixes it fo
 ## Decides
 
 A change to `deliver.py` would be a new story in this epic; nothing on (c).
+
+## Outcome
+
+- Date: 2026-12-01.
+- Answer: (c) Leave the gate as it is. It already fails closed, the guard reaches the merge command's check first, and the confusing message shows only when a person types the command by hand with an extra newline after the sha. No story is written, and no requirement changes.
+- Decided by: Ianick Noejovich.
+- Recorded in: decision log, "DEC-DLV-05 leaves the gate merge sha check as it is"; SPK-DLV-03 (Findings).
