@@ -22,7 +22,7 @@ Present both DECs in the decision format; apply the answers after the owner's ye
 
 ## Decisions
 
-- DEC-GRD-07 option (a) and DEC-GRD-08 option (b), decided by Ianick Noejovich. Log: 2026-12-02 — DEC-GRD-07 and DEC-GRD-08 are decided
+- DEC-GRD-07 option (a) and DEC-GRD-08 option (b), decided by Ianick Noejovich. Log: DEC-GRD-07 and DEC-GRD-08 are decided
 
 ## Platform changes
 
