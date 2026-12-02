@@ -47,10 +47,12 @@ Elsewhere in the shell:
   `gh api`/`glab api` calls that may write (a method other than GET, fields in any form,
   input, graphql) ask, and those that merge, move, or delete a branch (merge endpoints and
   mutations, git refs, the `deleteRef` mutation, commits to a branch) are denied, and so are those
-  that write branch protection or rulesets (`gh api` to `repos/<o>/<r>/branches/<b>/protection` or
-  `repos/<o>/<r>/rulesets` or a path under them, `gh api graphql` with a create, update, or delete
-  branch protection rule or repository ruleset mutation, `glab api` to `projects/<id>/protected_branches`
-  or a path under it), in any spelling of the address (URL, encoded, query string). `glab mr create`/`new` with `--push`,
+  that write branch protection or rulesets (`gh api` to `repos/<o>/<r>/branches/<b>/protection`,
+  `repos/<o>/<r>/rulesets`, or `orgs/<o>/rulesets`, or a path under them, `gh api graphql` with a create,
+  update, or delete branch protection rule or repository ruleset mutation, `glab api` to
+  `projects/<id>/protected_branches` or `groups/<id>/protected_branches` or a path under them), in any
+  spelling of the address (URL, encoded, query string); GitLab graphql branch-rule mutations and addresses
+  under a GitLab relative URL root still ask. `glab mr create`/`new` with `--push`,
   `--fill` (which pushes), or `--auto-merge` is denied; `gh repo sync <repository>` is denied.
 - Every `git config` that is not a read asks, so do `git -c`, `GIT_*` variables, and any
   command naming `.git`, `.gitconfig`, `.config/git`, `.config/gh`, `.config/glab-cli`, or a
@@ -1102,14 +1104,21 @@ MERGE_API = re.compile(r"/merges?\b|/rebase\b|merge_when_pipeline_succeeds|auto_
 # an agent must not be able to weaken it (GRD-R35, DEC-GRD-04 option a, US-GRD-15; a call
 # that does not write, as api_writes reads it, is a read and stays allowed, US-GRD-06/AC1).
 # The addresses are GRD-R35's: GitHub's branch protection and repository rulesets, GitLab's
-# protected branches, each "or a path under it". Organization rulesets, GitLab groups, and
-# GitLab graphql are not in the decision and are not matched here. A branch name is
-# `.+` because it may hold slashes, and a GitLab project id too (`group%2Fproject` decodes to
-# one); a GitHub path is matched case-insensitively, as the fail-closed side.
+# protected branches, each "or a path under it"; and GRD-R37's (DEC-GRD-07 option a, DEC-GRD-08
+# option b, US-GRD-19): GitHub's organization rulesets and GitLab's group protected branches.
+# GitLab graphql branch-rule mutations are not matched here and keep asking, and neither is an
+# address under a GitLab relative URL root (`https://host/gitlab/api/v4/groups/…`): api_addresses
+# strips only the host and `api/v3|v4/`, so the `gitlab/` segment keeps `match` (anchored at the
+# start) from matching, and that call asks (US-GRD-19/AC6). A branch name is
+# `.+` because it may hold slashes, and a GitLab project id or group path too (`group%2Fproject`
+# decodes to one, and so does a subgroup path `a%2Fb`); a path is matched case-insensitively, as
+# the fail-closed side.
 PROTECTION_PATHS = {
     "gh": (re.compile(r"repos/[^/]+/[^/]+/branches/.+/protection(?:/|$)", re.I),
-           re.compile(r"repos/[^/]+/[^/]+/rulesets(?:/|$)", re.I)),
-    "glab": (re.compile(r"projects/.+/protected_branches(?:/|$)", re.I),),
+           re.compile(r"repos/[^/]+/[^/]+/rulesets(?:/|$)", re.I),
+           re.compile(r"orgs/[^/]+/rulesets(?:/|$)", re.I)),
+    "glab": (re.compile(r"projects/.+/protected_branches(?:/|$)", re.I),
+             re.compile(r"groups/.+/protected_branches(?:/|$)", re.I)),
 }
 # GitHub GraphQL mutations that change protection or rulesets. The word boundaries keep
 # `deleteBranchProtectionRuleFoo` and `xcreateRepositoryRuleset` out, as for MERGE_API.
@@ -1241,7 +1250,7 @@ def guard_host(cmd):
                      "only push is `git push [-u] origin <branch>`.")
             if protection_api(name, api):
                 deny("This host API call writes branch protection or rulesets, which hold against everything the "
-                     "guard cannot see, so it is denied even in sandbox mode (GRD-R35). Change them yourself, "
+                     "guard cannot see, so it is denied even in sandbox mode (GRD-R35, GRD-R37). Change them yourself, "
                      "outside the agent.")
             ask(f"This is a host API call that may write; {STOP}.")
 
