@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-01 — DEC-DLV-05 leaves the gate merge sha check as it is
+
+- Decision: Ianick Noejovich chose option (c) of DEC-DLV-05: `deliver.py gate merge` stays as it is. It refuses a head sha followed by a newline (exit 1) with a message that shows the same 8 characters twice; no story is written and no requirement changes. Closes DEC-DLV-05.
+- Why: the refusal is safe (a merge cannot happen with that value), the guard runs the merge command's check first, and the message shows only when a person types the command by hand with an odd value, which does not justify a story, a review, and a delivery. The agent had proposed (b), a message that says why, in the DEC file, then recommended (c) once it weighed how rare the case is; the options were (a) match the whole value, (b) say why, (c) leave it, (d) defer, each with For and Against lines.
+- Decided by: Ianick Noejovich, on the agent's recommendation.
+- Recorded in: DEC-DLV-05 (`## Outcome`, now owned by Ianick Noejovich); the Open line of EP-DLV.
+
 ### 2026-12-01 — SPK-DLV-03 found that gate merge refuses a newline sha without saying why
 
 - Decision: SPK-DLV-03 is `done`. Its run showed that `deliver.py gate merge 7 --head=<sha>` followed by a newline passes the dispatch check (`FULL_SHA` uses `$`), is compared with the host's head sha, and is refused with exit 1 and a message that shows the same 8 characters twice (`the merge pins 75320a9f, but the pull request's head is 75320a9f`). It is case (d) of the spike's Done when: refused without saying why. The refusal is safe (a merge cannot happen), and `merge-command` refuses the value with a clear message. A draft DEC, DEC-DLV-05, asks whether to match the whole value, to make the message say why, or to leave it. The agent's proposal is to make the message say why.
