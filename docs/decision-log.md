@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-02 — DEC-GRD-07 and DEC-GRD-08 are decided
+
+- Decision: DEC-GRD-07 option (a): the guard denies a `gh api` write to `orgs/{org}/rulesets` or a path under it, sandbox mode included. DEC-GRD-08 option (b): the guard denies a `glab api` write to `groups/:id/protected_branches` or a path under it, sandbox mode included; GitLab GraphQL branch-rule mutations and addresses under a GitLab relative URL root stay an ask. Both widen GRD-R35 as the new GRD-R37 (GRD-R35 stays, since US-GRD-15 cites it). Closes DEC-GRD-07 and DEC-GRD-08.
+- Why: an organization or group ruleset reaches many repositories, and these are plain, fully documented addresses like those GRD-R35 already denies. The GraphQL mutations are a list that grows and reaches beyond protection (approval rules, status checks, squash options), so asking stays the safer default there.
+- Decided by: Ianick Noejovich.
+- Recorded in: GRD-R37; US-GRD-19 (draft, to be refined and delivered); DEC-GRD-07; DEC-GRD-08; the Open line of EP-GRD.
+
 ### 2026-12-02 — US-DLV-45 is delivered
 
 - Decision: `deliver.py context <ID>` lists each ticket named in the ticket's `replaces:` among the related tickets, as `- <T> (<title>): <status>; replaces AC2, AC4`: one line per ticket, the criteria in ascending number order (`AC2` before `AC10`) and each once, whatever the order or repetition in `replaces:`; a ticket also named in the body, in `blocked_by`, or in `fixes` stays one line, now with the suffix; a ticket with no file is `- <T>: does not exist; replaces AC<n>`; a criterion the replaced ticket lacks is still named (AC1 to AC5; DLV-R71, DLV-R05, DEC-DLV-04 option (a)). A malformed `replaces:` entry is skipped, as a malformed `fixes:` entry is; `backlog_check.py` rejects it. Tickets keep the existing order (`ticket_sort_key`). A ticket with no `replaces:` prints as before.

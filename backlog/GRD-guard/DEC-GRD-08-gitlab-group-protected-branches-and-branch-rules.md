@@ -5,9 +5,9 @@ title: GitLab group protected branches and branch rules
 epic: EP-GRD
 source_reqs: [GRD-R35]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -47,3 +47,10 @@ Proposal: (b). The group route is a plain address documented in full, like the o
 ## Decides
 
 A change to the guard would be a new requirement (GRD-R35 widened) and a new story in this epic; nothing on (c).
+
+## Outcome
+
+- Date: 2026-12-02.
+- Answer: Option (b): Deny only the group-level REST route (`glab api` to `groups/:id/protected_branches` or a path under it); GraphQL branch-rule mutations and relative-URL-root addresses stay an ask.
+- Decided by: Ianick Noejovich.
+- Recorded in: GRD-R37; US-GRD-19; decision log, "2026-12-02 — DEC-GRD-07 and DEC-GRD-08 are decided".
