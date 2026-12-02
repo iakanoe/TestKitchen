@@ -22,7 +22,7 @@ Every rule in Test Kitchen answers one question: how can a person trust work the
 - **Code that meets an open decision fails closed.** Refusing is easy to change later; a permissive default ships the undecided behavior to users.
 - **Readiness needs an owner.** Work nobody is accountable for drifts; someone must be able to answer questions about the ticket.
 - **`blocked_by` means "can start, can't finish".** Preparation can begin before a blocker lands, but the scripts never pick a ticket whose blocker is unfinished, so nothing ships on top of missing work.
-- **Done tickets are never rewritten.** A done ticket is a record of what was delivered. A change becomes a new ticket, so history stays true.
+- **Done tickets are never rewritten.** A done ticket is a record of what was delivered. A change becomes a new ticket, so history stays true. One edit is allowed: when the ticket that lists a criterion under `replaces:` is delivered, that criterion is crossed out as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)`, so the old line stays visible as history.
 - **Stories above the split threshold are flagged.** Large stories hide unreviewed behavior inside them; small ones get proper tests and reviews.
 
 ## Tests

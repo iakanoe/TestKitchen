@@ -2,6 +2,16 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-02 — TASK-DEF-10 is delivered
+
+- Decision: `guide/define.md` ("Checkpoints") and `guide/why.md` (the bullet "Done tickets are never rewritten.") now say that the one allowed edit to a `done` ticket is crossing out a replaced criterion as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` when the ticket that lists it under `replaces:` is delivered, so the old line stays visible as history (AC1, AC2; DEF-R46, DEF-R54, DEC-DEF-07 option (a)). The guides are not installed, so no installed file, `kitchen.lock`, or CHANGELOG entry changes.
+- Built where no criterion settles it: where each sentence goes. In `guide/define.md` it follows the sentence the criterion quotes, in the same paragraph; in `guide/why.md` it is added to the same bullet after its two sentences.
+- Gaps: none.
+- Test changes: none; an untestable task, checked by the final review reading the two guides (and `grep -n "replaced by <ID>"`). The plan review (0 critical, 0 warnings, 2 suggestions) led to naming this entry in the plan and stating the open DECs' status; the diff review had one suggestion, that "so history stays true" and "so the old line stays visible as history" repeat each other, left as is because the wording is the criterion's own.
+- Why: DEF-R54 and DEC-DEF-07 fix the wording; the placement was the agent's choice, touching no open DEC.
+- Decided by: the delivering agent, under DEF-R54 and DEC-DEF-07 as decided by Ianick Noejovich.
+- Recorded in: TASK-DEF-10; `guide/define.md`; `guide/why.md`.
+
 ### 2026-12-02 — TASK-DEF-09 is delivered
 
 - Decision: five texts now say "ready or in-progress" where they said "ready" about a ticket without `refined:`: the "Done" paragraph and the sweep table row of `template/playbooks/define.md`, `guide/define.md` ("Done means no gaps"), the `refined` bullet of `template/backlog/README.md`, and the `--gaps` sentence of `guide/workflow.md` (AC1 to AC5; DEF-R20, DEF-R53). The root copies `playbooks/define.md` and `backlog/README.md` came through `init.py update`. This closes the item TASK-DEF-03 left open (DEC-DEF-06). `--gaps` and `docs/spec-v0.1.md` do not change.
