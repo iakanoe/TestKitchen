@@ -2,6 +2,15 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-02 — SPK-GRD-01 found two documented branch-protection write addresses the guard does not deny
+
+- Decision: SPK-GRD-01 is `done`. Reading the hosts' documentation only (no API call), it found documented writes at two addresses the guard asks about instead of denying: GitHub organization rulesets (`POST /orgs/{org}/rulesets`, `PUT` and `DELETE …/{ruleset_id}`), and on GitLab the group-level protected-branches routes (`POST /groups/:id/protected_branches`, `PATCH` and `DELETE …/:name`) and the GraphQL branch-rule mutations (`branchRuleCreate`, `branchRuleUpdate`, `branchRuleDelete`). Not documented: `/repositories/{repository_id}/…` routes for branch protection or rulesets, a GitHub Enterprise Server path prefix, and the address of a GitLab relative URL root (the install is documented as beta). GitHub's GraphQL mutations for repository branch protection and rulesets are documented and already denied. Two draft DECs ask whether to deny the new addresses: DEC-GRD-07 (GitHub) and DEC-GRD-08 (GitLab).
+- Why: the spike's own rule files a DEC per host for each address whose documentation lists a write, and none for an address that is not documented ("not documented" is not "does not exist").
+- Limits of the evidence: the documentation fetch tool cut several long pages short. GitLab's GraphQL mutations page was cut at `processUserBillablePromotionRequest`, so mutations sorting after it were not read; the GitHub branch-protection users-restriction routes and `updateRepositoryRuleset` were seen only in a tool summary. Findings say so line by line.
+- Gaps: DEC-GRD-07 and DEC-GRD-08 (draft, owner TBD); each proposes an option and a person decides.
+- Decided by: the delivering agent, under the spike's Done when as refined by Ianick Noejovich (the five candidates and the documentation-only proof); the choices themselves are the two DECs'.
+- Recorded in: SPK-GRD-01 (Findings); DEC-GRD-07; DEC-GRD-08; the Open line of EP-GRD.
+
 ### 2026-12-01 — DEC-DLV-05 leaves the gate merge sha check as it is
 
 - Decision: Ianick Noejovich chose option (c) of DEC-DLV-05: `deliver.py gate merge` stays as it is. It refuses a head sha followed by a newline (exit 1) with a message that shows the same 8 characters twice; no story is written and no requirement changes. Closes DEC-DLV-05.

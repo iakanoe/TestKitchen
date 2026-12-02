@@ -20,4 +20,5 @@ The Claude Code hook that runs before every shell command and file edit in an in
 
 ## Open
 
-- SPK-GRD-01: other addresses of branch-protection writes.
+- DEC-GRD-07: organization rulesets API writes.
+- DEC-GRD-08: GitLab group protected branches and branch rules.
