@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-02 — US-GRD-19 and SPK-DLV-05 are refined
+
+- Decision: US-GRD-19 AC4 names the full-URL and URL-encoded spellings (both API hosts, the org name, the group path, the branch name), AC5 is only the GET case, and a new AC6 holds the GraphQL and relative-URL-root asks; it is `ready`, refined. SPK-DLV-05 gets a written Done when (setup in default permission mode, a resume probe, a hand-back probe, what Findings record, follow-ups to file) and owner Ianick Noejovich; it is `ready`, refined. Both passed a fresh-context ticket review (US-GRD-19: no CRITICAL, 3 WARNING settled; SPK-DLV-05: 4 CRITICAL, 2 WARNING settled).
+- Why: the reviewer found criteria with two readings (AC4, AC5) and a spike whose Done when was a placeholder.
+- Decided by: Ianick Noejovich.
+- Recorded in: US-GRD-19; SPK-DLV-05.
+
 ### 2026-12-02 — DEC-GRD-07 and DEC-GRD-08 are decided
 
 - Decision: DEC-GRD-07 option (a): the guard denies a `gh api` write to `orgs/{org}/rulesets` or a path under it, sandbox mode included. DEC-GRD-08 option (b): the guard denies a `glab api` write to `groups/:id/protected_branches` or a path under it, sandbox mode included; GitLab GraphQL branch-rule mutations and addresses under a GitLab relative URL root stay an ask. Both widen GRD-R35 as the new GRD-R37 (GRD-R35 stays, since US-GRD-15 cites it). Closes DEC-GRD-07 and DEC-GRD-08.
