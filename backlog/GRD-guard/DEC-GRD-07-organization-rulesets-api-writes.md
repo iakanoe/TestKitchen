@@ -5,9 +5,9 @@ title: Organization rulesets API writes
 epic: EP-GRD
 source_reqs: [GRD-R35]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -42,3 +42,10 @@ Proposal: (a). It closes the one documented write address next to the two GRD-R3
 ## Decides
 
 A change to the guard would be a new requirement (GRD-R35 widened) and a new story in this epic; nothing on (b).
+
+## Outcome
+
+- Date: 2026-12-02.
+- Answer: Option (a): Deny a `gh api` write to `orgs/{org}/rulesets` and any path under it, sandbox mode included.
+- Decided by: Ianick Noejovich.
+- Recorded in: GRD-R37; US-GRD-19; decision log, "2026-12-02 — DEC-GRD-07 and DEC-GRD-08 are decided".
