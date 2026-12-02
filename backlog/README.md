@@ -66,7 +66,7 @@ code: ["src/payments/**"]   # epics only, optional: code areas this epic owns
 - `assignee_type`: decisions are always `human`, because only a person decides. The field is required on every ticket; stories, tasks, and spikes are usually `either`. `deliver.py next` never picks a `human` ticket.
 - `priority` orders the ready tickets. A ticket inherits the highest priority of every unfinished ticket it unblocks, so a blocker never waits behind the work it holds up.
 - `release` exists only when `kitchen.yml` lists `releases`. Then every story, task, and spike names one, deferred tickets use the last slice, and no unfinished blocker may sit in a later slice than the ticket it blocks (it would hold that slice back).
-- `refined` is the date the ticket last passed refinement (`playbooks/define.md`, mode `refine`). A ready ticket without it counts as a definition gap.
+- `refined` is the date the ticket last passed refinement (`playbooks/define.md`, mode `refine`). A ready or in-progress ticket without it counts as a definition gap.
 - `adopted: true` marks behavior that existed before the backlog did (`playbooks/define.md`, mode `adopt`). Its missing tests are test debt, reported by `backlog_check.py --test-debt` and never errors.
 - `hotfix: true` marks the urgent-fix lane: it skips the plan review and the questions round, and the change request must log why the lane was used and name the follow-up ticket.
 - `fixes` names the criterion a bug broke. The fix story's first test reproduces the bug.
