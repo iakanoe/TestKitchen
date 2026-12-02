@@ -7,7 +7,7 @@ source_reqs: [DEF-R20, DEF-R53]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-12-01
 ---
 
