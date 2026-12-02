@@ -306,7 +306,7 @@ def cmd_context(p, tid):
     related = set(kl.TICKET_REF.findall(t.body)) | set(t.list("blocked_by"))
     related |= {kl.AC_REF.fullmatch(f).group(1) for f in t.list("fixes") if kl.AC_REF.fullmatch(f)}
     # The tickets named in `replaces:` are listed too, with the replaced criteria after the status, so step 1 shows
-    # which done tickets step 10 will edit (US-DLV-45, DLV-R71, DEC-DLV-04). A ticket named in several places is
+    # which done tickets step 10 will edit (US-DLV-45, DLV-R71). A ticket named in several places is
     # one line (the related set holds IDs); the criteria are integers, so AC2 sorts before AC10 and a repeated
     # one counts once. A malformed entry is skipped, as a malformed `fixes:` entry is: backlog_check.py rejects it.
     # A criterion the replaced ticket lacks is still named (US-DLV-45/AC5): this command reports, it does not validate.
