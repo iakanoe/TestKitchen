@@ -10,6 +10,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 
 ### Changed
 
+- `playbooks/define.md` (the "Done" paragraph and the sweep table row) and `backlog/README.md` (the `refined` bullet) now say that a ready or in-progress ticket without `refined:` keeps the product from being fully defined, as `backlog_check.py --gaps` already lists it; they said "ready" only (DEF-R20, DEF-R53, DEC-DEF-06, TASK-DEF-09). `--gaps` does not change.
 - The guard refuses, instead of asking, a call made in a subagent that it would ask about (the hook input carries an `agent_id`), keeping the ask's reasons and telling the subagent to hand the step back to the main session. In auto permission mode a subagent's asks were approved by a classifier rather than the person. The sandbox opt-in (`KITCHEN_GUARD_SANDBOX=1`) applies first; a force push from a subagent is refused.
 - The guard asks about every later shell write after a `cd` it cannot follow: `cd -`, `popd`, or a `cd` inside a subshell `( )`, a group `{ }`, a `-c` script of a shell, a `$(…)` or backtick substitution, or a pipeline stage (`|`, `|&`) or background command, as it already did after a `cd` to a folder known only at run time (GRD-R32, US-GRD-11).
 - The guard asks about a git setting change only when git's subcommand, found after git's global options, is `config`. A `config` file or folder name (`git add config`, `git log -- config`) or the value of a global option (`git -C config status`) no longer asks as one; every `git config` write still asks, `git -C <folder> config …` included (GRD-R27, DEC-GRD-02, US-GRD-12).
@@ -32,6 +33,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 
 ### Migration notes
 
+- After updating, `playbooks/define.md` and `backlog/README.md` say "ready or in-progress" where they said "ready" about tickets without `refined:`. This is wording only: `--gaps` already listed both, so nothing needs doing.
 - After updating, `backlog_check.py` fails on open DECs whose options lack `For:` or `Against:` lines, open DECs that already have an `## Outcome`, and `done` or `deferred` DECs without one. Add the lines or the section (the format is in `backlog/README.md`, Decision).
 - After updating, a call that writes after one of those `cd`s now asks, even to a folder that is not protected, for example `(cd /tmp; echo x > notes.txt)`. Write before the `cd`, or use a plain `cd` to a known folder.
 - After updating, commands that only mention a `config` file or folder, such as `git add config`, no longer ask. Nothing to do; `git config` itself asks as before.

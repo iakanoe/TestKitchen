@@ -2,6 +2,16 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-02 — TASK-DEF-09 is delivered
+
+- Decision: five texts now say "ready or in-progress" where they said "ready" about a ticket without `refined:`: the "Done" paragraph and the sweep table row of `template/playbooks/define.md`, `guide/define.md` ("Done means no gaps"), the `refined` bullet of `template/backlog/README.md`, and the `--gaps` sentence of `guide/workflow.md` (AC1 to AC5; DEF-R20, DEF-R53). The root copies `playbooks/define.md` and `backlog/README.md` came through `init.py update`. This closes the item TASK-DEF-03 left open (DEC-DEF-06). `--gaps` and `docs/spec-v0.1.md` do not change.
+- Built where no criterion settles it: the `CHANGELOG.md` entry under `Changed` and a migration note saying the change is wording only and nothing needs doing; each edit changes only the phrase its criterion names.
+- Gaps: none.
+- Test changes: none; an untestable task, checked by the final review reading the five texts. The plan review (0 critical, 2 warnings) fixed the plan's file list and decision wording and added a check that each old phrase is gone; the diff review had no finding.
+- Why: DEF-R53 and DEC-DEF-06 fix the wording; the CHANGELOG text was the agent's wording choice, touching no open DEC.
+- Decided by: the delivering agent, under DEF-R53 and DEC-DEF-06 as decided by Ianick Noejovich.
+- Recorded in: TASK-DEF-09; `template/playbooks/define.md`; `template/backlog/README.md`; `guide/define.md`; `guide/workflow.md`; `CHANGELOG.md`.
+
 ### 2026-12-02 — SPK-GRD-01 found two documented branch-protection write addresses the guard does not deny
 
 - Decision: SPK-GRD-01 is `done`. Reading the hosts' documentation only (no API call), it found documented writes at two addresses the guard asks about instead of denying: GitHub organization rulesets (`POST /orgs/{org}/rulesets`, `PUT` and `DELETE …/{ruleset_id}`), and on GitLab the group-level protected-branches routes (`POST /groups/:id/protected_branches`, `PATCH` and `DELETE …/:name`) and the GraphQL branch-rule mutations (`branchRuleCreate`, `branchRuleUpdate`, `branchRuleDelete`). Not documented: `/repositories/{repository_id}/…` routes for branch protection or rulesets, a GitHub Enterprise Server path prefix, and the address of a GitLab relative URL root (the install is documented as beta). GitHub's GraphQL mutations for repository branch protection and rulesets are documented and already denied. Two draft DECs ask whether to deny the new addresses: DEC-GRD-07 (GitHub) and DEC-GRD-08 (GitLab).

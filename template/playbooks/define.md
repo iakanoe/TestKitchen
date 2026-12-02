@@ -196,7 +196,7 @@ Run `python3 scripts/backlog_check.py --gaps` and close each line, the ones bloc
 | An unanswered open question | An answer from the person, or a DEC or SPK |
 | An uncovered requirement | A story or task that cites it, a constraint citation, or (with the person's yes) deferring its epic or superseding it |
 | An `(observed in code)` requirement | The person confirms it (remove the marker), corrects it, or a DEC asks "Is this intended?" |
-| A ready ticket without `refined:` | `refine` |
+| A ready or in-progress ticket without `refined:` | `refine` |
 | Code no epic claims (one line per file, or one line in all when no epic declares `code:` yet) | Its globs added to an epic's `code:`, or a new epic |
 | `docs/product.md` missing or only headings and comments | `new` (or `adopt` for existing code) |
 | No requirements defined | `new`, `change`, or `adopt` |
@@ -266,7 +266,7 @@ Read-only: never writes. Answer from `docs/product.md`, the requirements, the AD
 
 ## Done
 
-The product is fully defined when `python3 scripts/backlog_check.py --gaps` prints nothing: `docs/product.md` describes the product; at least one requirement exists; no requirement still marked `(observed in code)`; no open DEC, SPK, or question; no draft story or task; every requirement that is not superseded and not in a deferred epic is covered, that is, cited by a story or task that is not deferred; every code file inside some epic's `code:` globs; every ready ticket refined. An installed project with nothing defined yet is not "fully defined": `--gaps` lists its skeleton-only `docs/product.md`, "no requirements defined", and, when code exists, one line for code no epic claims.
+The product is fully defined when `python3 scripts/backlog_check.py --gaps` prints nothing: `docs/product.md` describes the product; at least one requirement exists; no requirement still marked `(observed in code)`; no open DEC, SPK, or question; no draft story or task; every requirement that is not superseded and not in a deferred epic is covered, that is, cited by a story or task that is not deferred; every code file inside some epic's `code:` globs; every ready or in-progress ticket refined. An installed project with nothing defined yet is not "fully defined": `--gaps` lists its skeleton-only `docs/product.md`, "no requirements defined", and, when code exists, one line for code no epic claims.
 
 Test debt (`--test-debt`) is a separate list and never keeps the product from being defined.
 
