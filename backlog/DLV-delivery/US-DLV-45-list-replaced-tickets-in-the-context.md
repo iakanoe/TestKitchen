@@ -7,7 +7,7 @@ source_reqs: [DLV-R71]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-12-01
 ---
 
