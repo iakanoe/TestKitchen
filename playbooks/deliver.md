@@ -120,7 +120,7 @@ git switch -c <branch>
 python3 scripts/deliver.py context <ID>
 ```
 
-Install the project's dependencies the way `AGENTS.md` (`## This project`) says. `context` prints the live criteria, the cited requirement text verbatim, the ADRs, the related tickets, and the ticket body. Use that text, not a summary. Then read:
+Install the project's dependencies the way `AGENTS.md` (`## This project`) says. `context` prints the live criteria, the cited requirement text verbatim, the ADRs, the related tickets (a ticket named in `replaces:` is listed with the criteria it replaces, `; replaces AC2, AC4`: the done tickets you edit at step 10), and the ticket body. Use that text, not a summary. Then read:
 
 - the ADRs that `context` prints (every accepted ADR binds every ticket);
 - the `## This project` section of `AGENTS.md`;
