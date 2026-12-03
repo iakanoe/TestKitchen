@@ -2,6 +2,34 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-03 — GRD-R18 to R25 confirmed
+
+- Decision: GRD-R18, R19, R21, R23, R24, and R25 are confirmed as written, and their `(observed in code)` markers are removed. With GRD-R01 to R17 confirmed earlier today, no GRD requirement is marked `(observed in code)` any more.
+- Why: GRD-R19's list of protected paths is the policy itself (which files need a person), not a copy of something the guard reads elsewhere, so it stays in the requirement to be reviewable; a version grouped by purpose, with the exact paths left to the guard, was offered and not chosen.
+- Decided by: Ianick Noejovich.
+- Recorded in: GRD-R18, GRD-R19, GRD-R21, GRD-R23, GRD-R24, GRD-R25.
+
+### 2026-12-03 — GRD-R11 to R17 confirmed
+
+- Decision: GRD-R11, R12, R13, and R17 are confirmed as written, and their `(observed in code)` markers are removed. GRD-R15 is confirmed after rewording it by effect (a `glab mr create` that publishes a branch or defers a merge is denied; one that can create a branch on the host asks; `glab mr accept` is denied) instead of by option names; the meaning is unchanged, so it is a wording edit and not a supersede.
+- Why: the person asked for the requirements to name fewer CLI strings, as for GRD-R04, R05, and R09; the exact options stay in US-GRD-06 AC6, where the tests pin them.
+- Decided by: Ianick Noejovich.
+- Recorded in: GRD-R11, GRD-R12, GRD-R13, GRD-R15, GRD-R17. US-GRD-06 is unchanged.
+
+### 2026-12-03 — GRD-R06 to R10 confirmed
+
+- Decision: GRD-R06, R07, R08, and R10 are confirmed as written, and their `(observed in code)` markers are removed. GRD-R09 is confirmed after dropping the literal GitHub and GitLab merge commands from its text, since the guard already takes the command from the host adapter's `merge_argv` and keeps no copy; the meaning is unchanged, so it is a wording edit and not a supersede.
+- Why: the person asked for the exact option strings to come out of the requirement, because a host CLI change would otherwise need a requirements change. The adapter stays the one place that says what the merge command is.
+- Decided by: Ianick Noejovich.
+- Recorded in: GRD-R06 to GRD-R10. US-GRD-04 is unchanged and keeps the exact commands in its AC1 and AC2, where the tests pin them.
+
+### 2026-12-03 — GRD-R01 to R05 confirmed
+
+- Decision: GRD-R01, R02, and R03 are confirmed as written, and their `(observed in code)` markers are removed. GRD-R04 and R05 are confirmed after rewording them to state the rule and name the guard's fixed lists (`WORD_CHAR`, `SEPARATORS`, `COMMENT`, `GIT_SUBCOMMANDS`, `GIT_OPTIONS`, `FETCH_OPTIONS`, `CLI_SUBCOMMANDS`, `WORKFLOW_SCRIPTS`, `READ_ONLY` in `template/claude/hooks/guard.py`) instead of copying them into the requirement; the meaning is unchanged, so it is a wording edit and not a supersede.
+- Why: the person asked for the two requirements to be less hardcoded. The lists belong in code and tests, so a new workflow subcommand does not make the requirement drift. Reading the lists from the host adapter and the scripts, and letting a project extend the read-only programs in `kitchen.yml`, were offered as proposals and not chosen; the guard's lists stay fixed on purpose, since the guard reads commands literally and is a guardrail, not a sandbox.
+- Decided by: Ianick Noejovich.
+- Recorded in: GRD-R01 to GRD-R05. US-GRD-01 and US-GRD-02, which cite them, are unchanged: their criteria already carry the details and US-GRD-02 is done.
+
 ### 2026-12-03 — TASK-DLV-07 is delivered
 
 - Decision: the unattended bullet of `template/CONTRIBUTING.md` and the TASK-DLV-03 migration note under Unreleased in `CHANGELOG.md` now say what SPK-DLV-04's one headless run showed: with Claude Code 2.1.332, a `host: manual` project, and `--allowedTools` listing only `Bash(git *)` and `Bash(python3 scripts/*)`, the subagent started. Both list what is not verified (host CLI calls in the subagent, test tools with the denied test command, a ticket that needs a question, resuming a subagent) and keep one sentence that a run that cannot start a subagent stops with a report that says so. The old "may need an allow for the subagent tool" guess and the "not verified" sentence are gone. The root `CONTRIBUTING.md` and `kitchen.lock` were refreshed with `init.py update --source .`; `init.py doctor` passes.
