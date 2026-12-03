@@ -6,8 +6,8 @@ epic: EP-DLV
 source_reqs: []
 blocked_by: []
 owner: Ianick Noejovich
-assignee_type: human
-status: ready
+assignee_type: either
+status: in-progress
 refined: 2026-12-01
 ---
 
