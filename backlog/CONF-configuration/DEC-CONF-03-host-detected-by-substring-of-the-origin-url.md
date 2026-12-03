@@ -53,3 +53,4 @@ Proposal, not decided: (a). The ambiguous case is rare, the override exists and 
 - Answer: Option (d), in its variation where an absent `host` is an error: the configuration loader no longer detects the host; the host is only what `kitchen.yml` says, and an absent `host` (or one left without a value) is a configuration error, not the manual host. The person chose it over the recommended (a) and accepted its cost: a `kitchen.yml` with no `host` no longer loads until `host:` is added.
 - Decided by: Ianick Noejovich.
 - Recorded in: CONF-R29 (supersedes CONF-R09); US-CONF-18 (replaces US-CONF-05's AC1, AC3, AC4, and AC5); decision log, "The host comes only from kitchen.yml".
+- Correction (2026-12-03): the Context's statement that the installer writes `host:` at install was wrong; it wrote the line only with `--host`. See the decision log, "The installer always writes host:".
