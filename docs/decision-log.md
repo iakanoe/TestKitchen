@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-03 — TASK-DLV-07 and SPK-DLV-06 are refined
+
+- Decision: TASK-DLV-07 has four criteria (AC1 to AC3: say in `template/CONTRIBUTING.md` and the TASK-DLV-03 `CHANGELOG.md` note what SPK-DLV-04's single run showed, in plain words, with the unverified list; AC4: the root `CONTRIBUTING.md` equals the template through `init.py update --source .`); it is `ready`, refined. SPK-DLV-06 has a written "Done when" and is `ready`, refined, `assignee_type: human`: the host is a fake `gh` on `PATH` that answers `pr view` from the live state (so the merge gate can pass), the autonomy is `merge`, the run is bounded by `timeout 900` and `--max-budget-usd 3`, and a real host is out of scope. Both owners are Ianick Noejovich.
+- Why: the first ticket reviews found criteria two builders could write differently (TASK-DLV-07) and a spike with a placeholder "Done when" (SPK-DLV-06). The second review of SPK-DLV-06 found its first fake could not satisfy the merge gate; the host choice (fake `gh`) and the `merge` autonomy were the person's answers, the live-state wrapper is how they are made workable.
+- Decided by: Ianick Noejovich (host, autonomy, and the TASK-DLV-07 text); the agent settled reviewer wording fixes that keep the meaning.
+- Recorded in: TASK-DLV-07; SPK-DLV-06.
+
 ### 2026-12-03 — SPK-DLV-04 is delivered
 
 - Decision: SPK-DLV-04 is done. In a headless `claude -p "/deliver all" --permission-mode acceptEdits --allowedTools "Bash(git *)" "Bash(python3 scripts/*)"` run (Claude Code 2.1.332, a throwaway project installed from the current `template/`, `host: manual`), the `ticket-deliverer` subagent started through the subagent tool (`Agent`, listed as `Task`), with no further allow, and delivered the throwaway ticket to "ready to merge"; the subagent started three `ticket-reviewer` subagents too. The worry that every unattended run would stop at "a subagent cannot be started" did not occur. Findings are in the spike.
