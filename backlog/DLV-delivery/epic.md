@@ -19,4 +19,4 @@ Delivery takes a ready ticket to merged, verified work under deterministic gates
 
 ## Open
 
-- SPK-DLV-01, SPK-DLV-02, SPK-DLV-04, SPK-DLV-05.
+- SPK-DLV-01, SPK-DLV-02, SPK-DLV-05, SPK-DLV-06, TASK-DLV-07.
