@@ -2,6 +2,49 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-03 — Doctor fails on a missing host
+
+- Decision: `doctor` fails when `kitchen.yml` has no `host` key, saying that `host` is required and listing `github`, `gitlab`, and `manual`, as the configuration does under CONF-R29. INST-R39 states it; the draft story US-INST-29 gets AC3 and cites INST-R39. `doctor` already fails on a `host` left without a value.
+- Why: INST-R23, confirmed as written, passes a `kitchen.yml` with no `host`, which every script rejects once US-CONF-18 is delivered; the person asked for the recommendation (a new requirement) to be applied.
+- Decided by: Ianick Noejovich.
+- Recorded in: INST-R39; US-INST-29 (AC3, `source_reqs`).
+
+### 2026-12-03 — INST-R21 to R28 confirmed
+
+- Decision: INST-R21, R22, R23, R24, R26, and R28 are confirmed as written, and their `(observed in code)` markers are removed. With the earlier entries today, no INST requirement is marked `(observed in code)` any more.
+- Why: the person asked for the recommendations to be applied. INST-R23 is confirmed for what `doctor` does today (it fails on an invalid `host`); that `doctor` should also fail on a missing `host`, which CONF-R29 makes a configuration error, is a new requirement, proposed separately.
+- Decided by: Ianick Noejovich.
+- Recorded in: INST-R21, INST-R22, INST-R23, INST-R24, INST-R26, INST-R28.
+
+### 2026-12-03 — INST-R14 to R19 confirmed
+
+- Decision: INST-R14, R16, R18, and R19 are confirmed as written, and their `(observed in code)` markers are removed. INST-R15 is confirmed after rewording the stack file rules into the rule (the step is filled for the stacks the installer recognizes with certainty, Node with npm and Python with pip; anything else is left alone with a note; the file rules are fixed in `init.py` and pinned by its tests); the meaning is unchanged, so it is a wording edit and not a supersede. INST-R17 was already confirmed.
+- Why: the person asked for the same treatment as INST-R06: the copied list comes out of the requirement and stays in the code and its tests.
+- Decided by: Ianick Noejovich.
+- Recorded in: INST-R14, INST-R15, INST-R16, INST-R18, INST-R19.
+
+### 2026-12-03 — INST-R09 to R13 confirmed
+
+- Decision: INST-R09, R10, R11, and R12 are confirmed as written, and their `(observed in code)` markers are removed. INST-R13 is confirmed after a wording fix: it now says the installed `kitchen.yml` holds the uncommented host line (INST-R38) and every other optional key commented out.
+- Why: INST-R13's "every optional key commented out" would have read as including `host` once INST-R38 makes the host line always uncommented. INST-R09's path mapping stays in the text because it is the product's layout, which a person reads to know where each file lands.
+- Decided by: Ianick Noejovich.
+- Recorded in: INST-R09, INST-R10, INST-R11, INST-R12, INST-R13.
+
+### 2026-12-03 — INST-R01 to R06 confirmed
+
+- Decision: INST-R01, R02, R04, and R05 are confirmed as written, and their `(observed in code)` markers are removed. INST-R06 is confirmed after rewording the lists of stacks, folders, and file names into the rule (the answers are guessed from the project's files, each guess records its reason, and what is recognized is fixed in `init.py` and pinned by its tests); the meaning is unchanged, so it is a wording edit and not a supersede. INST-R03 and INST-R07 were already confirmed, and INST-R08 is superseded by INST-R38 (decision log, "The installer always writes host:").
+- Why: the person asked for the copied lists to come out of the requirement, as for GRD-R04, R05, R09, and R15. Not checked: whether `guide/install.md` lists the recognized stacks.
+- Decided by: Ianick Noejovich.
+- Recorded in: INST-R01, INST-R02, INST-R04, INST-R05, INST-R06.
+
+### 2026-12-03 — The installer always writes host:
+
+- Decision: the installer always writes an uncommented `host:` line into `kitchen.yml`, whether `--host` was given or the host was detected from the `origin` remote, with a comment that says which and why. INST-R38 states it and supersedes INST-R08; the installer's own substring detection is unchanged and confirmed through INST-R38. The draft story US-INST-29 replaces US-INST-06's AC2 (its AC1, AC3, and AC4 stay live), and US-CONF-18 is blocked by US-INST-29, so the configuration cannot start requiring `host` before installs write it.
+- Why: the entry "The host comes only from kitchen.yml" and DEC-CONF-03 said the installer writes `host:` at install. That was wrong: without `--host` it wrote only a commented `# host:` line (`init.py`, `config_values`; INST-R08; US-INST-06 AC2), so a default install would stop loading once CONF-R29 is delivered. The person chose this fix over reopening the CONF decision or deferring it.
+- Decided by: Ianick Noejovich.
+- Not changed: existing installs without a `host:` line; whether `doctor` should fail on a missing `host` (raised when INST-R23 is confirmed).
+- Recorded in: INST-R08 (superseded), INST-R38; US-INST-29 (draft, owner Ianick Noejovich); US-CONF-18 (`blocked_by`, Notes); DEC-CONF-03 (Outcome correction).
+
 ### 2026-12-03 — CONF-R25 confirmed
 
 - Decision: CONF-R25 is confirmed as written, and its `(observed in code)` marker is removed. With CONF-R02 to R08, R10 to R24 confirmed earlier today and CONF-R09 superseded by CONF-R29, no CONF requirement is marked `(observed in code)` any more.
@@ -30,6 +73,7 @@ Every decision about Test Kitchen, newest first. Each entry is a level-3 heading
 - Decided by: Ianick Noejovich.
 - Cost accepted: a `kitchen.yml` with no `host` (hand-written, or an older one) no longer loads until `host:` is added, and every script that reads the configuration stops with the error. How many projects in use lack `host`, and which tests and fixtures write a `kitchen.yml` without one, was not checked; US-CONF-18's delivery has to find them.
 - Recorded in: CONF-R09 (superseded), CONF-R29; US-CONF-18 (draft, owner not yet set); DEC-CONF-03; EP-CONF `## Open`. Not changed: INST-R08 and INST-R20 (the installer's own detection and the doctor's fallback), and `guide/configuration.md`, updated when US-CONF-18 is delivered.
+- Corrected in part by: The installer always writes host:
 
 ### 2026-12-03 — CONF-R08 to R14 confirmed
 
