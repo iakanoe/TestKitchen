@@ -2,6 +2,49 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-03 — CONF-R25 confirmed
+
+- Decision: CONF-R25 is confirmed as written, and its `(observed in code)` marker is removed. With CONF-R02 to R08, R10 to R24 confirmed earlier today and CONF-R09 superseded by CONF-R29, no CONF requirement is marked `(observed in code)` any more.
+- Why: it states observable rules for reading markdown the same with Windows line endings, and the two record markers are fixed strings that `deliver.py record` writes itself.
+- Decided by: Ianick Noejovich.
+- Recorded in: CONF-R25.
+
+### 2026-12-03 — CONF-R20 to R24 confirmed
+
+- Decision: CONF-R20, R21, R22, R23, and R24 are confirmed as written, and their `(observed in code)` markers are removed.
+- Why: they state internal conventions (how git is called, the repository root, the project's file list, the library's command line, PyYAML only for `kitchen.yml` and frontmatter) with nothing copied that could drift. CONF-R20 still names host detection among the git helper's users; after US-CONF-18 is delivered (CONF-R29), that item is stale and is fixed as a wording edit then.
+- Decided by: Ianick Noejovich.
+- Recorded in: CONF-R20, CONF-R21, CONF-R22, CONF-R23, CONF-R24.
+
+### 2026-12-03 — CONF-R15 to R19 confirmed
+
+- Decision: CONF-R15, R16, R17, R18, and R19 are confirmed as written, and their `(observed in code)` markers are removed. The draft story US-CONF-18 (the host only from `kitchen.yml`) gets Ianick Noejovich as its owner; it stays `draft` until it is refined.
+- Why: the tag forms, ID formats, no-trace marker, and `test_command` placeholders are fixed conventions by EP-CONF's own boundary (no configuration of IDs, tag forms, or paths), so their text describes the format and does not copy a list that could drift; a shorter, principle-style wording for R16 and R17 was offered and not chosen.
+- Decided by: Ianick Noejovich.
+- Recorded in: CONF-R15, CONF-R16, CONF-R17, CONF-R18, CONF-R19; US-CONF-18 (owner).
+
+### 2026-12-03 — The host comes only from kitchen.yml
+
+- Decision: the configuration loader no longer detects the host from the `origin` URL. The host is one of `github`, `gitlab`, `manual` as `kitchen.yml` says, and an absent `host` or one left without a value is a configuration error that says `host` is required and lists the three values (not the manual host: the person asked for the error after the first draft of this entry said `manual`). CONF-R29 states it and supersedes CONF-R09; the draft story US-CONF-18 lists US-CONF-05's AC1, AC3, AC4, and AC5 under `replaces:`, to be crossed out when it is delivered. Closes DEC-CONF-03.
+- Why: the substring match could read a GitLab remote whose path names `github.com` as `github`, and nothing should be guessed from a URL. The person chose this over keeping the match (the recommended option) after asking what a project without `host` loses: with the manual host the scripts cannot see change requests, a person opens and merges them, and the guard denies agent merges (`playbooks/deliver.md`, "Manual host"; GRD-R11). They then asked for an error instead of that fallback, so a missing host is never silent. The installer still detects the host once at install and writes `host:`, so a normal install keeps it.
+- Decided by: Ianick Noejovich.
+- Cost accepted: a `kitchen.yml` with no `host` (hand-written, or an older one) no longer loads until `host:` is added, and every script that reads the configuration stops with the error. How many projects in use lack `host`, and which tests and fixtures write a `kitchen.yml` without one, was not checked; US-CONF-18's delivery has to find them.
+- Recorded in: CONF-R09 (superseded), CONF-R29; US-CONF-18 (draft, owner not yet set); DEC-CONF-03; EP-CONF `## Open`. Not changed: INST-R08 and INST-R20 (the installer's own detection and the doctor's fallback), and `guide/configuration.md`, updated when US-CONF-18 is delivered.
+
+### 2026-12-03 — CONF-R08 to R14 confirmed
+
+- Decision: CONF-R08, R10, R13, and R14 are confirmed as written, and their `(observed in code)` markers are removed. CONF-R09 stays marked `(observed in code)`: the person asked for a DEC on whether its substring host detection is intended, and DEC-CONF-03 is opened with its options as proposals, nothing decided.
+- Why: R09 detects the host by looking for `github.com`, then `gitlab`, anywhere in the `origin` URL, so a URL naming both reads as `github`; US-CONF-05's Notes already record this, but nobody had said it is intended. The person also asked whether CONF-R13's test/code classification works for a product whose class names contain "test"; it does, because files are classified by path globs, never by names inside them, so R13 needed no change.
+- Decided by: Ianick Noejovich.
+- Recorded in: CONF-R08, CONF-R10, CONF-R13, CONF-R14; DEC-CONF-03; EP-CONF `## Open`.
+
+### 2026-12-03 — CONF-R02 to R07 confirmed
+
+- Decision: CONF-R02, R03, R04, R06, and R07 are confirmed as written, and their `(observed in code)` markers are removed.
+- Why: the person confirmed each at a checkpoint that explained it. CONF-R04's list of known keys and CONF-R06's defaults stay in the requirement text, unlike the lists reworded in GRD-R04 and R05: they are what a person editing `kitchen.yml` reads to know which keys exist and what the defaults are, so the text is the documentation. Rewording R04 so the key list lives only in code (`KNOWN_KEYS` in `template/scripts/kitchen_lib.py`) was offered and not chosen.
+- Decided by: Ianick Noejovich.
+- Recorded in: CONF-R02, CONF-R03, CONF-R04, CONF-R06, CONF-R07.
+
 ### 2026-12-03 — GRD-R18 to R25 confirmed
 
 - Decision: GRD-R18, R19, R21, R23, R24, and R25 are confirmed as written, and their `(observed in code)` markers are removed. With GRD-R01 to R17 confirmed earlier today, no GRD requirement is marked `(observed in code)` any more.
