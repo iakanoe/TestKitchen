@@ -2,7 +2,7 @@
   "about": "Written by Test Kitchen's init.py; do not edit. update and doctor compare files against these hashes.",
   "lock_format": 1,
   "version": "0.1.0",
-  "source": "local checkout (commit cb87c8cbdba5)",
+  "source": "local checkout (commit c39966a30a46)",
   "options": {
     "host": "github",
     "no_claude": false,
@@ -19,7 +19,7 @@
     ".github/workflows/check.yml": "1acc84ca99c1ebb93273c5afdf262e660d608ed50ea1e0d5d92942b52a133c11",
     "AGENTS.md": "6b69d286a79d26b9cc37c1919de3f2074d39cb144443b488e7470648789a0978",
     "CLAUDE.md": "ff761821d2a4e3c080c45821c08e273f58c9493b5a1715888ad3a12a52d3ce38",
-    "CONTRIBUTING.md": "e4d0f9d78d8ac232ca1aff8aef0eeb478f8a002bba4ff29c36d580318d0b6154",
+    "CONTRIBUTING.md": "7004caf6ca98704d5e16ace164fcd1c6ea02ec1d29e64787619ea9dec62234d9",
     "backlog/README.md": "e5d8d57bdc833ddc63c97c6975a26f6e4e8cb96c2959dea87af5afb3de624177",
     "docs/architecture/README.md": "2a05a1503d1ac74003122b1b8e8e4e445008d9e36d286956a504f3aa93f62076",
     "docs/decision-log.md": "a6acf2f3b2b27033e2b670c659c6a75b15a2b5888d7396a46a080e7103037bfc",
