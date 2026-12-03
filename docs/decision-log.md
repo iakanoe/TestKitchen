@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-03 — SPK-DLV-04 is delivered
+
+- Decision: SPK-DLV-04 is done. In a headless `claude -p "/deliver all" --permission-mode acceptEdits --allowedTools "Bash(git *)" "Bash(python3 scripts/*)"` run (Claude Code 2.1.332, a throwaway project installed from the current `template/`, `host: manual`), the `ticket-deliverer` subagent started through the subagent tool (`Agent`, listed as `Task`), with no further allow, and delivered the throwaway ticket to "ready to merge"; the subagent started three `ticket-reviewer` subagents too. The worry that every unattended run would stop at "a subagent cannot be started" did not occur. Findings are in the spike.
+- Why: the spike's question was whether the unattended command can start the subagent; the run answered it. The run was made by the person in their own terminal, because the agent's session had no login.
+- Built where no criterion settles it: the ticket was claimed as `either` (it was `human`) at the person's request so an agent could run it, and the run's `--max-turns 14` did not bound it (it counts the main agent's turns: 9), so the whole delivery ran against the local bare origin only.
+- Filed: TASK-DLV-07 (draft; update the two texts that say this was not verified, as the spike's "Done when" requires) and SPK-DLV-06 (draft; the subagent's own host and test-tool calls under `--allowedTools`, and the 8 denials seen). Decided by: Ianick Noejovich, who asked for the run and ran it.
+- Recorded in: SPK-DLV-04 (Findings); TASK-DLV-07; SPK-DLV-06; the Open line of EP-DLV.
+
 ### 2026-12-02 — US-GRD-19 is delivered
 
 - Decision: the guard denies, sandbox mode included, a `gh api` call that may write to `orgs/{org}/rulesets` or a path under it, and a `glab api` call that may write to `groups/:id/protected_branches` or a path under it, in the spellings of GRD-R35's addresses (leading `/`, full URL on a GitHub or GitLab host, GitHub Enterprise `/api/v3`, query string, trailing `/`, URL-encoded segment, numeric group id, URL-encoded or subgroup group path); a read stays allowed. GitLab GraphQL branch-rule mutations and addresses under a GitLab relative URL root still ask (GRD-R37, DEC-GRD-07 option (a), DEC-GRD-08 option (b), US-GRD-19/AC1 to AC6).
