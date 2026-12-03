@@ -2,6 +2,15 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-03 — TASK-DLV-07 is delivered
+
+- Decision: the unattended bullet of `template/CONTRIBUTING.md` and the TASK-DLV-03 migration note under Unreleased in `CHANGELOG.md` now say what SPK-DLV-04's one headless run showed: with Claude Code 2.1.332, a `host: manual` project, and `--allowedTools` listing only `Bash(git *)` and `Bash(python3 scripts/*)`, the subagent started. Both list what is not verified (host CLI calls in the subagent, test tools with the denied test command, a ticket that needs a question, resuming a subagent) and keep one sentence that a run that cannot start a subagent stops with a report that says so. The old "may need an allow for the subagent tool" guess and the "not verified" sentence are gone. The root `CONTRIBUTING.md` and `kitchen.lock` were refreshed with `init.py update --source .`; `init.py doctor` passes.
+- Built where no criterion settles it: the wording of both texts, including "no other `--allowedTools` entry was given" (it says what the run's allow list held, not that nothing else is needed); the `CHANGELOG.md` note cites SPK-DLV-04, SPK-DLV-05 (resuming), and SPK-DLV-06 (host calls, test tools), while `template/CONTRIBUTING.md` carries no ticket IDs because it is installed into other projects; the bullet still advises allowing the host CLI and test tools, now followed by the unverified list.
+- Supersedes in part: the wording "may need an allow (unverified)" recorded as built in "TASK-DLV-03 is delivered".
+- Test changes: none; an untestable task, checked by the final review reading both texts and searching them for the removed phrases.
+- Filed: nothing new; SPK-DLV-05 and SPK-DLV-06 still hold the unverified items. Decided by: Ianick Noejovich approved the criteria when refining; the agent worded the texts.
+- Recorded in: TASK-DLV-07; `template/CONTRIBUTING.md`; `CHANGELOG.md`.
+
 ### 2026-12-03 — TASK-DLV-07 and SPK-DLV-06 are refined
 
 - Decision: TASK-DLV-07 has four criteria (AC1 to AC3: say in `template/CONTRIBUTING.md` and the TASK-DLV-03 `CHANGELOG.md` note what SPK-DLV-04's single run showed, in plain words, with the unverified list; AC4: the root `CONTRIBUTING.md` equals the template through `init.py update --source .`); it is `ready`, refined. SPK-DLV-06 has a written "Done when" and is `ready`, refined, `assignee_type: human`: the host is a fake `gh` on `PATH` that answers `pr view` from the live state (so the merge gate can pass), the autonomy is `merge`, the run is bounded by `timeout 900` and `--max-budget-usd 3`, and a real host is out of scope. Both owners are Ianick Noejovich.
