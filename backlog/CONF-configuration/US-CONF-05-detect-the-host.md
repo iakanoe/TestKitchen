@@ -15,11 +15,11 @@ As a project maintainer, I want the host detected from the origin remote unless 
 
 ## Acceptance criteria
 
-- AC1: Given `host` is `github`, `gitlab`, or `manual`, when the configuration is loaded, then that host is used and the configuration records it as not detected.
+- AC1: (removed 2026-12-04, replaced by US-CONF-18)
 - AC2: Given `host` is any other value, including a different letter case, when the configuration is loaded, then an error lists the three allowed hosts.
-- AC3: Given `host` is absent or left without a value and the `origin` URL contains `github.com` in any letter case, when the configuration is loaded, then the host is `github` and is recorded as detected.
-- AC4: Given `host` is absent and the `origin` URL contains `gitlab`, when the configuration is loaded, then the host is `gitlab`.
-- AC5: Given `host` is absent and the `origin` URL contains neither, or there is no `origin` remote, when the configuration is loaded, then the host is `manual`.
+- AC3: (removed 2026-12-04, replaced by US-CONF-18)
+- AC4: (removed 2026-12-04, replaced by US-CONF-18)
+- AC5: (removed 2026-12-04, replaced by US-CONF-18)
 
 ## Notes
 
