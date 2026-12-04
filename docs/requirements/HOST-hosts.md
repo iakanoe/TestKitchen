@@ -1,8 +1,10 @@
 # HOST: Host adapters
 
 - HOST-R01: `get_host` returns the adapter for the configured host: `github` (name "github", word "pull request", CLI `gh`), `gitlab` (name "gitlab", word "merge request", CLI `glab`), or `manual` (name "manual", word "change request", no CLI); any other host value gets the manual adapter.
-- HOST-R02: The manual adapter never calls a host CLI: reading a change request raises NotSupported (a kind of HostError) saying a person checks and merges it, its merge command is None, and its open branches are only the branches pushed to origin.
-- HOST-R03: Pushed branches are the branch names `git ls-remote --heads origin` lists; with no `origin` remote the set is empty, and when `origin` exists but cannot be listed a HostError is raised instead of a guess.
+- HOST-R02: (superseded 2026-12-04 by HOST-R28) The manual adapter never calls a host CLI: reading a change request raises NotSupported (a kind of HostError) saying a person checks and merges it, its merge command is None, and its open branches are only the branches pushed to origin.
+- HOST-R28: The manual adapter never calls a host CLI: reading a change request raises NotSupported (a kind of HostError) saying a person checks and merges it, its merge command is None, and its open branches are only the branches pushed to the configured remote (CONF-R30).
+- HOST-R03: (superseded 2026-12-04 by HOST-R29) Pushed branches are the branch names `git ls-remote --heads origin` lists; with no `origin` remote the set is empty, and when `origin` exists but cannot be listed a HostError is raised instead of a guess.
+- HOST-R29: Pushed branches are the branch names `git ls-remote --heads <remote>` lists, where `<remote>` is the configured remote (CONF-R30); with no such remote the set is empty, and when it exists but cannot be listed a HostError is raised instead of a guess.
 - HOST-R04: The GitHub adapter's open branches are the head branches of open pull requests from `gh pr list --state open --json headRefName --limit 1000`, plus the pushed branches.
 - HOST-R05: (observed in code) The GitLab adapter's open branches are the source branches of open merge requests from `glab mr list --output json --per-page 100 --page <n>`, read page by page until a page holds fewer than 100 entries or 50 pages have been read, plus the pushed branches.
 - HOST-R06: A host CLI that is not installed raises a HostError saying it is not installed or not on PATH; a host CLI that exits non-zero raises a HostError naming the command and carrying its stderr (or its stdout when stderr is empty).

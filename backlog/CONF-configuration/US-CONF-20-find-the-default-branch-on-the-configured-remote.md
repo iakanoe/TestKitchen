@@ -1,0 +1,32 @@
+---
+id: US-CONF-20
+type: story
+title: Find the default branch on the configured remote
+epic: EP-CONF
+source_reqs: [CONF-R33, CONF-R32]
+blocked_by: [US-CONF-19]
+owner: Ianick Noejovich
+assignee_type: either
+status: draft
+replaces: [US-CONF-06/AC1, US-CONF-06/AC2, US-CONF-06/AC3, US-CONF-06/AC4]
+---
+
+As a project maintainer whose git remote is not named `origin`, I want the default branch looked up on the configured remote, so that the gates and the guard measure against the right branch.
+
+## Acceptance criteria
+
+- AC1: Given `<remote>/HEAD` points to a branch, when the default branch is looked up, then it is that branch. `<remote>` is the configured remote (CONF-R30).
+- AC2: Given no `<remote>/HEAD` and a `main` branch that exists on the configured remote or locally, when the default branch is looked up, then it is `main`.
+- AC3: Given no `<remote>/HEAD`, no `main`, and a `master` branch that exists on the configured remote or locally, when the default branch is looked up, then it is `master`.
+- AC4: Given no `<remote>/HEAD`, no `main`, and no `master`, when the default branch is looked up, then it is `main`.
+- AC5: Given `remote: upstream`, `origin/HEAD` pointing to `trunk`, and no `upstream/HEAD`, when the default branch is looked up, then `trunk` is not used.
+
+## Notes
+
+- Implements DEC-CONF-04, option (b). With no `remote` key the remote is `origin` and AC1 to AC4 behave as US-CONF-06's did.
+- Replaces US-CONF-06/AC1 to AC4, which name `origin` as the fixed remote. Their criteria are crossed out when this story is delivered, as `backlog/README.md` says.
+- CONF-R10 (superseded by CONF-R33) said `origin/HEAD`.
+
+## Open questions
+
+- None. The lookup is fixed by CONF-R33.

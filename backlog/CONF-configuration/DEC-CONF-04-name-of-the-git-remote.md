@@ -7,7 +7,7 @@ source_reqs: [CONF-R04]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -43,3 +43,11 @@ Proposal, not decided: (a), unless a real project needs another name. The idea w
 ## Decides
 
 - Whether a `/define change` is opened to add a `remote` setting; no ticket is blocked either way.
+
+## Outcome
+
+- Date: 2026-12-04.
+- Answer: Option (b): an optional `remote` key in `kitchen.yml`, default `origin`, read by the scripts, the guard, and `doctor`. The person chose it over the recommended (a) and accepted its cost: the guard's push, fetch, and pull rules, the delivery scripts, and the host adapters change, and the done, adopted stories behind the superseded requirements are replaced by new stories. The installer keeps detecting the host from `origin` at install (INST-R38 is unchanged); `--host` covers a project whose remote has another name.
+- Decided by: Ianick Noejovich.
+- Recorded in: CONF-R30 to R33 (CONF-R31 supersedes CONF-R04, CONF-R33 supersedes CONF-R10); GRD-R38 to R42 (GRD-R40 to R42 supersede GRD-R05 to R07); HOST-R28 and R29 (supersede HOST-R02 and R03); DEF-R55 (supersedes DEF-R22); DLV-R72 to R74 (supersede DLV-R21, R23, R26); INST-R40 and R41 (supersede INST-R25 and R31); decision log, "The git remote name is a kitchen.yml setting".
+- Stories that build it, written 2026-12-04 as `draft` after the person's yes (each lists the criteria it replaces under `replaces:`): US-CONF-19, US-CONF-20, US-GRD-20, US-HOST-15, US-DLV-46, US-DEF-36, US-INST-30. No code or test is written yet.
