@@ -19,4 +19,4 @@ The shared rules every Test Kitchen script, the guard, and the installer read th
 
 ## Open
 
-- None.
+- DEC-CONF-04

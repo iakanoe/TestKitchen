@@ -2,6 +2,27 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-04 — HOST-R20 to R25 confirmed
+
+- Decision: HOST-R20, R23, R24, and R25 are confirmed as written, and their `(observed in code)` markers are removed. HOST-R21 and R22 (the GitLab CI template) stay held for SPK-HOST-01. With the earlier entries, eight HOST requirements remain marked `(observed in code)`: R05, R10, R11, R12, R13, R16, R21, and R22, all held for SPK-HOST-01.
+- Why: HOST-R24 is outside the spike on purpose (SPK-HOST-01's Context), and confirming it says `guide/hosts.md` states the settings, not that GitLab honors them. HOST-R25 says the guide documents how the host is chosen, which stays true when the guide's `host` row is updated with US-CONF-18's delivery.
+- Decided by: Ianick Noejovich.
+- Recorded in: HOST-R20, HOST-R23, HOST-R24, HOST-R25.
+
+### 2026-12-04 — HOST-R09 to R19 confirmed
+
+- Decision: HOST-R09, R15, R17, R18, and R19 are confirmed as written, and their `(observed in code)` markers are removed. HOST-R10 to R13, R16, R21, and R22 stay held for SPK-HOST-01 (see "HOST-R01 to R08 confirmed").
+- Why: HOST-R15 is the one place the exact merge command lives (GRD-R09 points to the adapter, not to a copy), so it keeps the command as written. HOST-R19 states only what both CI templates contain (Python with PyYAML, the toolchain marker, the placeholder, `deliver.py check`); it claims nothing about the GitLab template running, which SPK-HOST-01 covers.
+- Decided by: Ianick Noejovich.
+- Recorded in: HOST-R09, HOST-R15, HOST-R17, HOST-R18, HOST-R19.
+
+### 2026-12-04 — HOST-R01 to R08 confirmed
+
+- Decision: HOST-R01, R02, R03, R07, and R08 are confirmed as written, and their `(observed in code)` markers are removed. HOST-R05, R10, R11, R12, R13, R16, R21, and R22 stay marked `(observed in code)`, held for SPK-HOST-01, as DEC-HOST-01 and the spike's last "Done when" already say; the person chose to leave them. DEC-CONF-04 is opened, with its options as proposals and nothing decided, for the question whether the git remote name should be a `kitchen.yml` setting.
+- Why: the `glab` commands and the GitLab CI template were checked against documentation and never run, and the tests prove the parsing, not the real output shape (SPK-HOST-01). The remote-name question was raised during the HOST sweep; it touches the guard, the delivery scripts, the installer, and the adapters, so it is its own decision and not part of the HOST confirmations.
+- Decided by: Ianick Noejovich.
+- Recorded in: HOST-R01, HOST-R02, HOST-R03, HOST-R07, HOST-R08; DEC-CONF-04; EP-CONF `## Open`.
+
 ### 2026-12-03 — Doctor fails on a missing host
 
 - Decision: `doctor` fails when `kitchen.yml` has no `host` key, saying that `host` is required and listing `github`, `gitlab`, and `manual`, as the configuration does under CONF-R29. INST-R39 states it; the draft story US-INST-29 gets AC3 and cites INST-R39. `doctor` already fails on a `host` left without a value.
