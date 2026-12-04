@@ -7,7 +7,7 @@ source_reqs: [CONF-R29]
 blocked_by: [US-INST-29]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-12-04
 replaces: [US-CONF-05/AC1, US-CONF-05/AC3, US-CONF-05/AC4, US-CONF-05/AC5]
 ---
