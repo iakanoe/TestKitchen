@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-04 — Refine US-INST-29 and US-CONF-18
+
+- Decision: the two draft tickets passed refinement (`refined: 2026-12-04`), with these changes. US-INST-29: AC1 names the file the install writes (the `kitchen.yml.kitchen-new` copy when a `kitchen.yml` exists) and says the comment is on the same line as `host:` with `detected from the origin remote` and the plan's reason; AC2 is removed (it could not fail before the change) and replaced by AC5 (after an install, changing `origin` leaves `--config` printing `host: '<host>'` with the installed host), which cites CONF-R29; AC4 is new (with `--host`, the same-line comment contains `given with --host`). AC1 was reworded in place because the ticket is a draft with no tests yet. Notes were added to both tickets: the empty `host: ""` reading, the meaning of "setting", the files and tests that still describe or assume detection, detection edge cases, and how `doctor` treats a missing and an empty `host`. Both tickets are set to `ready`, owned by Ianick Noejovich.
+- Why: the ticket reviews found AC2 could not fail first and went beyond INST-R38 and INST-R39 (CRITICAL), and that the `--host` comment and the comment's place and wording were unstated. The person chose to rewrite AC2 instead of dropping it, to add AC4, to keep the comment on the same line, to treat `host: ""` as a wrong value under US-CONF-05/AC2, and to add the Notes.
+- Decided by: Ianick Noejovich.
+- Recorded in: US-INST-29 (AC1, AC2, AC4, AC5, Notes), US-CONF-18 (Notes); INST-R38 and CONF-R29 are unchanged.
+
 ### 2026-12-04 — DEF-R34 to R38 confirmed
 
 - Decision: DEF-R34, R35, R36, R37, and R38 are confirmed as written, and their `(observed in code)` markers are removed. Their text is unchanged. With this entry no DEF requirement is marked `(observed in code)`: DEF-R01 to R06, R07 to R12, R13 to R16, R19 to R23, R24 to R28, R29 to R33, and R34 to R38 were confirmed on 2026-12-04, in the entries of those names.
