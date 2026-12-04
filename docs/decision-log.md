@@ -2,6 +2,55 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-04 — DEF-R34 to R38 confirmed
+
+- Decision: DEF-R34, R35, R36, R37, and R38 are confirmed as written, and their `(observed in code)` markers are removed. Their text is unchanged. With this entry no DEF requirement is marked `(observed in code)`: DEF-R01 to R06, R07 to R12, R13 to R16, R19 to R23, R24 to R28, R29 to R33, and R34 to R38 were confirmed on 2026-12-04, in the entries of those names.
+- Why: they state the `sweep`, `refine`, `adopt`, `slice`, `bug`, `hotfix`, and `ask` modes, and each matches the "Modes" section of `playbooks/define.md` as it stands. They describe playbook wording, so confirming says that wording is the intended behavior; no test can prove it. DEF-R35's "walk the person through confirming each observed requirement" step is the one this sweep followed.
+- Decided by: Ianick Noejovich.
+- Recorded in: DEF-R34, DEF-R35, DEF-R36, DEF-R37, DEF-R38.
+
+### 2026-12-04 — DEF-R29 to R33 confirmed
+
+- Decision: DEF-R29, R30, R31, R32, and R33 are confirmed as written, and their `(observed in code)` markers are removed. Their text is unchanged.
+- Why: they state the decision format, the checkpoint rules, the order in which a decision is applied, the layers and how requirements are split, and the `new` and `change` modes, and each matches the corresponding section of `playbooks/define.md` as it stands. They describe playbook wording, so confirming says that wording is the intended behavior; no test can prove it. DEF-R29 predates the For/Against format of DEF-R50, which refines it, and DEF-R30 leaves the done-criterion warning to DEF-R46.
+- Decided by: Ianick Noejovich.
+- Recorded in: DEF-R29, DEF-R30, DEF-R31, DEF-R32, DEF-R33.
+
+### 2026-12-04 — DEF-R24 to R28 confirmed
+
+- Decision: DEF-R24, R25, R26, R27, and R28 are confirmed as written, and their `(observed in code)` markers are removed. Their text is unchanged.
+- Why: they state what an installed project starts with (the skeleton files under `template/`), what the guides cover, how `/define` starts and picks a mode, what the `define` skill does in Claude Code, and that the agent never invents. The skeleton files, the three guides, and the skill's "(recommended)" and headless rules were checked to exist; DEF-R27 and R28 describe agent behavior, so confirming them says the skill and playbook wording is the intended behavior, and no test can prove it.
+- Decided by: Ianick Noejovich.
+- Recorded in: DEF-R24, DEF-R25, DEF-R26, DEF-R27, DEF-R28.
+
+### 2026-12-04 — DEF-R19 to R23 confirmed
+
+- Decision: DEF-R19, R20, R21, R22, and R23 are confirmed as written, and their `(observed in code)` markers are removed (DEF-R17 and R18 were already unmarked). Their text is unchanged.
+- Why: they state what `--pr-body`, `--gaps`, `--refine`, and `--self-test` do, and the argument rules. DEF-R23 was spot-checked by running the modes: an unknown argument and `--gaps --refine` exit 2, `--self-test` prints `PASS self-test` and exits 0, and `--refine` exits 0. The others were confirmed from their text, not by re-reading the script. DEF-R22's origin-branch check depends on git state; the requirement already says it warns and skips when origin's branches cannot be listed.
+- Decided by: Ianick Noejovich.
+- Recorded in: DEF-R19, DEF-R20, DEF-R21, DEF-R22, DEF-R23.
+
+### 2026-12-04 — DEF-R13 to R16 confirmed
+
+- Decision: DEF-R13, R14, R15, and R16 are confirmed as written, and their `(observed in code)` markers are removed. Their text is unchanged.
+- Why: they state what `backlog_check.py` enforces for test tags, done stories and test debt, to-do markers and DEC mentions, and the files the scans skip. DEF-R14 stands as the live rule: the `(review)` marker (DEF-R47, R48) was reversed on 2026-11-27 under DEC-DEF-05, so those lines stay superseded and US-DEF-34 stays deferred. DEF-R16's references to CONF-R13, R14, and R18 were checked and exist. Confirmed from their text, not by re-reading the scan code.
+- Decided by: Ianick Noejovich.
+- Recorded in: DEF-R13, DEF-R14, DEF-R15, DEF-R16.
+
+### 2026-12-04 — DEF-R07 to R12 confirmed
+
+- Decision: DEF-R07, R08, R10, R11, and R12 are confirmed as written, and their `(observed in code)` markers are removed (DEF-R09 was already unmarked). Their text is unchanged.
+- Why: they state what `backlog_check.py` enforces for references and blockers, acceptance criteria, open questions, release slices, and self-contained tickets, and they match `backlog/README.md`. They were confirmed from their text and the README, not by re-reading the script. DEF-R12 applies only when `self_contained_tickets: true`, which this repository leaves off.
+- Decided by: Ianick Noejovich.
+- Recorded in: DEF-R07, DEF-R08, DEF-R10, DEF-R11, DEF-R12.
+
+### 2026-12-04 — DEF-R01 to R06 confirmed
+
+- Decision: DEF-R01, R02, R04, R05, and R06 are confirmed as written, and their `(observed in code)` markers are removed (DEF-R03 was already unmarked). The person asked for each requirement to be explained first; nothing was changed in its text.
+- Why: they state what `backlog_check.py` enforces for requirements files and ticket structure. DEF-R05 was spot-checked against the script's field constants (`REQUIRED`, `REQUIRED_NON_EPIC`, `ASSIGNEE`, `PRIORITY`, the unknown-field warning) and matches; the others were confirmed from their text and `backlog/README.md`.
+- Decided by: Ianick Noejovich.
+- Recorded in: DEF-R01, DEF-R02, DEF-R04, DEF-R05, DEF-R06.
+
 ### 2026-12-04 — HOST-R20 to R25 confirmed
 
 - Decision: HOST-R20, R23, R24, and R25 are confirmed as written, and their `(observed in code)` markers are removed. HOST-R21 and R22 (the GitLab CI template) stay held for SPK-HOST-01. With the earlier entries, eight HOST requirements remain marked `(observed in code)`: R05, R10, R11, R12, R13, R16, R21, and R22, all held for SPK-HOST-01.
