@@ -815,7 +815,11 @@ def _read_text(path: Path) -> str:
 
 
 def detect_host(target: Path) -> Tuple[str, str]:
-    """(host, why) from the origin remote, by the same rule as scripts/kitchen_lib.py."""
+    """(host, why) from the origin remote: the one place that detects a host.
+
+    The scripts used to apply the same rule when `kitchen.yml` had no `host`; they no longer
+    do (CONF-R29, US-CONF-18), so what this returns is written into `kitchen.yml` at install.
+    """
     result = run(["git", "remote", "get-url", "origin"], cwd=target)
     url = result.stdout.strip() if result.returncode == 0 else ""
     if not url:

@@ -19,7 +19,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(SCRIPTS))
 import kitchen_lib as kl  # noqa: E402
 
-BASE = {"tests": ["tests/**"], "code": ["src/**"], "test_command": "run {files} --junit {report}"}
+# `host` is required (US-CONF-18): the loader never detects it.
+BASE = {"tests": ["tests/**"], "code": ["src/**"], "test_command": "run {files} --junit {report}", "host": "manual"}
 
 
 class GlobTest(unittest.TestCase):
@@ -102,7 +103,6 @@ class ConfigTest(unittest.TestCase):
         cfg = kl.parse_config(dict(BASE))
         self.assertEqual((cfg.autonomy, cfg.split_threshold, cfg.self_contained_tickets, cfg.releases, cfg.ignore),
                          ("merge", 6, False, None, []))
-        self.assertTrue(cfg.host_detected)
 
     def test_every_invalid_value_gives_its_own_message(self):
         bad = {"tests": "tests/**", "code": [], "test_command": "", "host": "bitbucket", "autonomy": "always",
@@ -118,14 +118,14 @@ class ConfigTest(unittest.TestCase):
     def test_required_keys(self):
         with self.assertRaises(kl.ConfigError) as e:
             kl.parse_config({})
-        self.assertEqual(len(str(e.exception).splitlines()), 3)
+        self.assertEqual(len(str(e.exception).splitlines()), 4)  # tests, code, test_command, host
 
     def test_releases_and_options(self):
         cfg = kl.parse_config(dict(BASE, releases=["v1", "v2", "later"], autonomy="supervised", host="gitlab",
                                    split_threshold=4, self_contained_tickets=True, check_command="make check",
                                    verify="Open the site."))
         self.assertEqual(cfg.releases, ["v1", "v2", "later"])
-        self.assertEqual((cfg.host, cfg.host_detected, cfg.autonomy, cfg.split_threshold), ("gitlab", False, "supervised", 4))
+        self.assertEqual((cfg.host, cfg.autonomy, cfg.split_threshold), ("gitlab", "supervised", 4))
         with self.assertRaises(kl.ConfigError):
             kl.parse_config(dict(BASE, releases=["v1", "v1"]))
 
@@ -136,7 +136,7 @@ class ConfigTest(unittest.TestCase):
 
     def test_kitchen_lock_files_are_excluded_from_every_scan(self):
         with tempfile.TemporaryDirectory() as d:
-            Path(d, "kitchen.yml").write_text("tests: [tests/**]\ncode: ['**/*.py']\ntest_command: x {files}\n")
+            Path(d, "kitchen.yml").write_text("tests: [tests/**]\ncode: ['**/*.py']\ntest_command: x {files}\nhost: manual\n")
             cfg = kl.load_config(d)
             self.assertEqual(cfg.framework, frozenset())
             self.assertTrue(kl.is_code("scripts/deliver.py", cfg))
@@ -161,7 +161,7 @@ class ConfigTest(unittest.TestCase):
             with self.assertRaises(kl.ConfigError) as e:
                 kl.load_config(d)
             self.assertIn("invalid YAML", str(e.exception))
-            Path(d, "kitchen.yml").write_text("tests: [t/**]\ncode: [s/**]\ntest_command: x {files}\n")
+            Path(d, "kitchen.yml").write_text("tests: [t/**]\ncode: [s/**]\ntest_command: x {files}\nhost: manual\n")
             self.assertEqual(kl.load_config(d).host, "manual")
 
 
@@ -193,14 +193,6 @@ class GitTest(unittest.TestCase):
     def test_repo_root_outside_git_is_the_parent_of_scripts(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(kl.repo_root(d), Path(kl.__file__).resolve().parent.parent)
-
-    def test_detect_host_from_origin(self):
-        for url, want in [("git@github.com:o/r.git", "github"), ("https://gitlab.example.com/o/r.git", "gitlab"),
-                          ("https://git.example.com/o/r.git", "manual")]:
-            with self.subTest(url=url):
-                self.git("remote", "remove", "origin")
-                self.git("remote", "add", "origin", url)
-                self.assertEqual(kl.detect_host(self.p.root), want)
 
     def test_default_branch(self):
         self.assertEqual(kl.default_branch(self.p.root), "main")

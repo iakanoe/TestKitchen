@@ -17,7 +17,7 @@ ROOTED = "globs are relative to the repository root and never start with `/`"
 
 
 def base():
-    return {"tests": ["tests/**"], "code": ["src/**"], "test_command": "run {files} {report}"}
+    return {"tests": ["tests/**"], "code": ["src/**"], "test_command": "run {files} {report}", "host": "manual"}
 
 
 class RootedGlobsTest(unittest.TestCase):

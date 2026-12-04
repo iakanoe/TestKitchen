@@ -4,9 +4,9 @@ A host is where change requests live: GitHub pull requests, GitLab merge request
 
 ## Choosing the host
 
-`host:` in `kitchen.yml` sets it. When absent, it is detected from `git remote get-url origin`: a `github.com` URL means `github`, a URL containing "gitlab" means `gitlab`, anything else, or no remote, means `manual`. GitHub Enterprise and self-hosted GitLab instances whose URL does not say so need `host:` set.
+`host:` in `kitchen.yml` sets it, and it is required: the scripts take the host only from that key and never read the `origin` remote to choose it. A `kitchen.yml` with no `host` (or with `host:` left empty) is a configuration error that says `host` is required and lists `github`, `gitlab`, and `manual`.
 
-The installer uses the same detection (or `--host`) to decide which CI files to install. To switch hosts later, set `host:` and run the installer again with `update --host <host>` (`curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - update --host <host>`): the new host's files are added, and the old host's files are listed as no longer part of the install (never deleted). The update does not write `kitchen.yml`: it prints that `host:` there must be set to the new host, in its plan and again when it finishes.
+Only the installer detects a host, once, when it writes `kitchen.yml`: a `github.com` URL in `git remote get-url origin` means `github`, a URL containing "gitlab" means `gitlab`, anything else, or no remote, means `manual`. `--host` overrides it, and GitHub Enterprise and self-hosted GitLab instances whose URL does not say so need `--host` or a `host:` edit. The line it writes says which way the host was chosen. The installer uses the host to decide which CI files to install. To switch hosts later, set `host:` and run the installer again with `update --host <host>` (`curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - update --host <host>`): the new host's files are added, and the old host's files are listed as no longer part of the install (never deleted). The update does not write `kitchen.yml`: it prints that `host:` there must be set to the new host, in its plan and again when it finishes.
 
 ## Host settings Test Kitchen needs
 
@@ -79,7 +79,7 @@ def get_host(cfg, root) -> Host: ...
 ## Adding a host
 
 1. Add a `Host` subclass to `scripts/hosts.py` that implements `open_branches`, `view`, and `merge_argv` with the host's CLI, mapping its states onto `Check` and `ChangeRequest`. Pin the merge to the head commit; never use an auto-merge or admin option.
-2. Register it in `get_host`, and add its name to the `host` values `scripts/kitchen_lib.py` accepts and detects.
+2. Register it in `get_host`, and add its name to the `host` values `scripts/kitchen_lib.py` accepts (it never detects the host; the installer does).
 3. Teach the guard (`.claude/hooks/guard.py`) which of the host CLI's commands are reads and workflow steps (allowed) and which are writes (asked).
 4. Add CI and description templates under `template/<host>/`, with a job named `check` and the toolchain marker line, and teach `init.py` the new name: its `HOSTS` list, its `detect_host`, its `HOST_CLI` table, and the folder mapping in `map_template_path` (the installer maps host folders by name).
 5. Add tests with a fake CLI executable on `PATH`, as `tests/test_hosts.py` does for the existing hosts. Tests never use the network.

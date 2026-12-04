@@ -220,8 +220,9 @@ class Config:
     test_command: str
     check_command: Optional[str] = None
     verify: Optional[str] = None
+    # Never defaulted by the loader: `parse_config` requires `host` (US-CONF-18). The "manual"
+    # here only serves code that builds a Config by hand.
     host: str = "manual"
-    host_detected: bool = True  # True when `host` was not in kitchen.yml and came from the origin URL
     autonomy: str = "merge"
     split_threshold: int = 6
     self_contained_tickets: bool = False
@@ -290,6 +291,9 @@ def parse_config(data, root=None):
 
     Unknown keys are errors (typo protection: a misspelled optional key would otherwise be
     ignored silently and its default used).
+
+    `root` is no longer used: it let the host be detected from git. It stays in the signature
+    so no caller breaks (US-CONF-18).
     """
     if data is None:
         data = {}
@@ -305,9 +309,13 @@ def parse_config(data, root=None):
     test_command = _text(data, "test_command", errors, required=True)
     check_command = _text(data, "check_command", errors)
     verify = _text(data, "verify", errors)
-    host, detected = data.get("host"), "host" not in data or data.get("host") is None
-    if detected:
-        host = detect_host(root) if root is not None else "manual"
+    # The host is only what kitchen.yml says (CONF-R29, US-CONF-18): nothing is guessed from the
+    # origin remote, so a missing host is an error rather than a silent, possibly wrong, choice.
+    # `host:` left without a value (YAML null) counts as missing; an empty string is a value
+    # that is not one of the three, so it gets the "must be one of" error below.
+    host = data.get("host")
+    if host is None:
+        errors.append(f"`host` is required: one of {', '.join(HOSTS)}")
     elif host not in HOSTS:
         errors.append(f"`host` must be one of {', '.join(HOSTS)}, got {host!r}")
     autonomy = data.get("autonomy", "merge")
@@ -331,13 +339,13 @@ def parse_config(data, root=None):
     if errors:
         raise ConfigError("\n".join(f"{CONFIG_FILE}: {e}" for e in errors))
     return Config(tests=tests, code=code, test_command=test_command, check_command=check_command,
-                  verify=verify, host=host, host_detected=detected, autonomy=autonomy,
+                  verify=verify, host=host, autonomy=autonomy,
                   split_threshold=split, self_contained_tickets=self_contained,
                   releases=list(releases) if releases else None, ignore=ignore)
 
 
 def load_config(root, rev=None):
-    """Read and validate `kitchen.yml`. The host is detected from origin when absent.
+    """Read and validate `kitchen.yml`. `host` is required; it is never detected from git.
 
     Without `rev`, the file in the working tree at `root`. With `rev`, the committed file
     at that revision (and kitchen.lock there too), so a gate that judges a revision reads
@@ -467,17 +475,6 @@ def repo_root(start=None):
         if r.returncode == 0 and r.stdout.strip():
             return Path(r.stdout.strip()).resolve()
     return here.parent
-
-
-def detect_host(root):
-    """The host named by the origin remote's URL: github.com -> github, "gitlab" -> gitlab, else manual."""
-    r = run(git_argv("config", "--get", "remote.origin.url"), root)
-    url = r.stdout.strip().lower() if r.returncode == 0 else ""
-    if "github.com" in url:
-        return "github"
-    if "gitlab" in url:
-        return "gitlab"
-    return "manual"
 
 
 def default_branch(root):
@@ -642,14 +639,15 @@ def self_test():
     expect("bad id", parse_ticket_id("US-pay-3"), None)
     expect("render", render_command("cd app && run {files:app} --out={report}", ["app/t/a b.ts"], "/tmp/r.xml"),
            "cd app && run 't/a b.ts' --out=/tmp/r.xml")
-    cfg = parse_config({"tests": ["tests/**"], "code": ["src/**"], "test_command": "t {files}", "ignore": ["src/gen/**"]})
+    cfg = parse_config({"tests": ["tests/**"], "code": ["src/**"], "test_command": "t {files}", "host": "manual",
+                       "ignore": ["src/gen/**"]})
     expect("is_test", is_test("tests/a.py", cfg), True)
     expect("is_code ignored", is_code("src/gen/a.py", cfg), False)
     try:
         parse_config({"tests": "x", "test_command": 3, "colour": 1, "autonomy": "always"})
         failures.append("an invalid config was accepted")
     except ConfigError as e:
-        expect("config errors", len(str(e).splitlines()), 5)
+        expect("config errors", len(str(e).splitlines()), 6)  # includes the missing host
     with tempfile.TemporaryDirectory() as d:
         Path(d, CONFIG_FILE).write_text("tests: [t/**]\ncode: [s/**]\ntest_command: run {files}\nhost: manual\n")
         try:
