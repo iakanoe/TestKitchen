@@ -47,7 +47,7 @@ class HostSwitchCase(test_init.InitTestCase):
         return (self.project / "kitchen.yml").read_bytes()
 
     def set_host(self, host):
-        """Write `host: <host>` in kitchen.yml; install leaves the line commented out when --host is not given."""
+        """Write `host: <host>` in kitchen.yml: the install wrote a `host:` line (US-INST-29), and this replaces it."""
         text = (self.project / "kitchen.yml").read_text(encoding="utf-8")
         lines = [("host: %s" % host) if line.startswith(("host:", "# host:")) else line for line in text.splitlines()]
         (self.project / "kitchen.yml").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -170,7 +170,11 @@ class DoctorSwitchTests(HostSwitchCase):
         self.assert_both_directions(out, "github", "gitlab")
 
     def test_us_inst_25_ac4_a_remote_naming_another_host_gets_the_same_fix(self):
-        # kitchen.yml has no host: line (it is commented out), so the origin remote decides.
+        # The install writes a host: line (US-INST-29); delete it, so `doctor` falls back to detection
+        # (INST-R20) and the origin remote decides.
+        text = (self.project / "kitchen.yml").read_text(encoding="utf-8")
+        lines = [line for line in text.splitlines() if not line.startswith("host:")]
+        (self.project / "kitchen.yml").write_text("\n".join(lines) + "\n", encoding="utf-8")
         self.git(self.project, "remote", "set-url", "origin", "https://gitlab.com/example/demo.git")
         out = self.run_init(self.project, "doctor").stdout
         self.assertIn("says host gitlab, but the CI files installed are for github", out)
