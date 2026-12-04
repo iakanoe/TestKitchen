@@ -393,7 +393,7 @@ HOSTS = {"github": GitHub, "gitlab": GitLab, "manual": Host}
 
 
 def get_host(cfg, root):
-    """The adapter for `cfg.host` (from kitchen.yml, or detected from the origin URL)."""
+    """The adapter for `cfg.host` (always the `host` kitchen.yml names; never detected)."""
     return HOSTS.get(cfg.host, Host)(root, cfg)
 
 
