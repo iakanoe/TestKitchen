@@ -23,7 +23,7 @@ What an install does, in order:
 2. **The folder.** Not a git repository: the plan includes `git init`. Inside a repository but not at its root: refused, with the root to use. Uncommitted changes: a warning and a question (commit first so Test Kitchen's changes can be reviewed on their own). A `kitchen.lock` already there: it runs `update` instead.
 3. **The release.** From `--source DIR`, else from the checkout `init.py` sits in, else a shallow clone of the release tag (`--version`, default: the version of the `init.py` you run).
 4. **Three questions**, each with a guess from the folder ([below](#the-three-questions)).
-5. **The host**, from `--host` or the `origin` remote ([hosts.md](hosts.md)).
+5. **The host**, from `--host` or the `origin` remote ([hosts.md](hosts.md)). Either way it is written into `kitchen.yml` as an uncommented `host:` line, with a comment on the same line saying whether it was given with `--host` or detected from the origin remote, and why.
 6. **The plan.** Every file: `create`, or `exists` (yours is kept and the new version is written next to it as `<name>.kitchen-new`). `--dry-run` stops here and writes nothing.
 7. **Writing**, after a yes: `kitchen.yml` from your answers, the framework files, the CI toolchain step when the stack is recognized, and `kitchen.lock`. Nothing is overwritten. Nothing is committed.
 8. **Doctor**, then the next steps: merge any `.kitchen-new` copies by hand, fill the `## This project` section of `AGENTS.md`, commit, define the product.
@@ -38,7 +38,7 @@ What an install does, in order:
 | `--tests GLOBS` | Test file globs, comma-separated; repeatable. |
 | `--code GLOBS` | Product code globs, comma-separated; repeatable. |
 | `--test-command COMMAND` | The command that runs tests and writes JUnit XML to `{report}`. |
-| `--host github\|gitlab\|manual` | Override host detection. |
+| `--host github\|gitlab\|manual` | Override host detection. The host is written to `kitchen.yml` either way. |
 | `--no-claude` | Skip the Claude Code files (`.claude/` and `CLAUDE.md`). |
 | `--source DIR` | Install from a local Test Kitchen checkout instead of downloading. |
 | `--version vX.Y.Z` | The release to install or update to. |
