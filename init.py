@@ -947,10 +947,15 @@ def config_values(source_version: str, tests: List[str], code: List[str], test_c
                   host: str, host_given: bool, host_reason: str) -> Dict[str, str]:
     """Values for `{{key}}` tokens in .tmpl files. Lists and strings are written as JSON,
     which YAML reads as flow lists and double-quoted strings."""
+    # The host line is always written uncommented (INST-R38, US-INST-29/AC1 and AC4): the configuration
+    # requires `host` (CONF-R29), so a default install must not leave it for the loader or for doctor to
+    # guess. The comment sits on the same line as the key and says where the host came from: `given with
+    # --host`, or `detected from the origin remote` with the reason the install plan shows (INST-R11).
+    # It says `required:` because the host is no longer optional.
     if host_given:
-        host_line = "host: %s   # optional: github | gitlab | manual; set by init.py --host" % host
+        host_line = "host: %s   # required: github | gitlab | manual; given with --host" % host
     else:
-        host_line = ("# host: %s   # optional: github | gitlab | manual; detected from the origin remote (%s)"
+        host_line = ("host: %s   # required: github | gitlab | manual; detected from the origin remote (%s)"
                      % (host, host_reason))
     return {
         "tests": json.dumps(tests, ensure_ascii=False),
@@ -1312,7 +1317,11 @@ def load_config(target: Path) -> Tuple[Optional[Dict], str]:
             problems.append("%s must be a non-empty list of globs" % key)
     if not isinstance(data.get("test_command"), str) or not data.get("test_command", "").strip():
         problems.append("test_command must be a non-empty string")
-    if "host" in data and data["host"] not in HOSTS:
+    # INST-R39 (US-INST-29/AC3): a missing `host` key fails, as the loader's configuration will (CONF-R29).
+    # A key left without a value is an invalid host (INST-R23), so it keeps the older message below.
+    if "host" not in data:
+        problems.append("host is required; it must be one of %s" % ", ".join(HOSTS))
+    elif data["host"] not in HOSTS:
         problems.append("host must be one of %s" % ", ".join(HOSTS))
     if "autonomy" in data and data["autonomy"] not in ("merge", "pr", "supervised"):
         problems.append("autonomy must be merge, pr, or supervised")
@@ -1543,7 +1552,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="product code globs, comma-separated (repeatable)")
     parser.add_argument("--test-command", metavar="COMMAND",
                         help="command that runs tests and writes JUnit XML to {report}")
-    parser.add_argument("--host", choices=HOSTS, help="change-request host (default: detected from the origin remote)")
+    parser.add_argument("--host", choices=HOSTS, help="change-request host, written to kitchen.yml (default: detected from the origin remote)")
     parser.add_argument("--no-claude", action="store_true", help="skip the Claude Code files (.claude/ and CLAUDE.md)")
     parser.add_argument("--source", metavar="DIR", help="install from a local Test Kitchen checkout instead of downloading")
     parser.add_argument("--version", metavar="vX.Y.Z", help="the release to install or update to (default: %s)" % VERSION)

@@ -24,7 +24,7 @@ Look at the repository and guess the three answers. Each needs a reason you can 
 2. **Product code**: globs for the code the tests prove, such as `src/**`, `app/**`, `**/*.go`.
 3. **Test command**: a shell command, run from the repository root, that runs the test files given in `{files}` (the whole suite when `{files}` is empty) and writes JUnit XML to the path `{report}`. Read the guide's test-runners page (`guide/test-runners.md` in the Test Kitchen repository) for one command per runner. Look at `package.json` scripts and dependencies, `pyproject.toml`, `pytest.ini`, `go.mod`, and the existing test folders.
 
-Also note the host: `git remote get-url origin` on github.com means `github`, a GitLab URL means `gitlab`, anything else (or no remote) means `manual`, which installs no CI files.
+Also note the host: `git remote get-url origin` on github.com means `github`, a GitLab URL means `gitlab`, anything else (or no remote) means `manual`, which installs no CI files. The installer writes the host into `kitchen.yml` as a `host:` line.
 
 Then run a dry run with your guesses and read its plan:
 

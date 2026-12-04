@@ -250,8 +250,10 @@ class InstallTests(InitTestCase):
 
         import yaml
         config = yaml.safe_load((project / "kitchen.yml").read_text())
+        # US-INST-29: every install writes `host:` (here detected from the GitHub origin).
         self.assertEqual(config, {"tests": ["tests/**"], "code": ["src/**"],
-                                  "test_command": "python3 -m pytest {files} --junitxml={report}"})
+                                  "test_command": "python3 -m pytest {files} --junitxml={report}",
+                                  "host": "github"})
 
         lock = self.lock(project)
         self.assertEqual(lock["version"], "0.1.0")
@@ -335,7 +337,8 @@ class InstallTests(InitTestCase):
         self.assertFalse((project / ".github").exists())
         self.assertEqual(self.lock(project)["options"]["host"], "gitlab")
         import yaml
-        self.assertNotIn("host", yaml.safe_load((project / "kitchen.yml").read_text()))
+        # US-INST-29: the detected host is written too, as an uncommented line.
+        self.assertEqual(yaml.safe_load((project / "kitchen.yml").read_text())["host"], "gitlab")
 
     def test_manual_host_installs_no_ci_files(self) -> None:
         source = self.make_source("src", "0.1.0")
