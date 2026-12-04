@@ -7,7 +7,7 @@ source_reqs: [INST-R38, INST-R39, CONF-R29]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-12-04
 replaces: [US-INST-06/AC2]
 ---
