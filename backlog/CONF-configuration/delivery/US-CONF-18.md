@@ -94,3 +94,5 @@ CRITICAL: 0, WARNING: 1, SUGGESTION: 1
 `python3 scripts/deliver.py gate red US-CONF-18`: PASS at the freeze commit (8 of the 12 tests in the new file failed before the implementation; the 3 given-host tests and the untagged boundary test pass by design, as the decision "Merge US-CONF-18's AC1 and AC3 into AC4" records). `python3 scripts/deliver.py check`: PASS, 474 passed. `python3 scripts/backlog_check.py`: exit 0. `python3 init.py doctor` after the refresh: all checks passed.
 
 By hand, from this checkout: `scripts/kitchen_lib.py --config` printed `host: 'github'` with no `host_detected` line; a copy of the scripts next to a `kitchen.yml` with no `host` printed `` ERROR kitchen.yml: `host` is required: one of github, gitlab, manual `` and exited 1.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
