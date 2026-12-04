@@ -213,7 +213,7 @@ class ValidationTest(Base):
                 self.assertError(files, text)
 
     def test_config_errors_are_reported(self):
-        code, out = self.check(kitchen="tests: [t/**]\ncode: [s/**]\ntest_command: x\ncolour: blue\n")
+        code, out = self.check(kitchen="tests: [t/**]\ncode: [s/**]\ntest_command: x\nhost: manual\ncolour: blue\n")
         self.assertEqual(code, 1, out)
         self.assertIn("ERROR kitchen.yml: unknown key `colour`", out)
 
