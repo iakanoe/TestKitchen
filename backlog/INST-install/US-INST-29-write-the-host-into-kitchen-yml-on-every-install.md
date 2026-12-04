@@ -7,7 +7,7 @@ source_reqs: [INST-R38, INST-R39, CONF-R29]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-12-04
 replaces: [US-INST-06/AC2]
 ---
@@ -34,7 +34,7 @@ As a developer installing Test Kitchen, I want the installed `kitchen.yml` to na
 - `tests/test_init_host_switch.py::test_us_inst_25_ac4_a_remote_naming_another_host_gets_the_same_fix` relies on a default install leaving `host` commented, so the `origin` remote decides. The delivery reworks it (for example, deletes the `host:` line first) and updates the stale `set_host` docstring there. US-INST-25/AC4 itself still holds.
 - Still describing the host as optional or detected, for the delivery to find: the `{{host_line}}` comment in `template/kitchen.yml.tmpl` (it says "optional"), the host line text in `config_values` in `init.py`, the `--host` help text in `init.py` ("default: detected from the origin remote"), and `guide/install.md` (host detection). `docs/spec-v0.1.md` shows the commented `# host:` line; it is the approved spec, so the delivery lists it in its decision-log entry and does not edit it.
 - AC3 sits next to US-INST-18/AC2 (a `host` other than the three fails `doctor`'s configuration check) and does not repeat it. A `host:` left without a value fails as an invalid host under INST-R23, so no criterion here covers it.
-- The delivery reworks the installer tests that assert the commented `# host:` line (US-INST-06/AC2's replaced behavior) and the `doctor` tests whose `kitchen.yml` has no `host`. Those tests are not frozen, because the ticket changes what they assert.
+- The delivery reworks the installer tests that assert the commented `# host:` line (the behavior of US-INST-06's AC2, now replaced) and the `doctor` tests whose `kitchen.yml` has no `host`. Those tests are not frozen, because the ticket changes what they assert.
 - CONF-R29 is cited for AC5 only: that a `host` written in `kitchen.yml` is used whatever the `origin` URL is (the loader's rule, which US-CONF-18/AC1 states alone).
 - The comment sits on the same line as `host:` (AC1, AC4). INST-R38 says only "followed by a comment"; same-line placement was chosen 2026-12-04 by Ianick Noejovich. For `--host`, the flag is the reason: the file says `given with --host`, and the install plan keeps its own wording (`chosen with --host`).
 - `doctor`'s host-and-CI check still falls back to detection when `host` is absent (INST-R20); this ticket does not change it, as US-CONF-18's Notes also say.

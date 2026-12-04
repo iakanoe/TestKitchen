@@ -16,7 +16,7 @@ As a developer installing Test Kitchen, I want the host chosen from my remote or
 ## Acceptance criteria
 
 - AC1: Given `--host github`, `--host gitlab`, or `--host manual`, when an install runs, then that host is used whatever the remote says, and `kitchen.yml` gets an uncommented `host: <host>` line.
-- AC2: Given no `--host`, when an install runs, then an `origin` URL containing `github.com` gives github, one containing `gitlab` in any case gives gitlab, and any other URL or no `origin` gives manual, and `kitchen.yml` gets the host as a commented `# host:` line with the reason.
+- AC2: (removed 2026-12-04, replaced by US-INST-29)
 - AC3: Given host github, when files are installed, then the `.github/` files are installed and no GitLab files; given host gitlab, `.gitlab-ci.yml` and the `.gitlab/` files are installed and no `.github/` files.
 - AC4: Given host manual, when an install runs, then no CI or change-request template files are installed, and the plan says to pass `--host github` or `--host gitlab` to get them.
 
