@@ -61,7 +61,7 @@ Constrained by: no accepted ADRs (`docs/architecture/` holds only its README). R
 
 ## Test changes
 
-None
+None to frozen tests. The existing tests the ticket's Notes name as describing detection (`tests/test_kitchen_lib.py`, `tests/test_conf_rooted_globs.py`, `tests/test_backlog_check.py`) were reworked in the freeze commit, listed under "Reworked existing tests" in the plan; `test_detect_host_from_origin` was removed with `detect_host`.
 
 ## Review report
 
@@ -79,10 +79,15 @@ Diff review: CRITICAL: 0, WARNING: 0, SUGGESTION: 2.
 - SUGGESTION, the docstring of the installer's `detect_host` said "by the same rule as scripts/kitchen_lib.py": reworded; logged.
 - SUGGESTION, `Config.host`'s `"manual"` default looked like a fallback for a missing host: commented; logged.
 
-Final reviewer's closing lines, quoted exactly (the two fixes after this commit change comments only, and the installed copy refresh follows them):
+Diff review, second run (after the two comment fixes): CRITICAL: 0, WARNING: 1, SUGGESTION: 1.
 
-Reviewed commit: 7d1b4445808b46fbad81edbf8212498a936aa6ab
-CRITICAL: 0, WARNING: 0, SUGGESTION: 2
+- WARNING, the Note in US-INST-06 ("Detection follows the same rule as `scripts/kitchen_lib.py`") is now false and was not in the decision log's list of things left as they are: added to the entry (a done ticket's text is not rewritten).
+- SUGGESTION, `## Test changes` said "None" although existing tests were reworked: it now points at the plan's list.
+
+Final reviewer's closing lines, quoted exactly:
+
+Reviewed commit: 8b65444265ddd38f653f356b8427554b8fc6ab29
+CRITICAL: 0, WARNING: 1, SUGGESTION: 1
 
 ## Checks
 
