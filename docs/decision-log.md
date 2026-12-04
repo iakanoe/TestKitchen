@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-04 — Merge US-CONF-18's AC1 and AC3 into AC4
+
+- Decision: in US-CONF-18, AC1 (a given `host` is used, whatever `origin` is) and AC3 (the configuration holds no setting that says the host was detected) become removed placeholders, merged into a new AC4 that says both. AC2 is unchanged. CONF-R20 loses "host detection" from the users of the shared git helper, because the loader no longer detects the host (CONF-R29); its other text is unchanged.
+- Why: found at the plan review of US-CONF-18's delivery. The loader already used a given `host` whatever `origin` is, so AC1 had no test that could fail first, and `deliver.py gate red` refuses a criterion whose tests all pass. Merged, the criterion has a part that fails before the change (the detection setting) and keeps the explicit statement. Options considered: keep AC1 with a structural test (a name-based test of the code's shape), or remove AC1 as already true.
+- Decided by: Ianick Noejovich, who chose the merge and approved the CONF-R20 wording.
+- Also: the two Notes of the done ticket US-INST-29 that point at `US-CONF-18/AC1` (the loader's criterion) now point at `US-CONF-18/AC4`, because `backlog_check.py` refuses a reference to a criterion that is no longer live. Only those two pointers changed; no criterion of the done ticket was touched.
+- Recorded in: US-CONF-18 (AC1, AC3, AC4, Notes), CONF-R20, US-INST-29 (two Notes). The ticket is reviewed again (`refined: 2026-12-04` stays, the review is the same day).
+
 ### 2026-12-04 — Write the host into kitchen.yml on every install (US-INST-29)
 
 - Decision: the installer writes an uncommented `host: <host>` line into the `kitchen.yml` it writes (the `kitchen.yml.kitchen-new` copy when a `kitchen.yml` exists), with a comment on the same line: `given with --host`, or `detected from the origin remote (<the plan's reason>)`. `init.py doctor` fails the configuration check of a `kitchen.yml` with no `host` key. US-INST-06/AC2 (a commented `# host:` line) is crossed out as replaced by US-INST-29.
