@@ -220,6 +220,8 @@ class Config:
     test_command: str
     check_command: Optional[str] = None
     verify: Optional[str] = None
+    # Never defaulted by the loader: `parse_config` requires `host` (US-CONF-18). The "manual"
+    # here only serves code that builds a Config by hand.
     host: str = "manual"
     autonomy: str = "merge"
     split_threshold: int = 6
