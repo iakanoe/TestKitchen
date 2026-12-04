@@ -8,7 +8,7 @@ status: ready
 code: ["template/scripts/kitchen_lib.py"]
 ---
 
-The shared rules every Test Kitchen script, the guard, and the installer read the same way: loading and validating `kitchen.yml` (required and optional keys, defaults, host detection, the default branch), the glob syntax and the test/code/ignored classification built on it, the exclusion of framework files listed in `kitchen.lock`, the two test tag forms, the ticket and requirement ID formats, the `test-kitchen: no-trace` marker, the `test_command` placeholders, how git is called and how the project's files are listed, and the shared library's `--self-test` and `--config` command line. Requirements: `docs/requirements/CONF-configuration.md`.
+The shared rules every Test Kitchen script, the guard, and the installer read the same way: loading and validating `kitchen.yml` (required and optional keys, defaults, the required host, the default branch), the glob syntax and the test/code/ignored classification built on it, the exclusion of framework files listed in `kitchen.lock`, the two test tag forms, the ticket and requirement ID formats, the `test-kitchen: no-trace` marker, the `test_command` placeholders, how git is called and how the project's files are listed, and the shared library's `--self-test` and `--config` command line. Requirements: `docs/requirements/CONF-configuration.md`.
 
 ## Boundaries
 
