@@ -2,8 +2,25 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-10 — A broken kitchen.yml also denies fetch and pull
+
+- Decision: when the guard cannot load `kitchen.yml` or the project's scripts, or `remote` is invalid, it denies every push, merge, fetch, and pull with the load error, whether or not the call names a push or a merge; other commands and edits outside protected paths go on (GRD-R43 supersedes GRD-R03; GRD-R44 supersedes GRD-R38). In a call that names a push or a merge, `git fetch` and `git pull` run only as `git fetch|pull <remote> [<branch>...]` with the configured remote first; a bare form, another source, or a non-branch word is denied (GRD-R45 supersedes GRD-R40). US-GRD-20 is changed to match: it replaces US-GRD-01/AC5 and no longer replaces US-GRD-02/AC3.
+- Why: the ticket review of US-GRD-20 found that a bare `git pull` takes its source from the branch's upstream, which can be another remote, and that a standalone fetch or pull was never checked against a broken configuration. The person chose the stricter of the two options over keeping today's behavior (recommended), accepting a new guard rule beyond what DEC-CONF-04 listed and a second supersession of lines merged on 2026-12-04.
+- Decided by: Ianick Noejovich.
+- Also, the delivery's choice under the criteria, not asked of the person: US-GRD-20/AC2 refuses both an `origin/` and a `<remote>/` branch prefix, which keeps today's refusal of `origin/` and adds the configured remote's prefix, so it fails closed. The person may reverse it when US-GRD-20 is refined.
+- Recorded in: GRD-R43, GRD-R44, GRD-R45, US-GRD-20, US-GRD-01/AC5 (to be crossed out when US-GRD-20 is delivered).
+
+### 2026-12-10 — Doctor reads the host only from kitchen.yml
+
+- Decision: `doctor` takes the host only from `kitchen.yml`'s `host` and never reads a git remote to choose it; the fallback to detection when `host` is missing is dropped (INST-R42 supersedes INST-R40; INST-R43 supersedes INST-R41). A missing `host` is already a failed configuration check (INST-R23, CONF-R29). `doctor` accepts a valid `remote` key and fails an invalid one. The installer's detection from `origin` at install is unchanged (INST-R38). US-INST-30 is rewritten to three criteria and renamed "Doctor reads the host only from kitchen.yml and accepts remote".
+- Why: found at the ticket review of US-INST-30: with `host` required, the remote was read only for a `kitchen.yml` that already fails, so a test for "reads only the configured remote" could not fail first. The person chose to drop the fallback over keeping it on the configured remote (recommended).
+- Decided by: Ianick Noejovich.
+- Also: CONF-R30 says ASCII letters (`a` to `z`, `A` to `Z`) (the person chose it over any Unicode letter, since the name enters the guard's rules); SPK-DLV-07 is filed for the playbooks, guide, and criteria that still name `origin`; US-HOST-15, US-DLV-46, US-DEF-36, US-CONF-19, US-CONF-20 got the fixes their reviews asked for.
+- Recorded in: INST-R42, INST-R43, CONF-R30, US-INST-30, US-CONF-19, SPK-DLV-07.
+
 ### 2026-12-04 — The git remote name is a kitchen.yml setting
 
+- Superseded in part by: "A broken kitchen.yml also denies fetch and pull" (the guard's load-failure and fetch/pull rules, GRD-R38 and GRD-R40) and "Doctor reads the host only from kitchen.yml" (`doctor` no longer reads a remote, INST-R40 and INST-R41).
 - Decision: `kitchen.yml` gets an optional `remote` key naming the git remote the workflow uses, default `origin` (CONF-R30). The loader, the default-branch lookup, the pushed-branch listing, the delivery gates, `status`, `--refine`, `doctor`, and the guard's push, fetch, and pull rules use the configured remote (CONF-R32). The guard fails closed when `kitchen.yml` cannot be read or `remote` is invalid (GRD-R38). The installer keeps detecting the host from `origin` at install (INST-R38 unchanged; `--host` covers another remote name). Closes DEC-CONF-04.
 - Why: any remote name works, and the default leaves every existing project unchanged. The person chose option (b) over the recommended (a), keep `origin` fixed, whose workaround was `git remote rename <name> origin`; the cost accepted is the change across the guard, the scripts, and the adapters.
 - Decided by: Ianick Noejovich, who chose (b), approved the requirement text, and chose to keep `origin` in the installer.

@@ -19,12 +19,13 @@ As a project maintainer whose git remote is not named `origin`, I want the defau
 - AC2: Given no `<remote>/HEAD` and a `main` branch that exists on the configured remote or locally, when the default branch is looked up, then it is `main`.
 - AC3: Given no `<remote>/HEAD`, no `main`, and a `master` branch that exists on the configured remote or locally, when the default branch is looked up, then it is `master`.
 - AC4: Given no `<remote>/HEAD`, no `main`, and no `master`, when the default branch is looked up, then it is `main`.
-- AC5: Given `remote: upstream`, `origin/HEAD` pointing to `trunk`, and no `upstream/HEAD`, when the default branch is looked up, then `trunk` is not used.
+- AC5: Given `remote: upstream`, `origin/HEAD` pointing to `trunk`, no `upstream/HEAD`, and no `main` or `master` branch, when the default branch is looked up, then it is `main`.
+- AC6: Given `remote: upstream`, a `master` branch that exists only on `origin` (no `upstream/master`, no local `master`), and no `main`, when the default branch is looked up, then it is `main`.
 
 ## Notes
 
-- Implements DEC-CONF-04, option (b). With no `remote` key the remote is `origin` and AC1 to AC4 behave as US-CONF-06's did.
-- Replaces US-CONF-06/AC1 to AC4, which name `origin` as the fixed remote. Their criteria are crossed out when this story is delivered, as `backlog/README.md` says.
+- Implements DEC-CONF-04, option (b). With no `remote` key the remote is `origin` and AC1 to AC4 behave as US-CONF-06's did. The tests for AC1 to AC4 run both with `remote` unset and with `remote: upstream`, which proves the default (US-CONF-19/AC1) and the setting.
+- Replaces US-CONF-06/AC1 to AC4, which name `origin` as the fixed remote. They are crossed out when this story is delivered, as `backlog/README.md` says.
 - CONF-R10 (superseded by CONF-R33) said `origin/HEAD`.
 
 ## Open questions
