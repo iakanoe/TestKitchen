@@ -6,6 +6,7 @@ Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date`
 
 ### Added
 
+- `kitchen.yml` takes an optional `remote` key, the name of the git remote the workflow uses (CONF-R30, DEC-CONF-04; US-CONF-19). Absent or left without a value it is `origin`, so no project changes; it is trimmed and must be ASCII letters, digits, `.`, `_`, and `-`, not starting with `-` or `.`, and any other value (a blank string, a bare number or `yes`, a list) is a configuration error that shows the value. The configuration loader reads and validates it, and `python3 scripts/kitchen_lib.py --config` prints it as `remote: 'origin'`. Nothing reads the setting yet: the default-branch lookup, the pushed branches, the gates, `--refine`, and the guard follow in later stories (CONF-R34), and the installer's `doctor` still rejects the key until its own story ships. Migration: none.
 - `backlog_check.py` checks the DEC format (DEF-R51): each `- (x)` option under `## Options` of an open DEC (not `done` or `deferred`) needs a `For:` line and an `Against:` line, an open DEC may not have an `## Outcome`, and a `done` or `deferred` DEC must have one.
 
 ### Changed
