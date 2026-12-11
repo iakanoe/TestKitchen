@@ -211,6 +211,14 @@ class ConfigError(Exception):
 HOSTS = ("github", "gitlab", "manual")
 AUTONOMY = ("merge", "pr", "supervised")
 
+# The name of the git remote the workflow uses (`remote` in kitchen.yml; CONF-R30, DEC-CONF-04
+# option (b)). Spelled out as ASCII classes, not `\w`, because `\w` would accept any Unicode
+# letter or digit (`orígin`, `٣`); the person chose ASCII only on 2026-12-10. The first character
+# is never `-` (git would read it as an option) or `.` (a hidden name), so the class for it is
+# the same set minus those two. Used with `fullmatch`, so a trailing newline cannot slip past.
+REMOTE_PATTERN = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
+DEFAULT_REMOTE = "origin"
+
 
 @dataclass
 class Config:
@@ -223,6 +231,10 @@ class Config:
     # Never defaulted by the loader: `parse_config` requires `host` (US-CONF-18). The "manual"
     # here only serves code that builds a Config by hand.
     host: str = "manual"
+    # The git remote the workflow uses (CONF-R30, US-CONF-19). The default keeps every project
+    # that does not set `remote` on `origin`; the scripts and the guard read this field in later
+    # stories (CONF-R34), so only the name is loaded and validated here.
+    remote: str = DEFAULT_REMOTE
     autonomy: str = "merge"
     split_threshold: int = 6
     self_contained_tickets: bool = False
@@ -233,7 +245,7 @@ class Config:
     framework: FrozenSet[str] = frozenset()
 
 
-KNOWN_KEYS = ("tests", "code", "test_command", "check_command", "verify", "host", "autonomy",
+KNOWN_KEYS = ("tests", "code", "test_command", "check_command", "verify", "host", "remote", "autonomy",
               "split_threshold", "self_contained_tickets", "releases", "ignore")
 
 
@@ -318,6 +330,19 @@ def parse_config(data, root=None):
         errors.append(f"`host` is required: one of {', '.join(HOSTS)}")
     elif host not in HOSTS:
         errors.append(f"`host` must be one of {', '.join(HOSTS)}, got {host!r}")
+    # `remote` (CONF-R30): absent or left without a value (YAML null) is `origin`. Anything else
+    # must be text that, trimmed, is a remote name; a blank string, a bare YAML number or boolean
+    # (`remote: 123`, `remote: yes`), a list, and a name with another character are errors that
+    # show the value as parsed, in its Python repr (so `" -x "` keeps its spaces).
+    remote = data.get("remote")
+    if remote is None:
+        remote = DEFAULT_REMOTE
+    elif not isinstance(remote, str) or not REMOTE_PATTERN.fullmatch(remote.strip()):
+        errors.append(f"`remote` must be a git remote name (ASCII letters, digits, `.`, `_`, `-`; "
+                      f"not starting with `-` or `.`), got {remote!r}")
+        remote = DEFAULT_REMOTE
+    else:
+        remote = remote.strip()
     autonomy = data.get("autonomy", "merge")
     if autonomy not in AUTONOMY:
         errors.append(f"`autonomy` must be one of {', '.join(AUTONOMY)}, got {autonomy!r}")
@@ -339,7 +364,7 @@ def parse_config(data, root=None):
     if errors:
         raise ConfigError("\n".join(f"{CONFIG_FILE}: {e}" for e in errors))
     return Config(tests=tests, code=code, test_command=test_command, check_command=check_command,
-                  verify=verify, host=host, autonomy=autonomy,
+                  verify=verify, host=host, remote=remote, autonomy=autonomy,
                   split_threshold=split, self_contained_tickets=self_contained,
                   releases=list(releases) if releases else None, ignore=ignore)
 
@@ -639,8 +664,17 @@ def self_test():
     expect("bad id", parse_ticket_id("US-pay-3"), None)
     expect("render", render_command("cd app && run {files:app} --out={report}", ["app/t/a b.ts"], "/tmp/r.xml"),
            "cd app && run 't/a b.ts' --out=/tmp/r.xml")
-    cfg = parse_config({"tests": ["tests/**"], "code": ["src/**"], "test_command": "t {files}", "host": "manual",
-                       "ignore": ["src/gen/**"]})
+    BASE_CONFIG = {"tests": ["tests/**"], "code": ["src/**"], "test_command": "t {files}", "host": "manual"}
+    cfg = parse_config({**BASE_CONFIG, "ignore": ["src/gen/**"]})
+    # `remote` (CONF-R30): the default, a trimmed name, and the values that must be refused.
+    expect("remote default", cfg.remote, "origin")
+    expect("remote trimmed", parse_config({**BASE_CONFIG, "remote": " upstream "}).remote, "upstream")
+    for bad in ("", "-x", ".x", "orígin", 123, True, ["a"]):
+        try:
+            parse_config({**BASE_CONFIG, "remote": bad})
+            failures.append(f"remote {bad!r} was accepted")
+        except ConfigError as e:
+            expect(f"remote {bad!r} error", "`remote`" in str(e) and repr(bad) in str(e), True)
     expect("is_test", is_test("tests/a.py", cfg), True)
     expect("is_code ignored", is_code("src/gen/a.py", cfg), False)
     try:
