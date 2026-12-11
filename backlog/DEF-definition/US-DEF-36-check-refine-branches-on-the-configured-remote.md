@@ -3,11 +3,12 @@ id: US-DEF-36
 type: story
 title: Check refine branches on the configured remote
 epic: EP-DEF
-source_reqs: [DEF-R55, CONF-R32]
+source_reqs: [DEF-R55, CONF-R34]
 blocked_by: [US-CONF-19, US-HOST-15]
 owner: Ianick Noejovich
 assignee_type: either
-status: draft
+status: ready
+refined: 2026-12-11
 replaces: [US-DEF-16/AC6]
 ---
 

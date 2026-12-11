@@ -3,11 +3,12 @@ id: US-HOST-15
 type: story
 title: List the branches pushed to the configured remote
 epic: EP-HOST
-source_reqs: [HOST-R28, HOST-R29, HOST-R04, HOST-R05, CONF-R32]
+source_reqs: [HOST-R28, HOST-R29, HOST-R04, HOST-R05, CONF-R34]
 blocked_by: [US-CONF-19]
 owner: Ianick Noejovich
 assignee_type: either
-status: draft
+status: ready
+refined: 2026-12-11
 replaces: [US-HOST-02/AC1, US-HOST-02/AC2, US-HOST-02/AC4, US-HOST-02/AC5, US-HOST-02/AC6]
 ---
 

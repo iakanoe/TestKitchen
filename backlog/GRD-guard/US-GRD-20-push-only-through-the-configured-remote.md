@@ -3,11 +3,12 @@ id: US-GRD-20
 type: story
 title: Push only through the configured remote
 epic: EP-GRD
-source_reqs: [GRD-R39, GRD-R41, GRD-R42, GRD-R44, CONF-R32]
+source_reqs: [GRD-R39, GRD-R46, GRD-R42, GRD-R44, CONF-R34]
 blocked_by: [US-CONF-19, US-CONF-20, US-GRD-21]
 owner: Ianick Noejovich
 assignee_type: either
-status: draft
+status: ready
+refined: 2026-12-11
 replaces: [US-GRD-03/AC1, US-GRD-03/AC2, US-GRD-03/AC4, US-GRD-02/AC4]
 ---
 
@@ -24,12 +25,12 @@ As a project owner whose git remote is not named `origin`, I want the guard to a
 
 - Implements DEC-CONF-04, option (b). With no `remote` key the remote is `origin` and every criterion behaves as the replaced ones did. The fetch and pull rules and the broken-configuration rule are in US-GRD-21 (split from this story at its refinement, 2026-12-11); AC4's command blocks include the fetch and merge of `<remote>/<default>`, which US-GRD-21/AC2 allows.
 - Replaces four criteria of US-GRD-03 and US-GRD-02 (listed in `replaces:`). They are crossed out when this story is delivered. US-GRD-03/AC3 (a push from another checkout) stays live and carries the checkout half of GRD-R42; US-GRD-03/AC5 (a force push asks) stays live, and the guard's wording of that ask is listed by SPK-DLV-07.
-- AC2's message clause is derived from CONF-R32 ("wherever the workflow names a git remote, it means the configured remote"); the person confirms it with this story's criteria. It covers the push denial and the help line that every denial prints, including the denials US-GRD-21 owns. When the guard cannot know the remote (a load failure, US-GRD-21/AC3), the help line stays as it is.
-- AC1's long options `--quiet` and `--verbose` are in the guard today and not in GRD-R41's list; the change request proposes aligning GRD-R41 with them. This story waits for US-GRD-21 because AC4's blocks include the fetch of `<remote>/<default>`, which US-GRD-21/AC2 allows.
-- The guard's allowlist stays fixed in the guard (GRD-R45, US-GRD-21); only the remote's name comes from `kitchen.yml`.
+- AC2's message clause is derived from CONF-R34 ("wherever the workflow names a git remote, it means the configured remote"); the person confirms it with this story's criteria. It covers the push denial and the help line that every denial prints, including the denials US-GRD-21 owns. When the guard cannot know the remote (a load failure, US-GRD-21/AC3), the help line stays as it is.
+- AC1's long options `--quiet` and `--verbose` are in the guard today; GRD-R46 (written 2026-12-11, replacing GRD-R41) lists them. This story waits for US-GRD-21 because AC4's blocks include the fetch of `<remote>/<default>`, which US-GRD-21/AC2 allows.
+- The guard's allowlist stays fixed in the guard (GRD-R47, US-GRD-21); only the remote's name comes from `kitchen.yml`.
 - The guard's other texts that name `origin` (comments and docstrings, the force-push ask, the `glab mr create --push` text) are listed by SPK-DLV-07, and the playbooks' own command blocks use `<remote>` in AC4's tests until its follow-ups land.
 - Security: changing `remote` edits a protected path, so a person is asked first (GRD-R19). The setting selects a remote by name only; the remote's URL stays in git configuration, which the guard already protects (GRD-R18).
 
 ## Open questions
 
-- None. The guard's push rules are fixed by GRD-R39, GRD-R41, GRD-R42, and GRD-R44.
+- None. The guard's push rules are fixed by GRD-R39, GRD-R46, GRD-R42, and GRD-R44.

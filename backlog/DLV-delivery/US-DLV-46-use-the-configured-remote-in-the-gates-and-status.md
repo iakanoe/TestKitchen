@@ -3,11 +3,12 @@ id: US-DLV-46
 type: story
 title: Use the configured remote in the gates and status
 epic: EP-DLV
-source_reqs: [DLV-R72, DLV-R73, DLV-R74, CONF-R32]
+source_reqs: [DLV-R72, DLV-R73, DLV-R74, CONF-R34]
 blocked_by: [US-CONF-19, US-CONF-20, US-HOST-15, TASK-DLV-08]
 owner: Ianick Noejovich
 assignee_type: either
-status: draft
+status: ready
+refined: 2026-12-11
 replaces: [US-DLV-15/AC3, US-DLV-17/AC2, US-DLV-17/AC6, US-DLV-20/AC2, US-DLV-20/AC3]
 ---
 
@@ -26,7 +27,7 @@ As a project maintainer whose git remote is not named `origin`, I want the gates
 
 - Implements DEC-CONF-04, option (b). With no `remote` key the remote is `origin` and the messages read as they did. Each test runs with `remote: upstream` and a different `origin` present, so that a hard-coded `origin` fails it; the default case runs once besides.
 - Replaces five criteria of US-DLV-15, US-DLV-17, and US-DLV-20 (listed in `replaces:`), which name `origin` or hold a clause that does; the second criterion of US-DLV-20 is replaced because AC6 adds the configured-remote fallback to its READY list. They are crossed out when this story is delivered. AC5 restates the whole third criterion of US-DLV-20, and AC6 the whole second, so no clause of either is left without a live criterion.
-- `gate merge` runs `gate pr` against `<remote>/<default>` as the base (DLV-R73), so AC1's base applies to it, and AC4's message extends the "cannot be merged" failure that US-DLV-16/AC4 requires (authorized by CONF-R32, which names the configured remote wherever the workflow names one).
+- `gate merge` runs `gate pr` against `<remote>/<default>` as the base (DLV-R73), so AC1's base applies to it, and AC4's message extends the "cannot be merged" failure that US-DLV-16/AC4 requires (authorized by CONF-R34, which names the configured remote wherever the workflow names one).
 - `status` reads the remote-tracking branches from the last fetch, with no network call, so "on the remote" means as of that fetch.
 - The default branch comes from US-CONF-20, and the claimed branches from US-HOST-15, so this story waits for both. It also waits for TASK-DLV-08: US-HOST-13 cites the second criterion of US-DLV-20, and the delivery repoints that reference.
 - What a delivery updates: the usage text and docstrings in `deliver.py` that name `origin`, `status`'s output text, `guide/hosts.md` line 42 (the gate's "behind `origin/<default>`"; line 38 belongs to US-HOST-15), and `CHANGELOG.md`.

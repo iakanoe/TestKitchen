@@ -3,11 +3,12 @@ id: US-GRD-21
 type: story
 title: Fetch and pull only through the configured remote
 epic: EP-GRD
-source_reqs: [GRD-R41, GRD-R43, GRD-R44, GRD-R45, CONF-R32]
+source_reqs: [GRD-R46, GRD-R43, GRD-R44, GRD-R47, CONF-R34]
 blocked_by: [US-CONF-19]
 owner: Ianick Noejovich
 assignee_type: either
-status: draft
+status: ready
+refined: 2026-12-11
 replaces: [US-GRD-02/AC3, US-GRD-01/AC5]
 ---
 
@@ -23,11 +24,11 @@ As a project owner whose git remote is not named `origin`, I want the guard to k
 
 - Implements DEC-CONF-04, option (b), with the stricter fetch and pull rule the person chose on 2026-12-10 (decision log, "A broken kitchen.yml also denies fetch and pull"), and the split of US-GRD-20 at refinement on 2026-12-11 (decision log, "Split the guard story").
 - Replaces US-GRD-02's third criterion (a compound one: AC1 restates its program, subcommand, and option parts, and AC2 its fetch and pull source part) and US-GRD-01's fifth (an adopted criterion that said a push or a merge, and not a fetch or a pull, which AC3 restates). They are crossed out when this story is delivered.
-- The branch words follow the shape of a push's branch (US-GRD-20/AC2): the person chose that reading on 2026-12-10 over also requiring the branch to exist. Both the `origin/` and the `<remote>/` prefix are refused, which keeps today's refusal of `origin/` and adds the configured remote's. The prefixes `tags/` and `remotes/` are refused today too (the guard's branch pattern), so GRD-R41's "`refs/`-style prefix" covers them. Options are allowed in any position, as the guard allows them today.
-- The branch-word shape of AC2 is the person's decision of 2026-12-10 (decision log); GRD-R45 says only "a word that is not a branch name", so the change request proposes writing the shape into GRD-R45, and until a person agrees the decision log entry is the source.
-- The guard's allowlist stays fixed in the guard (GRD-R45); only the remote's name comes from `kitchen.yml`.
+- The branch words follow the shape of a push's branch (US-GRD-20/AC2): the person chose that reading on 2026-12-10 over also requiring the branch to exist. Both the `origin/` and the `<remote>/` prefix are refused, which keeps today's refusal of `origin/` and adds the configured remote's. The prefixes `tags/` and `remotes/` are refused today too (the guard's branch pattern), so the prefix rule of GRD-R47 and GRD-R46's "`refs/`-style prefix" cover them. Options are allowed in any position, as the guard allows them today.
+- The branch-word shape of AC2 is the person's decision of 2026-12-10 (decision log), written into GRD-R47 on 2026-12-11 (it replaced GRD-R45).
+- The guard's allowlist stays fixed in the guard (GRD-R47); only the remote's name comes from `kitchen.yml`.
 - Security: changing `remote` edits a protected path, so a person is asked first (GRD-R19).
 
 ## Open questions
 
-- None. The rules are fixed by GRD-R41 and GRD-R43 to GRD-R45.
+- None. The rules are fixed by GRD-R46 and GRD-R43 to GRD-R47.

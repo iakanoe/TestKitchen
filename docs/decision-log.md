@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-11 — Four requirement edits from the remote-story refinement
+
+- Decision: four requirement lines are replaced, each by a new line with the old one marked superseded: GRD-R41 by GRD-R46 (the push options `--quiet` and `--verbose` the guard already accepts), GRD-R45 by GRD-R47 (the shape of a branch word after the remote in a fetch or pull, and that it need not exist), INST-R23 by INST-R44 (`doctor` also fails on an invalid `remote`), and CONF-R32 by CONF-R34 (without "`doctor`'s remote check", which INST-R42 contradicted).
+- Why: the ticket reviews found each gap: a criterion that held a rule its cited requirement lacked, or a requirement that contradicted another.
+- Decided by: Ianick Noejovich (yes at the refinement checkpoint, 2026-12-11).
+- Recorded in: GRD-R46, GRD-R47, INST-R44, CONF-R34, and the seven stories that cite them.
+
 ### 2026-12-11 — Split the guard story
 
 - Decision: US-GRD-20 keeps the push rules (four criteria) and a new draft, US-GRD-21, holds the fetch and pull rules and the broken-`kitchen.yml` rule (three criteria). US-GRD-21 also replaces US-GRD-02's third criterion (programs, git subcommands and options, and a fetch or pull from another source or with another option) and restates its non-remote parts, so the clause "another source" no longer lives in two stories.

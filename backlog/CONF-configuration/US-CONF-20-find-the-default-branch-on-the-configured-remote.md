@@ -3,11 +3,12 @@ id: US-CONF-20
 type: story
 title: Find the default branch on the configured remote
 epic: EP-CONF
-source_reqs: [CONF-R33, CONF-R32]
+source_reqs: [CONF-R33, CONF-R34]
 blocked_by: [US-CONF-19]
 owner: Ianick Noejovich
 assignee_type: either
-status: draft
+status: ready
+refined: 2026-12-11
 replaces: [US-CONF-06/AC1, US-CONF-06/AC2, US-CONF-06/AC3, US-CONF-06/AC4]
 ---
 
