@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-11 — Split the guard story
+
+- Decision: US-GRD-20 keeps the push rules (four criteria) and a new draft, US-GRD-21, holds the fetch and pull rules and the broken-`kitchen.yml` rule (three criteria). US-GRD-21 also replaces US-GRD-02's third criterion (programs, git subcommands and options, and a fetch or pull from another source or with another option) and restates its non-remote parts, so the clause "another source" no longer lives in two stories.
+- Why: the fourth ticket review of US-GRD-20 found the same rule in US-GRD-20/AC4 and in the done criterion US-GRD-02/AC3, which `backlog/README.md` forbids (each criterion lives in exactly one story); replacing it and splitting keeps each story under the size limit.
+- Decided by: Ianick Noejovich (chose replace-and-split over keeping one story, or accepting the overlap).
+- Recorded in: US-GRD-20, US-GRD-21.
+
 ### 2026-12-10 — A delivery may repoint a reference to a replaced criterion
 
 - Decision: when a delivered ticket crosses out a criterion it replaces, the same change request may repoint a reference to that criterion in a `done` ticket (a criterion or a Note that cites `<ID>/AC<n>`) to the live criterion that replaces it, with no other change to the ticket's text. This is a second allowed edit to a `done` ticket, next to crossing out (DLV-R51, DEF-R54).
@@ -16,7 +23,7 @@ Every decision about Test Kitchen, newest first. Each entry is a level-3 heading
 - Why: the ticket review of US-GRD-20 found that a bare `git pull` takes its source from the branch's upstream, which can be another remote, and that a standalone fetch or pull was never checked against a broken configuration. The person chose the stricter of the two options over keeping today's behavior (recommended), accepting a new guard rule beyond what DEC-CONF-04 listed and a second supersession of lines merged on 2026-12-04.
 - Decided by: Ianick Noejovich.
 - Also, confirmed at the second ticket review (2026-12-10): the words after the remote in `git fetch|pull <remote> <word>` follow a push's branch shape rules (no `refs/`, `heads/`, `tags/`, `remotes/`, `origin/`, or `<remote>/` prefix; existence not required), so both the `origin/` and the `<remote>/` prefix are refused. The person chose this over also requiring the branch to exist. The ban on a broken `kitchen.yml` covers a git command whose subcommand, after git's global options, is `fetch` or `pull`, found as the guard finds a push or merge (inside `sh -c`, subshells, chains); harmless text such as `echo git fetch` is not affected. The person chose this over any call containing the word.
-- Recorded in: GRD-R43, GRD-R44, GRD-R45, US-GRD-20, US-GRD-01/AC5 (to be crossed out when US-GRD-20 is delivered).
+- Recorded in: GRD-R43, GRD-R44, GRD-R45, US-GRD-21, US-GRD-01/AC5 (to be crossed out when US-GRD-21 is delivered).
 
 ### 2026-12-10 — Doctor reads the host only from kitchen.yml
 

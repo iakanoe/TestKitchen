@@ -27,4 +27,10 @@ A ticket that is delivered with `replaces:` crosses out the criteria it names, a
 
 ## Open questions
 
-- None. The person decided the rule on 2026-12-10.
+- The person decided the rule on 2026-12-10; the ticket is a draft, not ready, until `/define change` settles what its first review found (2026-12-10):
+  - The requirement change in DLV-R51 and DEF-R54 (and DEF-R46) is proposed and not yet agreed.
+  - Live criteria of done tickets say crossing out is "the one" allowed edit (TASK-DLV-02/AC1, TASK-DEF-04/AC2 and AC3, TASK-DEF-10/AC1 and AC2) and would need to be listed under `replaces:`, with the person's yes.
+  - All three criteria are review-only; each needs a Note saying how the review shows it, and AC3's fixture clause cannot fail first as written.
+  - AC1 and AC2 must carry the rule for choosing the replacing criterion, whether the repoint needs the person's yes, and where it lands in `deliver.md`'s "Stop and ask" list.
+  - `CONTRIBUTING.md` has no sentence to change, and `guide/define.md` and `guide/why.md` (DEF-R54) are not covered.
+  - US-INST-30 and US-DLV-46 stay blocked until this task is done.
