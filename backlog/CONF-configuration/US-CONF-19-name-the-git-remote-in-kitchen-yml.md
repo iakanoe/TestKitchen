@@ -7,7 +7,7 @@ source_reqs: [CONF-R30, CONF-R31, CONF-R23]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-12-11
 ---
 

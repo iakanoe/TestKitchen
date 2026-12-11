@@ -2,6 +2,16 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-11 — US-CONF-19 the loader reads and validates the remote setting
+
+- Delivered: `kitchen.yml` takes an optional `remote` key (CONF-R30). The loader (`template/scripts/kitchen_lib.py`) holds it in `Config.remote` (default `origin`), accepts it as a known key after `host` (CONF-R31), and prints it in `--config` as `remote: 'origin'` (CONF-R23). Nothing reads the setting yet; the stories that cite CONF-R34 do.
+- Confirmed by the person before delivery: the rule itself (DEC-CONF-04 option (b), 2026-12-04), ASCII letters only and the error showing the value as parsed (2026-12-10 and the refinement of 2026-12-11).
+- Built behavior the ticket left open, decided here: the pattern is a module constant `REMOTE_PATTERN`, written as ASCII classes (not `\w`) and used with `fullmatch`, next to `HOSTS` and `AUTONOMY`; the default is a constant `DEFAULT_REMOTE`; a bad `remote` is one error line, like the sibling settings, and loading continues so the other problems are reported at once; a hand-built `Config` defaults `remote` to `origin`.
+- New user-visible text: ``kitchen.yml: `remote` must be a git remote name (ASCII letters, digits, `.`, `_`, `-`; not starting with `-` or `.`), got <repr>``.
+- Test changes: none after the freeze. New file `tests/test_conf_remote_setting.py` (16 tests, tagged `us_conf_19_ac1` to `ac4`). Two tests pin the position of `remote` right after `host` (in `--config` and in `KNOWN_KEYS`); no criterion names an order, and the position follows CONF-R31's listing.
+- Filed: nothing new; the remaining work is in US-CONF-20, US-GRD-20, US-GRD-21, US-HOST-15, US-DLV-46, US-DEF-36, and US-INST-30 (the installer's own copy of the known keys).
+- Platform changes: none.
+
 ### 2026-12-11 — Four requirement edits from the remote-story refinement
 
 - Decision: four requirement lines are replaced, each by a new line with the old one marked superseded: GRD-R41 by GRD-R46 (the push options `--quiet` and `--verbose` the guard already accepts), GRD-R45 by GRD-R47 (the shape of a branch word after the remote in a fetch or pull, and that it need not exist), INST-R23 by INST-R44 (`doctor` also fails on an invalid `remote`), and CONF-R32 by CONF-R34 (without "`doctor`'s remote check", which INST-R42 contradicted).
