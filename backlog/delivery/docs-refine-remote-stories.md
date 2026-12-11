@@ -28,8 +28,7 @@ No code, test, or template changes.
 
 - TASK-DLV-08 is a draft with open points from its first review (the requirement change in DLV-R51, DEF-R54, and DEF-R46; done criteria that call crossing out "the one" allowed edit; review-only criteria; the guides). US-INST-30 and US-DLV-46 are blocked by it, so neither can be delivered until it is refined and done.
 - SPK-DLV-07 holds the playbook and guide text, the guard's comments and messages, and three live criteria (US-DLV-01/AC4, US-DLV-23/AC2, US-DLV-26/AC2) that still name `origin`, plus US-DLV-33/AC1, which no story replaces.
-- GRD-R43, GRD-R44, GRD-R46, GRD-R47, CONF-R30 to R34, HOST-R28 and R29, DEF-R55, DLV-R72 to R74, INST-R42 to R44 have no code or test yet; the stories hold them.
-- Owner and assignee: all nine tickets name the person as owner, with `assignee_type: either`.
+- Requirements GRD-R43, GRD-R44, GRD-R46, GRD-R47, CONF-R30 to R34, HOST-R28 and R29, DEF-R55, DLV-R72 to R74, INST-R42 to R44 have no code or test yet; US-CONF-19, US-CONF-20, US-GRD-20, US-GRD-21, US-HOST-15, US-DEF-36, US-DLV-46, and US-INST-30 hold them.
 
 ## Decisions
 
