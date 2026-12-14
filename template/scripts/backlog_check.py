@@ -10,7 +10,8 @@ checks them against the conventions in `backlog/README.md`:
   targets; no `blocked_by` cycles; release slices (when `releases` is set) in order with
   their blockers; criteria in the `- AC<n>: …` form, numbered upwards; every `…/AC<n>`
   reference naming a live criterion; readiness (owner, answered open questions, a live
-  criterion, a release); a `done` ticket has no unfinished blocker; `replaces:` entries
+  criterion unless a `done` story or task has every criterion crossed out as replaced, a
+  release); a `done` ticket has no unfinished blocker; `replaces:` entries
   name existing criteria of `done` tickets, and a `done` ticket's replaced criteria are
   crossed out as `(removed …)` placeholders;
 - decisions (DEF-R51): an open DEC (not `done` or `deferred`) gives each `- (x)` option
@@ -66,6 +67,10 @@ WITH_CRITERIA = ("story", "task")
 AC_LINE = re.compile(r"^- AC(\d+):[ \t]*(.*?)\s*$")
 # A removed criterion keeps its number forever: `- AC4: (removed 2026-11-24, <reason or ticket>)`.
 REMOVED = re.compile(r"^\(removed \d{4}-\d\d-\d\d, .+\)$")
+# The placeholder a delivered replacing ticket leaves: `(removed 2026-12-14, replaced by US-PAY-06)`
+# (US-DEF-33). One word after `replaced by`, which `kl.TICKET_ID` must accept as a whole, so
+# `replaced by AC4`, `US-PAY-06/AC2`, two IDs, and a trailing note are not "replaced" (DEF-R56).
+REPLACED = re.compile(r"^\(removed \d{4}-\d\d-\d\d, replaced by (\S+)\)$")
 # A criterion of this ticket named in an open question's interim behavior ("Until decided: AC3 …").
 OWN_AC = re.compile(r"(?<![/\w])AC(\d+)\b")
 TODO = re.compile(r"\b(?:TODO|FIXME|XXX|HACK)\b")
@@ -108,6 +113,7 @@ class Ticket:
     fm: dict
     body: str
     criteria: Dict[int, bool] = field(default_factory=dict)  # number -> live
+    removed: Dict[int, str] = field(default_factory=dict)  # number -> text of a crossed-out criterion
 
     @property
     def status(self):
@@ -133,6 +139,14 @@ class Ticket:
 
     def live(self):
         return sorted(n for n, ok in self.criteria.items() if ok)
+
+    def fully_replaced(self):
+        """True when it has criteria and every one is crossed out as replaced by a ticket (DEF-R56)."""
+        def replaced(text):
+            m = REPLACED.match(text)
+            return bool(m and kl.TICKET_ID.match(m.group(1)))
+        return bool(self.criteria) and all(
+            n in self.removed and replaced(self.removed[n]) for n in self.criteria)
 
     def list(self, key):
         v = self.fm.get(key)
@@ -311,6 +325,7 @@ class Backlog:
                 continue
             if REMOVED.match(text):
                 found[n] = False
+                t.removed[n] = text
             elif t.type == "story" and not text.startswith("Given "):
                 self.error(t.rel, f"AC{n}: a story's criterion reads `Given …, when …, then ….`")
                 found[n] = True
@@ -457,7 +472,11 @@ class Backlog:
         if t.type not in WITH_CRITERIA:
             return
         live = set(t.live())
-        if not live:
+        # The one exception (DEF-R56, US-DEF-37): a done story or task that later work replaced in
+        # full. Delivering that work crosses out every criterion (`backlog/README.md`), and the
+        # story is still the record of what was built. A ready or in-progress ticket has no such
+        # excuse, and a criterion removed for another reason does not count as replaced.
+        if not live and not (t.status == "done" and t.fully_replaced()):
             self.error(rel, f"a {t.status} {t.type} needs at least one live acceptance criterion")
         for q in t.open_questions():
             if q.startswith("None"):
