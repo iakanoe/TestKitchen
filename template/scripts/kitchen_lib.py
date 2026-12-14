@@ -503,12 +503,27 @@ def repo_root(start=None):
 
 
 def default_branch(root):
-    """The default branch: origin/HEAD when set, else `main`, else `master`, else "main"."""
-    r = run(git_argv("symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"), root)
-    if r.returncode == 0 and r.stdout.strip().startswith("refs/remotes/origin/"):
-        return r.stdout.strip()[len("refs/remotes/origin/"):]
+    """The default branch (CONF-R33), looked up on the configured remote, with no network call.
+
+    In order: the branch `refs/remotes/<remote>/HEAD` points to when it is set; else `main`
+    when it exists as a remote-tracking branch of `<remote>` or as a local branch; else
+    `master` likewise; else "main". `<remote>` is the `remote` setting of `kitchen.yml`
+    (CONF-R30, default `origin`), read from the working tree under `root`. Refs of any other
+    remote are never consulted, so a project whose remote is `upstream` is not misled by an
+    `origin` that points somewhere else (US-CONF-20).
+
+    A repository with no `kitchen.yml` uses `origin`. An invalid `kitchen.yml` raises
+    ConfigError like every other reader of the configuration: guessing `origin` for it could
+    measure the gates against the wrong branch. The gates that judge a revision still read
+    the checkout's `remote` here, not the revision's (US-DLV-46 owns that).
+    """
+    remote = load_config(root).remote if (Path(root) / CONFIG_FILE).is_file() else DEFAULT_REMOTE
+    head = f"refs/remotes/{remote}/"
+    r = run(git_argv("symbolic-ref", "--quiet", head + "HEAD"), root)
+    if r.returncode == 0 and r.stdout.strip().startswith(head):
+        return r.stdout.strip()[len(head):]
     for name in ("main", "master"):
-        for ref in (f"refs/remotes/origin/{name}", f"refs/heads/{name}"):
+        for ref in (f"{head}{name}", f"refs/heads/{name}"):
             if run(git_argv("rev-parse", "--verify", "--quiet", ref), root).returncode == 0:
                 return name
     return "main"
@@ -688,6 +703,16 @@ def self_test():
             expect("load_config host", load_config(d).host, "manual")
         except ConfigError as e:
             failures.append(f"load_config: {e}")
+        # The default-branch lookup reads `remote` from this file (CONF-R33); no repository here,
+        # so it falls through to "main". An invalid `remote` raises instead of meaning `origin`.
+        expect("default_branch without a repository", default_branch(d), "main")
+        Path(d, CONFIG_FILE).write_text("tests: [t/**]\ncode: [s/**]\ntest_command: run {files}\nhost: manual\n"
+                                        "remote: -x\n")
+        try:
+            default_branch(d)
+            failures.append("default_branch accepted an invalid remote")
+        except ConfigError:
+            pass
     return failures
 
 

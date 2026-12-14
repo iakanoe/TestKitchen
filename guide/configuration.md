@@ -70,4 +70,4 @@ Each file in [examples/](../examples/) is a complete `kitchen.yml` with comments
 
 ## Conventions that need no configuration
 
-The paths in [concepts.md](concepts.md) (`docs/`, `backlog/`, `playbooks/`, `scripts/`), the ID formats, the test tags, the branch names, the freeze commit message, and the change-request sections are fixed. The default branch is detected from `origin/HEAD`, else `main`, else `master`. The CI job that gates merging is always named `check`.
+The paths in [concepts.md](concepts.md) (`docs/`, `backlog/`, `playbooks/`, `scripts/`), the ID formats, the test tags, the branch names, the freeze commit message, and the change-request sections are fixed. The default branch is detected from `<remote>/HEAD`, else `main`, else `master`, where `<remote>` is the `remote` setting (`origin` unless you set it): only that remote's branches and your local branches count, and nothing is fetched. The CI job that gates merging is always named `check`.

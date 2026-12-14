@@ -2,6 +2,15 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-14 — US-CONF-20 the default-branch lookup reads the configured remote
+
+- Delivered: `kitchen_lib.default_branch(root)` looks up the default branch on the `remote` of `kitchen.yml` (CONF-R33, CONF-R34): the branch `<remote>/HEAD` points to, else `main`, else `master` (as a remote-tracking branch of that remote or a local branch), else `main`. Refs of any other remote are ignored. With no `remote` key nothing changes. US-CONF-06/AC1 to AC4 are crossed out as replaced by US-CONF-20.
+- Built behavior the ticket left open, decided here: the lookup reads the remote itself (its signature is unchanged, so `deliver.py` and the guard get the setting without edits; a plan review dropped a proposed `remote` argument as beyond the criteria); with no `kitchen.yml` it uses `origin` (the ticket's note); with an invalid `kitchen.yml` it raises `ConfigError` instead of guessing `origin` (fail closed: a wrong remote could point the gates at the wrong branch); the gates that judge a revision read the checkout's `remote` here, not the revision's, which US-DLV-46 owns.
+- Gap, filed: US-CONF-21 (draft, proposed criteria, one open question) because no criterion says what the lookup does with a missing or invalid `kitchen.yml`; the invalid case is covered only by the loader's self-test.
+- Not changed, on purpose: fetches, pushes, `refs/remotes/origin/<default>` in `deliver.py`, and the guard's rules still name `origin` until US-HOST-15, US-GRD-20, US-GRD-21, and US-DLV-46 ship; the changelog and the guide say so.
+- Test changes: none after the freeze. New file `tests/test_conf_default_branch_remote.py` (16 tests, tagged `us_conf_20_ac1` to `ac6`; AC1 to AC4 each run with `remote` unset and with `remote: upstream`).
+- Platform changes: none.
+
 ### 2026-12-14 — US-DEF-37 the readiness check accepts a fully replaced done story
 
 - Delivered: `backlog_check.py` no longer reports "needs at least one live acceptance criterion" for a `done` story or task that has criteria and whose every criterion is crossed out as `(removed YYYY-MM-DD, replaced by <ticket ID>)` (DEF-R56). A `ready` or `in-progress` ticket, a `done` one with no criterion, and any criterion removed for another reason or in another form of the placeholder are still errors. US-DEF-06/AC2 is crossed out as replaced by US-DEF-37. This unblocks US-CONF-20, which crosses out all of US-CONF-06.

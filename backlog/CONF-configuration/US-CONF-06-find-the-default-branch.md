@@ -15,10 +15,10 @@ As a project maintainer, I want the default branch found without any setting, so
 
 ## Acceptance criteria
 
-- AC1: Given `origin/HEAD` points to a branch, when the default branch is looked up, then it is that branch.
-- AC2: Given no `origin/HEAD` and a `main` branch that exists on `origin` or locally, when the default branch is looked up, then it is `main`.
-- AC3: Given no `origin/HEAD`, no `main`, and a `master` branch that exists on `origin` or locally, when the default branch is looked up, then it is `master`.
-- AC4: Given no `origin/HEAD`, no `main`, and no `master`, when the default branch is looked up, then it is `main`.
+- AC1: (removed 2026-12-14, replaced by US-CONF-20)
+- AC2: (removed 2026-12-14, replaced by US-CONF-20)
+- AC3: (removed 2026-12-14, replaced by US-CONF-20)
+- AC4: (removed 2026-12-14, replaced by US-CONF-20)
 
 ## Notes
 
