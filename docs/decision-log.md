@@ -2,6 +2,16 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-14 — A fully replaced done story passes the readiness check
+
+- Decision: DEF-R09 is replaced by DEF-R56, which adds one exception to "a story or task has at least one live criterion": a `done` story or task whose criteria are all crossed out as `(removed YYYY-MM-DD, replaced by <ID>)` is not an error. A new story, US-DEF-37, carries the rule and replaces US-DEF-06/AC2. US-CONF-20 (`blocked_by` now includes US-DEF-37) waits for it, and its change request stays a draft until US-DEF-37 is delivered.
+- Why: delivering US-CONF-20 must cross out all four criteria of the done story US-CONF-06 (`backlog/README.md`), and the check then rejected US-CONF-06 as a done story with no live criterion. The two rules cannot both hold without an exception, and the exception is a change to a requirement and to a done criterion, so it is its own story with its own criteria, tests, and reviews, not a change inside US-CONF-20.
+- Criteria: the reviewer's first round found the proposed four criteria overlapped and left the empty and mixed cases open, so the person approved three (2026-12-14): `done` with every criterion replaced passes; `done` with none, or any other form, fails; `ready` and `in-progress` always fail.
+- Gap: a `replaced by <ID>` placeholder is matched by its text only; nothing checks from the placeholder that the ticket it names exists, is done, and lists the criterion (US-DEF-33 checks only from the replacing ticket's side). Filed as the draft story US-DEF-38 (no requirement yet; the person settles its criteria) and named in US-DEF-37's Notes.
+- Options considered (the person chose the first): file a story first; relax the check inside US-CONF-20 (rejected: a framework rule changes in a ticket scoped to one file, with no criteria or review of its own); mark US-CONF-06 `deferred` (rejected: a done ticket is never rewritten and `deferred` means postponed).
+- Decided by: Ianick Noejovich (chose "file a task first" and said yes to the proposed requirement, story, and block, 2026-12-14).
+- Recorded in: DEF-R56, US-DEF-37, US-DEF-38, US-CONF-20.
+
 ### 2026-12-11 — US-CONF-19 the loader reads and validates the remote setting
 
 - Delivered: `kitchen.yml` takes an optional `remote` key (CONF-R30). The loader (`template/scripts/kitchen_lib.py`) holds it in `Config.remote` (default `origin`), accepts it as a known key after `host` (CONF-R31), and prints it in `--config` as `remote: 'origin'` (CONF-R23). Nothing reads the setting yet; the stories that cite CONF-R34 do.

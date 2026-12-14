@@ -4,7 +4,7 @@ type: story
 title: Find the default branch on the configured remote
 epic: EP-CONF
 source_reqs: [CONF-R33, CONF-R34]
-blocked_by: [US-CONF-19]
+blocked_by: [US-CONF-19, US-DEF-37]
 owner: Ianick Noejovich
 assignee_type: either
 status: ready
