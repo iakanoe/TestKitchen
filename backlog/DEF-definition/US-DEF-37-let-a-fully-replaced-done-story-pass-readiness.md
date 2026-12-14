@@ -7,7 +7,7 @@ source_reqs: [DEF-R56]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-12-14
 replaces: [US-DEF-06/AC2]
 ---

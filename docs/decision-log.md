@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-14 — US-DEF-37 the readiness check accepts a fully replaced done story
+
+- Delivered: `backlog_check.py` no longer reports "needs at least one live acceptance criterion" for a `done` story or task that has criteria and whose every criterion is crossed out as `(removed YYYY-MM-DD, replaced by <ticket ID>)` (DEF-R56). A `ready` or `in-progress` ticket, a `done` one with no criterion, and any criterion removed for another reason or in another form of the placeholder are still errors. US-DEF-06/AC2 is crossed out as replaced by US-DEF-37. This unblocks US-CONF-20, which crosses out all of US-CONF-06.
+- Built behavior the ticket left open, decided here: the ID after `replaced by` is whatever `kitchen_lib.TICKET_ID` accepts (so an epic ID is accepted too; an epic holds no criteria, but excluding it was a rule no criterion states, and US-DEF-38 is where the named ticket gets checked); the placeholder is matched literally, with one space after the comma and after `replaced by`, so a looser spelling fails closed (an error, not a pass); the field `Ticket.removed` keeps the text of each crossed-out criterion.
+- Test changes: none after the freeze. New file `tests/test_def_replaced_story_readiness.py` (16 tests, tagged `us_def_37_ac1` to `ac3`). Every AC2 and AC3 test is a pair (the denied ticket is an error, and its all-replaced `done` twin passes) because those errors already held before this change and `gate red` needs a failing test; the twin half is the one that fails without the exception.
+- Gap, filed: US-DEF-38 (draft) for checking from a placeholder that the named ticket exists, is done, and lists the criterion.
+- Platform changes: none.
+
 ### 2026-12-14 — A fully replaced done story passes the readiness check
 
 - Decision: DEF-R09 is replaced by DEF-R56, which adds one exception to "a story or task has at least one live criterion": a `done` story or task whose criteria are all crossed out as `(removed YYYY-MM-DD, replaced by <ID>)` is not an error. A new story, US-DEF-37, carries the rule and replaces US-DEF-06/AC2. US-CONF-20 (`blocked_by` now includes US-DEF-37) waits for it, and its change request stays a draft until US-DEF-37 is delivered.
