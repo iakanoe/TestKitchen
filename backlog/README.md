@@ -79,7 +79,7 @@ A ticket other than an epic that is `ready`, `in-progress`, or `done` needs:
 
 - an owner (not `TBD`, not empty), so someone is accountable;
 - every open question answered (see "Open questions");
-- for stories and tasks, at least one live criterion;
+- for stories and tasks, at least one live criterion, except a `done` story or task that has criteria and whose every criterion is crossed out as `(removed YYYY-MM-DD, replaced by <ID>)` (later work replaced it in full); a `ready` or `in-progress` ticket, and a criterion removed for another reason, never qualify;
 - a `release`, when releases are on.
 
 `ready` does not require finished blockers (see `blocked_by`).

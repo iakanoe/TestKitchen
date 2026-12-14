@@ -16,7 +16,7 @@ As a person deciding what can be built, I want tickets that claim readiness chec
 ## Acceptance criteria
 
 - AC1: Given a `ready`, `in-progress`, or `done` ticket other than an epic whose owner is empty or `TBD`, when `backlog_check.py` runs, then it reports an error that it needs an owner.
-- AC2: Given a `ready`, `in-progress`, or `done` story or task with no live criterion, when `backlog_check.py` runs, then it reports an error that it needs at least one live acceptance criterion.
+- AC2: (removed 2026-12-14, replaced by US-DEF-37)
 - AC3: Given a `ready`, `in-progress`, or `done` story with empty `source_reqs`, when `backlog_check.py` runs, then it reports an error, while a task or spike with empty `source_reqs` passes.
 - AC4: Given `kitchen.yml` lists releases and a `ready`, `in-progress`, or `done` story, task, or spike has no `release`, when `backlog_check.py` runs, then it reports an error that it needs a release.
 - AC5: Given a `draft` story with owner `TBD`, when `backlog_check.py` runs, then no readiness error is reported for it.
