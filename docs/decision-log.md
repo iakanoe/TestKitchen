@@ -2,6 +2,25 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-14 — doctor checks the default branch's protection
+
+- Decision: `doctor` gets a check (INST-R45): for host `github` or `gitlab` it reads the default branch's rules and reports `PASS` when a change request and the `check` job are both required, `WARN` when either is missing, and `SKIP` when it cannot tell; never `FAIL`.
+- Why: `CONTRIBUTING.md` and `guide/hosts.md` advise protecting the default branch, the only rule that holds against a merge made outside the workflow, but nothing checked it (US-HOST-12 notes). `FAIL` is out because protection depends on host and plan, and a signed-out CLI is already only a warning.
+- Gap, filed: what each host's read returns, and the access it needs, is not verified: SPK-INST-01 (draft); US-INST-31 (draft) waits on it.
+- Decided by: Ianick Noejovich (chose PASS/WARN/SKIP, change request plus `check`, requirement plus story plus spike, 2026-12-14).
+- Recorded in: INST-R45, US-INST-31, SPK-INST-01.
+- Platform changes: none.
+
+### 2026-12-14 — Protect main on GitHub and require the check job
+
+- Decision: `main` is protected by the repository ruleset `Protect main` (id 29511918): a pull request is required (0 approvals), the `check` job must pass, and deletion and force pushes are blocked. Repository admins can bypass it. Branches need not be up to date.
+- Why: `CONTRIBUTING.md` says the host's branch protection is what holds when the guard cannot see a command, and this repository had none (the API returned "Branch not protected" and no rulesets). Approvals are not required because the reviewer is the fresh-context agent plus the gates and a sole maintainer cannot approve their own pull requests; the admin bypass keeps a broken `check` job from locking the repository.
+- Applied by: Ianick Noejovich in the GitHub settings; read back through the API on 2026-12-14. Agents cannot write it (GRD-R35).
+- Not tested: a blocked push or merge, because the bypass lets an admin's push through.
+- Gap, filed: nothing checks protection in an installed project: SPK-INST-01, US-INST-31 (both draft).
+- Recorded in: the ruleset is a host setting, not in the repository.
+- Platform changes: ruleset `Protect main` on `iakanoe/TestKitchen`.
+
 ### 2026-12-14 — US-CONF-20 the default-branch lookup reads the configured remote
 
 - Delivered: `kitchen_lib.default_branch(root)` looks up the default branch on the `remote` of `kitchen.yml` (CONF-R33, CONF-R34): the branch `<remote>/HEAD` points to, else `main`, else `master` (as a remote-tracking branch of that remote or a local branch), else `main`. Refs of any other remote are ignored. With no `remote` key nothing changes. US-CONF-06/AC1 to AC4 are crossed out as replaced by US-CONF-20.
