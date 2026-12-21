@@ -15,12 +15,12 @@ As an agent picking the next ticket, I want the branches that open change reques
 
 ## Acceptance criteria
 
-- AC1: Given the GitHub host, when the open branches are listed, then the result is the head branches that `gh pr list --state open --json headRefName --limit 1000` returns, plus every branch pushed to origin.
-- AC2: Given the GitLab host, when the open branches are listed, then `glab mr list --output json --per-page 100 --page <n>` is read from page 1 until a page holds fewer than 100 entries, and the result is every source branch on those pages plus every branch pushed to origin.
+- AC1: (removed 2026-12-21, replaced by US-HOST-15)
+- AC2: (removed 2026-12-21, replaced by US-HOST-15)
 - AC3: Given the GitLab host and a CLI that keeps returning full pages, when the open branches are listed, then reading stops after page 50.
-- AC4: Given the manual host, when the open branches are listed, then the result is the branches pushed to origin, and no host CLI is called.
-- AC5: Given a repository with no `origin` remote, when the pushed branches are listed, then the result is empty.
-- AC6: Given an `origin` remote that cannot be listed, when the pushed branches are listed, then a HostError is raised instead of returning a guess.
+- AC4: (removed 2026-12-21, replaced by US-HOST-15)
+- AC5: (removed 2026-12-21, replaced by US-HOST-15)
+- AC6: (removed 2026-12-21, replaced by US-HOST-15)
 
 ## Notes
 
