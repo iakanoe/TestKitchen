@@ -18,8 +18,9 @@ unquoted `push`/`merge` word; text run by a shell or interpreter; `git-push`, `s
 words of letters, digits, and `._/:=+,@-`; single quotes; double quotes without `$`,
 backticks, or backslashes; the separators `;`, `&&`, `||`, `|`, and newlines; `#` comments
 of plain words. Any other character is denied. Every program in such a call must be one the
-workflow uses: `git` with an allowed subcommand and options (`fetch`/`pull` only from origin
-by branch name), `gh pr`/`gh run` and `glab mr`/`glab ci` workflow subcommands,
+workflow uses: `git` with an allowed subcommand and options (`fetch`/`pull` only as
+`git fetch|pull <remote> [<branch>...]`, with the configured remote named first and branch
+names after it), `gh pr`/`gh run` and `glab mr`/`glab ci` workflow subcommands,
 `python3 scripts/deliver.py` or `scripts/backlog_check.py`, `rg` without `--pre`, and
 `echo`, `cat`, `head`, `tail`, `wc`, `grep`, `ls`, `true`. Path parts (`tests/push.test.ts`)
 and quoted search patterns in ordinary programs (`rg 'push'`) don't count. Within that:
@@ -84,8 +85,11 @@ configuration files.
 Paths compare after NFKC normalization and case folding, as macOS's file system does.
 
 The guard imports `kitchen_lib` and `hosts` from `<project root>/scripts/` (the root is
-`$CLAUDE_PROJECT_DIR`, else the git checkout this file sits in). When they cannot be
-imported or kitchen.yml is invalid, every push and merge is denied, while reads and edits
+`$CLAUDE_PROJECT_DIR`, else the git checkout this file sits in), and reads `remote` (the
+configured git remote, CONF-R30) from the loaded kitchen.yml for its fetch and pull rule. When
+they cannot be imported or kitchen.yml is invalid (an invalid `remote` included), every push,
+merge, fetch, and pull is denied with the load error, whether or not the call names a push or
+a merge and before any other rule can deny it (GRD-R43, US-GRD-21/AC3), while reads and edits
 outside protected paths go on. Any error in the guard itself denies the call (fails closed).
 Every check runs before any ask is given, so asking about one part of a call never hides a
 denial of another part.
@@ -230,7 +234,8 @@ def find_root():
 class Kitchen:
     """The project's own `kitchen_lib`, `hosts`, and kitchen.yml, loaded only when needed.
 
-    Only pushes and merges need them, so a broken install (a missing script, invalid
+    Only pushes, merges, fetches, and pulls need them (the configured remote decides which
+    fetch and pull is allowed, GRD-R44), so a broken install (a missing script, invalid
     kitchen.yml, no PyYAML) blocks exactly those and nothing else.
     """
 
@@ -257,11 +262,11 @@ class Kitchen:
         return self.error is None
 
     def require(self, what):
-        """Deny `what` (a push or a merge) unless the project's scripts and kitchen.yml load."""
+        """Deny `what` (a push, a merge, a fetch, or a pull) unless the project's scripts and kitchen.yml load."""
         if not self.load():
             deny(f"The guard cannot check {what}: the project's scripts or kitchen.yml do not load "
-                 f"({self.error}). Pushes and merges are refused until they do. Fix kitchen.yml or restore "
-                 "scripts/ (`python3 init.py doctor` shows what is wrong).")
+                 f"({self.error}). Pushes, merges, fetches, and pulls are refused until they do. Fix kitchen.yml "
+                 "or restore scripts/ (`python3 init.py doctor` shows what is wrong).")
 
 
 class Lock:
@@ -293,9 +298,17 @@ class Lock:
 
 # --- merges and pushes: an allowlist ------------------------------------------------------
 
-PLAIN_HELP = ("Run merges and pushes as plain commands: `git push [-u] origin <branch>` and, alone in its call, "
-              "exactly the merge command `python3 scripts/deliver.py merge-command <number> --head=<sha>` prints. "
-              "Write commit messages and descriptions to a file first (`git commit -F <file>`, a body file).")
+def plain_help(remote):
+    """The line every denial of a call that names a push or a merge ends with, naming the push command's remote."""
+    return (f"Run merges and pushes as plain commands: `git push [-u] {remote} <branch>` and, alone in its call, "
+            "exactly the merge command `python3 scripts/deliver.py merge-command <number> --head=<sha>` prints. "
+            "Write commit messages and descriptions to a file first (`git commit -F <file>`, a body file).")
+
+
+# The remote-free denials keep `origin` in their help line. Only a fetch or pull denial names the
+# configured remote (US-GRD-21/AC2); US-GRD-20/AC2 gives the help line of every other denial the
+# configured name too.
+PLAIN_HELP = plain_help("origin")
 SEPARATORS = set(";&|\n")
 # Outside quotes, a word may hold only these characters, and a comment only these and
 # spaces: an allowlist, so no shell syntax is missed.
@@ -370,7 +383,7 @@ def plain_commands(command):
 
 
 # What a call that merges or pushes may also run. fetch and pull are limited to
-# FETCH_OPTIONS, from origin.
+# FETCH_OPTIONS, from the configured remote, by branch name (GRD-R47).
 FETCH_OPTIONS = {"-q", "--quiet", "-p", "--prune", "--tags", "--ff-only", "--no-rebase"}
 GIT_SUBCOMMANDS = {"push", "add", "commit", "status", "log", "diff", "show", "fetch", "pull", "merge", "merge-base",
                    "rev-parse", "branch", "switch", "checkout", "stash"}
@@ -420,7 +433,7 @@ def guard_plain(command, cwd, k):
             if sub == "push":
                 guard_push(words[2:], cwd, k)
             elif sub in {"fetch", "pull"}:
-                guard_fetch(sub, words[2:])
+                guard_fetch(sub, words[2:], k)
             else:
                 for a in words[2:]:
                     if a.startswith("-") and a.split("=", 1)[0] not in GIT_OPTIONS and not re.fullmatch(r"-\d+", a):
@@ -447,16 +460,39 @@ def guard_plain(command, cwd, k):
                  "and other programs included). " + PLAIN_HELP)
 
 
-def guard_fetch(sub, args):
-    # fetch and pull take options that run commands (`--upload-pack` runs its value
-    # through sh for a local path, and git accepts abbreviations such as `--upload`),
-    # so only these exact forms are allowed: from origin, by branch name.
-    positional = [a for a in args if not a.startswith("-")]
+def fetch_branch_pattern(remote):
+    """A branch name a fetch or pull may give after the remote (GRD-R47): only letters, digits, `.`, `_`, `/`,
+    and `-`, starting with a letter or digit, and none of the prefixes `refs/`, `heads/`, `tags/`, `remotes/`,
+    `origin/`, and `<remote>/` that reach another ref.
+
+    Used with `fullmatch`, so a word that ends in a newline (a quoted newline is plain shell) fails. The
+    remote's characters are escaped, so with `remote: my.remote` the branch `myXremote/x` is not a
+    `<remote>/` prefix. This is not `BRANCH` (the push rule's pattern, US-GRD-20's): that one does not
+    know the remote.
+    """
+    prefixes = "|".join(["refs", "heads", "tags", "remotes", "origin", re.escape(remote)])
+    return re.compile(rf"(?!(?:{prefixes})/)[A-Za-z0-9][A-Za-z0-9._/-]*")
+
+
+def guard_fetch(sub, args, k):
+    """`git fetch|pull <remote> [<branch>...]` with FETCH_OPTIONS in any position, in a call that names a push or a merge.
+
+    fetch and pull take options that run commands (`--upload-pack` runs its value through sh
+    for a local path, and git accepts abbreviations such as `--upload`), so only these exact
+    forms are allowed: from the configured remote (CONF-R30, which `k.require` has loaded by now),
+    by branch name; a bare fetch or pull, another source, or any other word is denied
+    (US-GRD-21/AC1, AC2).
+    """
+    remote = k.cfg.remote
     for a in args:
         if a.startswith("-") and a not in FETCH_OPTIONS:
             deny(f"`git {sub} {a}` isn't part of the workflow in a call that names a merge or push. " + PLAIN_HELP)
-    if positional and (positional[0] != "origin" or not all(BRANCH.match(b) for b in positional[1:])):
-        deny(f"`git {sub}` in a call that names a merge or push takes only origin and branch names. " + PLAIN_HELP)
+    positional = [a for a in args if not a.startswith("-")]
+    branch = fetch_branch_pattern(remote)
+    if not positional or positional[0] != remote or not all(branch.fullmatch(b) for b in positional[1:]):
+        deny(f"`git {sub}` in a call that names a merge or push runs only as `git {sub} {remote} [<branch>...]`: "
+             f"the configured remote ({remote}) first, then branch names (letters, digits, `.`, `_`, `/`, `-`, "
+             "no refs/, heads/, tags/, remotes/, origin/, or remote-name prefix). " + plain_help(remote))
 
 
 def same_checkout(cwd, k, what):
@@ -1006,6 +1042,64 @@ def needs_plain(command, cmds):
         indirect = indirect or cmd.indirect
     # Text that another program runs as commands (`echo '…' | bash`, `python3 -c`, eval).
     return indirect and bool(STRICT.search(cleaned))
+
+
+# A fetch or a pull, wherever a push or a merge would be found (US-GRD-21/AC3, GRD-R43). Only the
+# lexed commands count, not any text that holds the words: `echo git fetch` and
+# `git log --grep=fetch` are data, which is why this is not the loose HOST_RAW scan above.
+FETCH_PROGRAM = re.compile(r"^git-(?:fetch|pull)$")
+# Shell keywords the lexer leaves at the head of a command (`then git fetch`, `do git pull`,
+# `while git fetch`, `! git fetch`, `{ git pull; }` when the brace is its own word).
+SHELL_KEYWORDS = {"if", "then", "else", "elif", "while", "until", "do", "!", "{", "coproc"}
+# `git [options] fetch|pull` inside text that a shell or interpreter runs (`echo '…' | bash`,
+# `python3 -c`, a heredoc to a shell), read from the command text with quotes and expansions removed.
+# Options before the subcommand may take a value (`git -C dir fetch`). The words may also come as an
+# argument list (`subprocess.run(["git", "fetch"])` reads `[git, fetch]`), so any run of
+# non-word characters may separate them, and the dashed `git-fetch` counts as well.
+FETCH_TEXT = re.compile(r"(?<![-\w./])git(?:(?:\s+-\S+(?:\s+[^-\s]\S*)?)*\s+|\W+)(?:fetch|pull)(?![-\w./])")
+
+
+def program_after_keywords(cmd):
+    """Index of the program word of `cmd`, also past shell keywords at its head and the wrappers after them.
+
+    `function NAME { git fetch; }` (the `function` form, whose `{` is a word of its own) skips the
+    keyword and the function's name; `NAME() { … }` needs nothing, the lexer starts the body as a command.
+    """
+    i = cmd.prog
+    skipped = False
+    while i < len(cmd.words) and not cmd.quoted[i] and (cmd.words[i] in SHELL_KEYWORDS or cmd.words[i] == "function"):
+        i, skipped = i + (2 if cmd.words[i] == "function" else 1), True
+    if skipped:
+        i += program_index(sub_cmd(cmd, i, len(cmd.words)))
+    return i
+
+
+def names_fetch(command, cmds):
+    """Does this call run `git fetch` or `git pull`, in any of the places a push or a merge is found?
+
+    Found after git's global options (`git -C . fetch`, `git --git-dir x pull`), through wrappers
+    and assignments, in `$(…)`, backticks, `-c` scripts, `eval`, `xargs`, `find -exec`, subshells,
+    groups, function bodies (`f() { … }` and `function f { … }`), and after shell keywords (the lexer
+    reads all of them as commands), as the dashed `git-fetch` and `git-pull`, and in text a shell or
+    interpreter runs, also as an argument list (`["git", "fetch"]`). Not found: a fetch that another
+    program starts on its own (`su -c`, `script -c`), which US-GRD-02/AC6 does not list either; the guard
+    reads commands literally and is no sandbox.
+    """
+    indirect = False
+    for cmd in cmds:
+        i = program_after_keywords(cmd)
+        if i >= len(cmd.words):
+            continue
+        name = base(cmd.words[i])
+        if FETCH_PROGRAM.match(name):
+            return True
+        if name == "git":
+            si = git_subcommand(cmd.words, i + 1)
+            if si is not None and cmd.words[si] in ("fetch", "pull"):
+                return True
+        indirect = indirect or cmd.indirect
+    cleaned = re.sub(r"['\"\\`$]", "", command.replace("\\\n", ""))
+    return indirect and bool(FETCH_TEXT.search(cleaned))
 
 
 # Words that, right after a program built at run time, show it is a host CLI.
@@ -1611,7 +1705,17 @@ def guard_writes(cmds, cwd, root, lock):
 
 def guard_bash(command, cwd, root, k, lock):
     cmds = analyze(command)
-    if needs_plain(command, cmds):
+    plain = needs_plain(command, cmds)
+    # Every push, merge, fetch, and pull needs the project's scripts and kitchen.yml (GRD-R43,
+    # GRD-R44), so the load error is the first denial of such a call, before any other rule
+    # (the plain-shell rule, the allowlist, the run-time-word rule) can deny it for another
+    # reason (US-GRD-21/AC3). A fetch or pull in a call that names neither a push nor a merge is
+    # otherwise free (US-GRD-21/AC2).
+    if plain:
+        k.require("this push or merge")
+    elif names_fetch(command, cmds):
+        k.require("this fetch or pull")
+    if plain:
         guard_plain(command, cwd, k)
     guard_dynamic(cmds)
     alias_cache = []
