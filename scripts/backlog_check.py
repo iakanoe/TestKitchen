@@ -695,8 +695,13 @@ def product_has_content(text):
     return any(line.strip() and not line.lstrip().startswith("#") for line in text.splitlines())
 
 
-def refine(bl, origin_branches=None):
-    """Refinement findings the script can see; the reviewer's `ticket` mode does the rest."""
+def refine(bl, remote_branches=None):
+    """Refinement findings the script can see; the reviewer's `ticket` mode does the rest.
+
+    `remote_branches` is the set of branches on the configured remote (`remote` of kitchen.yml,
+    CONF-R30), or None when they could not be listed, which skips the in-progress branch check
+    (DEF-R55, US-DEF-36/AC3).
+    """
     out, cfg = [], bl.cfg
     for tid, t in sorted(bl.tickets.items(), key=lambda x: kl.ticket_sort_key(x[0])):
         if t.type == "epic" or t.status == "deferred":
@@ -718,17 +723,24 @@ def refine(bl, origin_branches=None):
             out.append((tid, "no release slice"))
         if t.fm.get("hotfix") is True and t.status == "done" and not t.fm.get("refined"):
             out.append((tid, "hotfix done: refine it and file its follow-up (set `refined:` when it passes)"))
-        if t.status == "in-progress" and t.type in ("story", "task", "spike") and origin_branches is not None \
-                and t.branch not in origin_branches:
-            out.append((tid, f"in-progress, but branch `{t.branch}` is not on origin"))
+        if t.status == "in-progress" and t.type in ("story", "task", "spike") and remote_branches is not None \
+                and t.branch not in remote_branches:
+            # The line names the configured remote (`origin` with no `remote` key): US-DEF-36/AC1, AC4.
+            out.append((tid, f"in-progress, but branch `{t.branch}` is not on {cfg.remote}"))
     return out
 
 
-def origin_branches(root):
-    """Branches on origin, or None (with the reason) when they cannot be listed."""
+def remote_branches(root, cfg):
+    """Branches on the configured remote, or None (with the reason) when they cannot be listed.
+
+    The host is built with the loaded configuration: `hosts.Host(root)` alone reads `origin`, which
+    is wrong for a project whose `remote` is another name (US-DEF-36/AC1). A remote that does not
+    exist gives the empty set, so every in-progress ticket is listed and nothing is warned
+    (AC5); only a remote that exists but cannot be listed gives the reason (AC3).
+    """
     import hosts  # local import: hosts imports kitchen_lib only, never this module
     try:
-        return hosts.Host(root).pushed_branches(), None
+        return hosts.Host(root, cfg).pushed_branches(), None
     except hosts.HostError as e:
         return None, str(e)
 
@@ -772,6 +784,17 @@ def self_test():
         for want in ("not a live acceptance criterion", "names no existing ticket", "no tagged test for AC1"):
             if want not in msgs:
                 failures.append(f"missing finding `{want}` in: {msgs}")
+        # --refine names the configured remote in its in-progress branch line (US-DEF-36/AC1). The
+        # branches are given, so this needs no git: an in-progress ticket, a `remote: upstream`
+        # configuration, and no branch on it.
+        (root / "kitchen.yml").write_text(FIXTURE["kitchen.yml"] + "remote: upstream\n", encoding="utf-8")
+        (root / "backlog/PAY-payments/US-PAY-02-partial-refund.md").write_text(
+            FIXTURE["backlog/PAY-payments/US-PAY-01-refund-limit.md"]
+            .replace("US-PAY-01", "US-PAY-02").replace("status: done", "status: in-progress"), encoding="utf-8")
+        found = refine(Backlog(root, kl.load_config(root)), set())
+        want = ("US-PAY-02", "in-progress, but branch `us-pay-02-partial-refund` is not on upstream")
+        if want not in found:
+            failures.append(f"refine does not name the configured remote: {found}")
     return failures
 
 
@@ -810,8 +833,8 @@ def main(argv):
         emit("GAP  ", found)
         return 1 if found or bl.errors else 0
     if modes == ["--refine"]:
-        branches, why = origin_branches(root)
-        emit("WARN ", note + ([("origin", f"branches not checked: {why}")] if why else []))
+        branches, why = remote_branches(root, cfg)
+        emit("WARN ", note + ([(cfg.remote, f"branches not checked: {why}")] if why else []))
         emit("REFINE", refine(bl, branches))
         return 0
     if modes == ["--test-debt"]:
