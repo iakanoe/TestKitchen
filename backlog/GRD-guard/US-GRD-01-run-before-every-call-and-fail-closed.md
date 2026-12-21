@@ -19,7 +19,7 @@ As a project owner, I want the guard to run before every shell command and file 
 - AC2: Given a call of another tool (such as Read) or an empty shell command, when the guard runs, then it prints nothing and the call goes through.
 - AC3: Given hook input that is not JSON, is not a JSON object, or carries a tool input that is not an object, when the guard runs, then it denies the call with a message that the guard hook failed.
 - AC4: Given a guard file with a syntax error, or no guard file, when the registered hook command runs, then it exits 2 with no output, which blocks the call; given a working guard, the same command exits 0 with the guard's decision.
-- AC5: Given an invalid or missing `kitchen.yml`, a missing or broken framework script, an unreadable `kitchen.lock`, or a `CLAUDE_PROJECT_DIR` without the framework, when a push or a merge runs, then it is denied with a message naming the load error, while `ls`, `git status`, `gh pr view`, edits outside protected paths, and decision-log edits go through and protected edits still ask.
+- AC5: (removed 2026-12-21, replaced by US-GRD-21)
 - AC6: Given `CLAUDE_PROJECT_DIR` is not set, when a call runs from the project or one of its subfolders, then the guard uses the git checkout that holds the guard file as the project root.
 
 ## Notes
