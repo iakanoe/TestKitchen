@@ -118,9 +118,10 @@ class Host:
     def remote(self):
         """The git remote the workflow uses: the `remote` of the loaded configuration (CONF-R30).
 
-        A host built with no configuration (`cfg=None`, as `backlog_check.py` still builds one)
-        reads the default, `origin`, exactly as a configuration with no `remote` key does
-        (US-HOST-15/AC6); it must not raise for the missing configuration.
+        A host built with no configuration (`cfg=None`) reads the default, `origin`, exactly as a
+        configuration with no `remote` key does (US-HOST-15/AC6); it must not raise for the missing
+        configuration. No script builds one now: `backlog_check.py --refine` passes its loaded
+        configuration (US-DEF-36), so a project with another `remote` is read correctly.
         """
         return self.cfg.remote if self.cfg is not None else kitchen_lib.DEFAULT_REMOTE
 

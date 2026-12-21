@@ -20,7 +20,7 @@ As a person refining tickets, I want the checks a script can make listed for me,
 - AC3: Given an unfinished ticket whose open question names a DEC or SPK that is done, when `backlog_check.py --refine` runs, then it lists the question for re-checking.
 - AC4: Given releases are listed and an unfinished story, task, or spike has no `release`, when `backlog_check.py --refine` runs, then it lists it as having no release slice.
 - AC5: Given a done story with `hotfix: true` and no `refined:`, when `backlog_check.py --refine` runs, then it lists it for refinement and its follow-up.
-- AC6: Given an `in-progress` ticket whose branch (its file name without `.md`, lowercased) is not on origin, when `backlog_check.py --refine` runs, then it lists it, stops listing it once the branch is pushed, exits 0, and prints a warning instead of the check when origin's branches cannot be listed.
+- AC6: (removed 2026-12-21, replaced by US-DEF-36)
 
 ## Notes
 
