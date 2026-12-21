@@ -238,8 +238,10 @@ class Kitchen:
     """The project's own `kitchen_lib`, `hosts`, and kitchen.yml, loaded only when needed.
 
     Only pushes, merges, fetches, and pulls need them (the configured remote decides which
-    fetch and pull is allowed, GRD-R44), so a broken install (a missing script, invalid
-    kitchen.yml, no PyYAML) blocks exactly those and nothing else.
+    push, fetch, and pull is allowed, GRD-R44), so a broken install (a missing script, invalid
+    kitchen.yml, no PyYAML) blocks exactly those and nothing else. A denial of any other Bash
+    call also loads them, once, to name the configured remote in its help line (`help_line`,
+    US-GRD-20/AC2); a load failure there only makes the line say `origin`, and denies nothing more.
     """
 
     def __init__(self, root):
