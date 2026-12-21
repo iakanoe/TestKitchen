@@ -7,7 +7,7 @@ source_reqs: [GRD-R39, GRD-R46, GRD-R42, GRD-R44, CONF-R34]
 blocked_by: [US-CONF-19, US-CONF-20, US-GRD-21]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: done
 refined: 2026-12-11
 replaces: [US-GRD-03/AC1, US-GRD-03/AC2, US-GRD-03/AC4, US-GRD-02/AC4]
 ---

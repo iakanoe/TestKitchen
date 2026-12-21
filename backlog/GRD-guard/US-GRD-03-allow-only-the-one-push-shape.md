@@ -15,10 +15,10 @@ As a project owner, I want an agent to push only its own branch to origin by nam
 
 ## Acceptance criteria
 
-- AC1: Given an existing local branch other than the default branch, when an agent runs `git push origin <branch>`, `git push -u origin <branch>`, or `git push --set-upstream origin <branch>` from the project root or a subfolder, then the guard lets it through.
-- AC2: Given a push that names the default branch (in any case, including a default branch detected from `origin/HEAD` such as `trunk`), a refspec, a wildcard, `HEAD`, a `refs/`, `heads/`, or `origin/` prefix, a branch that does not exist locally, another remote, several branches, no branch, `--all`, `--mirror`, or another option such as `--no-verify`, when it runs, then the guard denies it, and a push of the default branch names that branch in the message.
+- AC1: (removed 2026-12-21, replaced by US-GRD-20)
+- AC2: (removed 2026-12-21, replaced by US-GRD-20)
 - AC3: Given a push run from another checkout (another repository, `git -C <folder>`, or a `cd` elsewhere first), when it runs, then the guard denies it with a message to push from this project's checkout.
-- AC4: Given `remote.origin.push` or `remote.origin.mirror` is set in the project's git configuration, when any push runs, then the guard denies it; once the setting is removed, the same push goes through.
+- AC4: (removed 2026-12-21, replaced by US-GRD-20)
 - AC5: Given a push of an allowed branch that is forced (`-f`, `--force`, `--force-with-lease`, or `+<branch>`), when it runs, then the guard asks a person; a forced push of the default branch is denied.
 
 ## Notes

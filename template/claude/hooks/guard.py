@@ -25,10 +25,13 @@ names after it), `gh pr`/`gh run` and `glab mr`/`glab ci` workflow subcommands,
 `echo`, `cat`, `head`, `tail`, `wc`, `grep`, `ls`, `true`. Path parts (`tests/push.test.ts`)
 and quoted search patterns in ordinary programs (`rg 'push'`) don't count. Within that:
 
-- a push is exactly `git push [-u|--set-upstream] origin <branch>`: one existing local branch,
-  never the default branch, no refspec (`a:b`), wildcard, `HEAD`, or `refs/`; only from this
-  project's checkout and only while `remote.origin.push` and `remote.origin.mirror` are unset.
-  A force push (`-f`, `--force…`, `+branch`) asks, even in sandbox mode;
+- a push is exactly `git push [-u|--set-upstream] <remote> <branch>`, where `<remote>` is the
+  configured remote (`remote` in kitchen.yml, CONF-R30; `origin` when it is not set): one
+  existing local branch, never the default branch, no refspec (`a:b`), wildcard, `HEAD`, or
+  `refs/`; only from this project's checkout and only while `remote.<remote>.push` and
+  `remote.<remote>.mirror` are unset (the same settings of another remote do not count).
+  `-n`, `--dry-run`, `-q`, `--quiet`, `-v`, and `--verbose` may go anywhere. A force push
+  (`-f`, `--force…`, `+branch`) asks, even in sandbox mode;
 - a merge (`gh pr merge …` or `glab mr merge …`) is allowed only when it is alone in its
   call, kitchen.yml says `autonomy: merge`, the host is not `manual`, its words equal
   exactly what `scripts/hosts.py` `merge_argv(<number>, <sha>)` returns for the configured
@@ -86,7 +89,7 @@ Paths compare after NFKC normalization and case folding, as macOS's file system 
 
 The guard imports `kitchen_lib` and `hosts` from `<project root>/scripts/` (the root is
 `$CLAUDE_PROJECT_DIR`, else the git checkout this file sits in), and reads `remote` (the
-configured git remote, CONF-R30) from the loaded kitchen.yml for its fetch and pull rule. When
+configured git remote, CONF-R30) from the loaded kitchen.yml for its push, fetch, and pull rules. When
 they cannot be imported or kitchen.yml is invalid (an invalid `remote` included), every push,
 merge, fetch, and pull is denied with the load error, whether or not the call names a push or
 a merge and before any other rule can deny it (GRD-R43, US-GRD-21/AC3), while reads and edits
@@ -235,8 +238,10 @@ class Kitchen:
     """The project's own `kitchen_lib`, `hosts`, and kitchen.yml, loaded only when needed.
 
     Only pushes, merges, fetches, and pulls need them (the configured remote decides which
-    fetch and pull is allowed, GRD-R44), so a broken install (a missing script, invalid
-    kitchen.yml, no PyYAML) blocks exactly those and nothing else.
+    push, fetch, and pull is allowed, GRD-R44), so a broken install (a missing script, invalid
+    kitchen.yml, no PyYAML) blocks exactly those and nothing else. A denial of any other Bash
+    call also loads them, once, to name the configured remote in its help line (`help_line`,
+    US-GRD-20/AC2); a load failure there only makes the line say `origin`, and denies nothing more.
     """
 
     def __init__(self, root):
@@ -260,6 +265,10 @@ class Kitchen:
             except (Exception, SystemExit) as e:  # any failure to load: refuse what depends on it
                 self.error = f"{type(e).__name__}: {e}"
         return self.error is None
+
+    def remote_name(self):
+        """The configured remote (CONF-R30), or `origin` when the project does not load and the guard cannot know it."""
+        return self.cfg.remote if self.load() else "origin"
 
     def require(self, what):
         """Deny `what` (a push, a merge, a fetch, or a pull) unless the project's scripts and kitchen.yml load."""
@@ -305,10 +314,23 @@ def plain_help(remote):
             "Write commit messages and descriptions to a file first (`git commit -F <file>`, a body file).")
 
 
-# The remote-free denials keep `origin` in their help line. Only a fetch or pull denial names the
-# configured remote (US-GRD-21/AC2); US-GRD-20/AC2 gives the help line of every other denial the
-# configured name too.
-PLAIN_HELP = plain_help("origin")
+# The project's Kitchen, set once by main(), so that a denial anywhere in the guard can name the
+# configured remote in its help line without every function carrying it (US-GRD-20/AC2).
+KITCHEN = None
+
+
+def help_line():
+    """The help line of a denial, naming the configured remote (US-GRD-20/AC2).
+
+    It is built when the denial is made, not once at import, because the remote comes from the
+    loaded kitchen.yml. A denial of a call that names no push, merge, fetch, or pull (a git alias
+    that pushes) has not loaded it yet, so this loads it. When the project does not load
+    (US-GRD-21/AC3) the guard cannot know the remote, and the line names `origin`, as it did before
+    `remote` existed.
+    """
+    return plain_help(KITCHEN.remote_name() if KITCHEN is not None else "origin")
+
+
 SEPARATORS = set(";&|\n")
 # Outside quotes, a word may hold only these characters, and a comment only these and
 # spaces: an allowlist, so no shell syntax is missed.
@@ -329,22 +351,22 @@ def plain_commands(command):
     # and the shell (a carriage return is a separator to str.split but a word character
     # to bash and zsh), so none is accepted.
     if re.search(r"[\x00-\x08\x0b-\x1f\x7f]", command):
-        deny("A control character (such as a carriage return) in a command that names a merge or push. " + PLAIN_HELP)
+        deny("A control character (such as a carriage return) in a command that names a merge or push. " + help_line())
     out, current, word, i, n = [], [], None, 0, len(command)
     while i < n:
         c = command[i]
         if c == "'":
             j = command.find("'", i + 1)
             if j < 0:
-                deny("Unterminated quote in a command that names a merge or push. " + PLAIN_HELP)
+                deny("Unterminated quote in a command that names a merge or push. " + help_line())
             word, i = (word or "") + command[i + 1:j], j + 1
         elif c == '"':
             j = command.find('"', i + 1)
             if j < 0:
-                deny("Unterminated quote in a command that names a merge or push. " + PLAIN_HELP)
+                deny("Unterminated quote in a command that names a merge or push. " + help_line())
             if re.search(r"[$`\\]", command[i + 1:j]):
                 deny("`$`, backticks, or backslashes inside double quotes in a command that names a merge or "
-                     "push: the shell expands them. " + PLAIN_HELP)
+                     "push: the shell expands them. " + help_line())
             word, i = (word or "") + command[i + 1:j], j + 1
         elif c == "#" and word is None:
             # A comment runs to the end of the line. It may hold only plain words, so it
@@ -353,10 +375,10 @@ def plain_commands(command):
             j = n if j < 0 else j
             if not COMMENT.fullmatch(command[i + 1:j]):
                 deny("A comment in a command that names a merge or push may hold only letters, digits, "
-                     "spaces, and .,:/_=+@-. " + PLAIN_HELP)
+                     "spaces, and .,:/_=+@-. " + help_line())
             i = j
         elif c == "&" and (command[i + 1:i + 2] != "&" or command[i - 1:i] == "|"):
-            deny("A single `&` (background) or `|&` in a command that names a merge or push. " + PLAIN_HELP)
+            deny("A single `&` (background) or `|&` in a command that names a merge or push. " + help_line())
         elif c in " \t" or c in SEPARATORS:
             if word is not None:
                 current.append(word)
@@ -374,7 +396,7 @@ def plain_commands(command):
             # merge arguments must start with a letter or digit anyway.)
             deny(f"`{c}` outside quotes in a command that names a merge or push: the guard checks only "
                  "plain commands (words of letters, digits, and ._/:=+,@-, quotes, ;, &&, ||, |, newlines, "
-                 "comments). " + PLAIN_HELP)
+                 "comments). " + help_line())
     if word is not None:
         current.append(word)
     if current:
@@ -408,9 +430,6 @@ GIT_OPTIONS = {"-q", "--quiet", "-v", "--verbose", "-m", "--message", "-F", "--f
 # sort -o and --compress-program, and uniq's output file are why those are not here).
 READ_ONLY = {"echo", "cat", "head", "tail", "wc", "grep", "ls", "true"}
 WORKFLOW_SCRIPTS = re.compile(r"^(?:\.\./)?scripts/(?:deliver|backlog_check)\.py$")
-# A branch name as a push or fetch may give it: no refspec (`:`), wildcard, leading `+`
-# (force), or `refs/`, `heads/`, `tags/`, `remotes/`, `origin/` prefix that reaches another ref.
-BRANCH = re.compile(r"^(?!(?:refs|heads|tags|remotes|origin)/)[A-Za-z0-9][A-Za-z0-9._/-]*$")
 PUSH_OPTIONS = {"-u", "--set-upstream", "-n", "--dry-run", "-q", "--quiet", "-v", "--verbose"}
 # Merge options that bypass the checks (--admin), defer the merge past the gate (--auto,
 # auto-merge, when-pipeline-succeeds), or rewrite the commits the gates and the delivery
@@ -429,7 +448,7 @@ def guard_plain(command, cwd, k):
             sub = words[1] if len(words) > 1 else ""
             if sub not in GIT_SUBCOMMANDS:
                 deny(f"`git {sub}` can't run in a call that merges or pushes (git options before the "
-                     "subcommand, such as -C or -c, included). " + PLAIN_HELP)
+                     "subcommand, such as -C or -c, included). " + help_line())
             if sub == "push":
                 guard_push(words[2:], cwd, k)
             elif sub in {"fetch", "pull"}:
@@ -438,18 +457,18 @@ def guard_plain(command, cwd, k):
                 for a in words[2:]:
                     if a.startswith("-") and a.split("=", 1)[0] not in GIT_OPTIONS and not re.fullmatch(r"-\d+", a):
                         deny(f"`git {sub} {a}` isn't an option the workflow uses in a call that names a merge "
-                             "or push. " + PLAIN_HELP)
+                             "or push. " + help_line())
         elif program in CLI_SUBCOMMANDS:
             group, sub = (words + ["", ""])[1:3]
             if sub not in CLI_SUBCOMMANDS[program].get(group, ()):
                 deny(f"`{program} {group} {sub}` can't run in a call that names a merge or push (options "
-                     "before the subcommand, such as -R, included). " + PLAIN_HELP)
+                     "before the subcommand, such as -R, included). " + help_line())
             if (program, group, sub) in MERGE_COMMANDS:
                 # Alone, so nothing (a commit, a push) can change the branch between the
                 # merge gate and the merge.
                 if len(cmds) > 1 or SEPARATORS & set(command.strip()):
                     deny(f"Run `{program} {group} merge` alone in its call, so nothing can change the branch "
-                         "between the merge gate and the merge. " + PLAIN_HELP)
+                         "between the merge gate and the merge. " + help_line())
                 guard_merge(words, cwd, k)
         elif program in {"python3", "python"} and len(words) > 1 and WORKFLOW_SCRIPTS.match(words[1]):
             pass
@@ -457,18 +476,19 @@ def guard_plain(command, cwd, k):
             pass  # ripgrep only reads; --pre and --pre-glob would run a program on every file
         elif program not in READ_ONLY:
             deny(f"`{program}` can't run in a call that names a merge or push (shells, wrappers, interpreters, "
-                 "and other programs included). " + PLAIN_HELP)
+                 "and other programs included). " + help_line())
 
 
-def fetch_branch_pattern(remote):
-    """A branch name a fetch or pull may give after the remote (GRD-R47): only letters, digits, `.`, `_`, `/`,
-    and `-`, starting with a letter or digit, and none of the prefixes `refs/`, `heads/`, `tags/`, `remotes/`,
-    `origin/`, and `<remote>/` that reach another ref.
+def branch_pattern(remote):
+    """A branch name a push, fetch, or pull may give (GRD-R46, GRD-R47): only letters, digits, `.`, `_`, `/`,
+    and `-`, starting with a letter or digit (so no refspec `a:b`, wildcard, or leading `+`), and none of the
+    prefixes `refs/`, `heads/`, `tags/`, `remotes/`, `origin/`, and `<remote>/` that reach another ref.
 
     Used with `fullmatch`, so a word that ends in a newline (a quoted newline is plain shell) fails. The
     remote's characters are escaped, so with `remote: my.remote` the branch `myXremote/x` is not a
-    `<remote>/` prefix. This is not `BRANCH` (the push rule's pattern, US-GRD-20's): that one does not
-    know the remote.
+    `<remote>/` prefix. One pattern serves the push rule (US-GRD-20/AC2) and the fetch and pull rule
+    (US-GRD-21/AC2), which refuse the same prefixes; `origin/` stays refused when the remote is another
+    name, because `origin/main` still reaches a remote-tracking branch.
     """
     prefixes = "|".join(["refs", "heads", "tags", "remotes", "origin", re.escape(remote)])
     return re.compile(rf"(?!(?:{prefixes})/)[A-Za-z0-9][A-Za-z0-9._/-]*")
@@ -486,13 +506,13 @@ def guard_fetch(sub, args, k):
     remote = k.cfg.remote
     for a in args:
         if a.startswith("-") and a not in FETCH_OPTIONS:
-            deny(f"`git {sub} {a}` isn't part of the workflow in a call that names a merge or push. " + PLAIN_HELP)
+            deny(f"`git {sub} {a}` isn't part of the workflow in a call that names a merge or push. " + help_line())
     positional = [a for a in args if not a.startswith("-")]
-    branch = fetch_branch_pattern(remote)
+    branch = branch_pattern(remote)
     if not positional or positional[0] != remote or not all(branch.fullmatch(b) for b in positional[1:]):
         deny(f"`git {sub}` in a call that names a merge or push runs only as `git {sub} {remote} [<branch>...]`: "
              f"the configured remote ({remote}) first, then branch names (letters, digits, `.`, `_`, `/`, `-`, "
-             "no refs/, heads/, tags/, remotes/, origin/, or remote-name prefix). " + plain_help(remote))
+             "no refs/, heads/, tags/, remotes/, origin/, or remote-name prefix). " + help_line())
 
 
 def same_checkout(cwd, k, what):
@@ -529,7 +549,7 @@ def guard_merge(words, cwd, k):
     for a in words[n_at:]:
         if a not in template and BYPASS.match(a):
             deny(f"`{a}`: merges never bypass or defer the checks and always make a merge commit "
-                 "(no --admin, --auto, auto-merge, squash, or rebase). " + PLAIN_HELP)
+                 "(no --admin, --auto, auto-merge, squash, or rebase). " + help_line())
     number = words[n_at] if len(words) > n_at else ""
     pin = template[sha_at - 1]
     sha = words[words.index(pin) + 1] if pin in words[:-1] else (words[sha_at] if len(words) > sha_at else "")
@@ -537,7 +557,7 @@ def guard_merge(words, cwd, k):
         expected = host.merge_argv(number, sha)
     except ValueError as e:
         deny(f"A merge names the change request by its number and pins the full 40-character head sha the "
-             f"checks passed on ({e}); merges by branch name or URL are refused. " + PLAIN_HELP)
+             f"checks passed on ({e}); merges by branch name or URL are refused. " + help_line())
     if words != expected:
         deny(f"The only merge is exactly the command `python3 scripts/deliver.py merge-command {number} "
              f"--head={sha}` prints, alone in its call: `{' '.join(expected)}` (the host is {host.name}).")
@@ -554,32 +574,46 @@ def guard_merge(words, cwd, k):
 
 
 def guard_push(args, cwd, k):
+    """`git push [-u|--set-upstream] <remote> <branch>`, `<remote>` being the configured remote (GRD-R39, GRD-R46).
+
+    The options of PUSH_OPTIONS may stand anywhere. Anything else is denied: a force push alone
+    asks (US-GRD-03/AC5), and one of the default branch is denied with the rest.
+    """
     forced, rest = False, []
     for a in args:
         if a in {"-f", "--force"} or a.startswith("--force"):
             forced = True
         elif a.startswith("-") and a not in PUSH_OPTIONS:
-            deny(f"`git push {a}` isn't part of the workflow. " + PLAIN_HELP)
+            deny(f"`git push {a}` isn't part of the workflow. " + help_line())
         elif not a.startswith("-"):
             rest.append(a)
-    if len(rest) != 2 or rest[0] != "origin":
-        deny("Push one branch to origin by name: `git push [-u] origin <branch>` (not a bare push, HEAD, "
-             "another remote, or several branches).")
+    # The configured remote (CONF-R30, US-GRD-20/AC1): the only remote a push may name. Loaded here,
+    # before the shape is judged, because the shape names it; guard_bash has loaded it already.
+    k.require("this push")
+    remote = k.cfg.remote
+    if len(rest) != 2 or rest[0] != remote:
+        deny(f"Push one branch to {remote} by name: `git push [-u] {remote} <branch>` (not a bare push, HEAD, "
+             f"another remote, or several branches).")
     name = rest[1][1:] if rest[1].startswith("+") else rest[1]
     forced = forced or rest[1].startswith("+")
-    k.require("this push")
     same_checkout(cwd, k, "the push")
     default = k.kl.default_branch(k.root)
     full = (sh(["git", "rev-parse", "--symbolic-full-name", name], cwd).stdout.strip()
-            if BRANCH.match(name) and name != "HEAD" else "")
+            if branch_pattern(remote).fullmatch(name) and name != "HEAD" else "")
     # Compared without case too: on a case-insensitive file system `MAIN` can name `main`.
     if name.lower() == default.lower() or full != f"refs/heads/{name}":
         deny(f"`{rest[1]}` is not a local branch other than the default branch ({default}). Nothing is "
              "pushed to the default branch directly, and a push names one branch, without a refspec (`a:b`), "
-             "wildcard, `HEAD`, or `refs/`.")
-    if sh(["git", "config", "--get-regexp", r"^remote\.origin\.(push|mirror)$"], cwd).stdout.strip():
-        deny("remote.origin.push or remote.origin.mirror is set, so a push can land somewhere other than its "
-             "branch. Remove the setting (a person approves git config changes).")
+             f"wildcard, `HEAD`, or `refs/`. Push a local branch as `git push [-u] {remote} <branch>`.")
+    # GRD-R42: only the configured remote's settings count, and git's key for it is compared here, not
+    # matched by a pattern built from the remote's name, so a `.` or `-` in the name is never special
+    # (`remote.myXremote.push` is not `remote.my.remote.push`). `-z` separates records with NUL, so a
+    # value with a newline cannot pass for another key.
+    keys = {f"remote.{remote}.push", f"remote.{remote}.mirror"}
+    listed = sh(["git", "config", "-z", "--get-regexp", r"^remote\..*\.(push|mirror)$"], cwd).stdout
+    if any(record.split("\n", 1)[0] in keys for record in listed.split("\0")):
+        deny(f"remote.{remote}.push or remote.{remote}.mirror is set, so a push can land somewhere other than "
+             "its branch. Remove the setting (a person approves git config changes).")
     if forced:
         ask(f"This is a force push, which rewrites the branch on origin; {STOP}.", firm=True)
 
@@ -1128,7 +1162,7 @@ def guard_dynamic(cmds):
             if (name in HOST_PROGRAMS or name.startswith("git-") or nxt in HOSTISH
                     or (i + 1 < len(cmd.words) and cmd.dynamic[i + 1])):
                 deny(f"`{cmd.words[i] or '…'} {nxt}`: a git, gh, or glab command whose program is built at run time "
-                     "(`$`, backticks, backslashes) can't be checked. " + PLAIN_HELP)
+                     "(`$`, backticks, backslashes) can't be checked. " + help_line())
             continue
         if name not in HOST_PROGRAMS and not name.startswith("git-"):
             continue
@@ -1137,7 +1171,7 @@ def guard_dynamic(cmds):
             w = cmd.words[j]
             if cmd.dynamic[j]:
                 deny(f"`{name} … {w or '…'}`: a {name} subcommand built at run time (`$`, backticks, backslashes, "
-                     "ANSI-C quoting) can't be checked; write it out plainly. " + PLAIN_HELP)
+                     "ANSI-C quoting) can't be checked; write it out plainly. " + help_line())
             if w.startswith("-"):
                 j += 2 if w in GIT_VALUE_OPTIONS or w in ("-R", "--repo") else 1
                 continue
@@ -1424,7 +1458,7 @@ def guard_git(cmd, aliases):
         value = aliases()[fold(words[si])]
         if LOOSE.search(value) or PUSH_RAW.search(value) or value.lstrip().startswith("!"):
             deny(f"`git {words[si]}` runs the git alias `{value}`, which pushes, merges, or runs a shell; the guard "
-                 "can't check it. " + PLAIN_HELP)
+                 "can't check it. " + help_line())
         ask(f"`git {words[si]}` runs the git alias `{value}`, which the guard can't check; a person approves it.")
     for w in words[start:]:
         if w != (words[si] if si is not None else None) and fold(w) in aliases():
@@ -1875,7 +1909,7 @@ def main():
     call = json.load(sys.stdin)
     if not isinstance(call, dict):
         raise ValueError("the hook input is not a JSON object")
-    global SUBAGENT
+    global SUBAGENT, KITCHEN
     SUBAGENT = is_subagent(call)
     tool = call.get("tool_name")
     if tool not in TOOLS:
@@ -1887,7 +1921,8 @@ def main():
     cwd = call.get("cwd") or str(root)
     lock = Lock(root)
     if tool == "Bash":
-        guard_bash(str(args.get("command") or ""), cwd, root, Kitchen(root), lock)
+        KITCHEN = Kitchen(root)  # the help line of every denial names its remote (US-GRD-20/AC2)
+        guard_bash(str(args.get("command") or ""), cwd, root, KITCHEN, lock)
     else:
         # A Write call replaces the whole file; Edit and MultiEdit change part of it (GRD-R34).
         guard_edit(str(args.get("file_path") or args.get("notebook_path") or ""),
