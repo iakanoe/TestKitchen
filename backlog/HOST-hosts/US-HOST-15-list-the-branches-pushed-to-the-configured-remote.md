@@ -7,7 +7,7 @@ source_reqs: [HOST-R28, HOST-R29, HOST-R04, HOST-R05, CONF-R34]
 blocked_by: [US-CONF-19]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: done
 refined: 2026-12-11
 replaces: [US-HOST-02/AC1, US-HOST-02/AC2, US-HOST-02/AC4, US-HOST-02/AC5, US-HOST-02/AC6]
 ---

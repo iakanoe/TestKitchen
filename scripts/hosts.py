@@ -7,7 +7,7 @@ Code guard talk to the host only through this interface, so adding a host means 
 one class here (guide/hosts.md documents the interface).
 
     Host.name, Host.word          "github" / "pull request", "gitlab" / "merge request", "manual" / "change request"
-    Host.open_branches() -> set   head branches of open change requests, plus branches pushed to origin
+    Host.open_branches() -> set   head branches of open change requests, plus branches pushed to the configured remote (CONF-R30)
     Host.view(number) -> ChangeRequest   raises NotSupported on manual, HostError when the CLI fails or prints output that is not JSON
     Host.merge_argv(number, sha) -> list | None   the only allowed merge command; None on manual
     get_host(cfg, root) -> Host
@@ -114,18 +114,32 @@ class Host:
         self.root = Path(root)
         self.cfg = cfg
 
-    def pushed_branches(self):
-        """Branch names on origin (`git ls-remote --heads origin`); empty when there is no origin remote.
+    @property
+    def remote(self):
+        """The git remote the workflow uses: the `remote` of the loaded configuration (CONF-R30).
 
-        A branch pushed without a change request still claims its ticket. When origin exists
-        but cannot be listed, this raises: claims must not be guessed.
+        A host built with no configuration (`cfg=None`, as `backlog_check.py` still builds one)
+        reads the default, `origin`, exactly as a configuration with no `remote` key does
+        (US-HOST-15/AC6); it must not raise for the missing configuration.
         """
+        return self.cfg.remote if self.cfg is not None else kitchen_lib.DEFAULT_REMOTE
+
+    def pushed_branches(self):
+        """Branch names on the configured remote (`git ls-remote --heads <remote>`, HOST-R29).
+
+        Empty when the repository has no remote of that name (a remote named `origin` does not
+        stand in for a configured `upstream`: US-HOST-15/AC4), and when `git remote` itself fails,
+        for example outside a git repository (the ticket's note; HOST-R29 asks for no error there).
+        A branch pushed without a change request still claims its ticket. When the remote exists
+        but cannot be listed, this raises: claims must not be guessed (US-HOST-15/AC5).
+        """
+        remote = self.remote
         remotes = kitchen_lib.run(kitchen_lib.git_argv("remote"), self.root).stdout.split()
-        if "origin" not in remotes:
+        if remote not in remotes:
             return set()
-        r = kitchen_lib.run(kitchen_lib.git_argv("ls-remote", "--heads", "origin"), self.root)
+        r = kitchen_lib.run(kitchen_lib.git_argv("ls-remote", "--heads", remote), self.root)
         if r.returncode:
-            raise HostError(f"git ls-remote --heads origin failed: {r.stderr.strip()}")
+            raise HostError(f"git ls-remote --heads {remote} failed: {r.stderr.strip()}")
         return {line.split("refs/heads/", 1)[1] for line in r.stdout.splitlines() if "refs/heads/" in line}
 
     def open_branches(self):

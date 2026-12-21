@@ -35,7 +35,7 @@ Uses the GitLab CLI, `glab`, signed in: open merge requests, a merge request as 
 
 ### manual
 
-No CLI and no CI files. Open branches are the branches pushed to `origin`. There is no change-request view and no merge command: the agent stops at "ready to merge" and a person merges. Run `python3 scripts/deliver.py check` (and `gate pr`) yourself before merging.
+No CLI and no CI files. Open branches are the branches pushed to the configured remote (`remote` in `kitchen.yml`, `origin` when it is not set); with no remote of that name the set is empty, and a configured remote that cannot be listed is an error, never a guess. The GitHub and GitLab adapters add the same pushed branches to their open pull requests or merge requests. There is no change-request view and no merge command: the agent stops at "ready to merge" and a person merges. Run `python3 scripts/deliver.py check` (and `gate pr`) yourself before merging.
 
 ## What `gate merge` asks of every host
 

@@ -2,7 +2,7 @@
   "about": "Written by Test Kitchen's init.py; do not edit. update and doctor compare files against these hashes.",
   "lock_format": 1,
   "version": "0.1.0",
-  "source": "local checkout (commit a80a49fd0412)",
+  "source": "local checkout (commit 9abee81603bd)",
   "options": {
     "host": "github",
     "no_claude": false,
@@ -30,7 +30,7 @@
     "playbooks/review.md": "87a96ad8cef5867dec25a23ae9c93f03057ccb47995c8024be5d2d7a4af72738",
     "scripts/backlog_check.py": "66623c862eef8e5a24161227469722aaf453be964158c1f06f9f89f0aa567ffd",
     "scripts/deliver.py": "0df193da64850665f29bd0528526747304dbeee40817baed003112f65cb3fdf7",
-    "scripts/hosts.py": "600265dfc7ffdc90a961bf59fca4e109494fdf8edbe25c8636a7da200742f432",
+    "scripts/hosts.py": "9570e2ffa434186be9409d2621130ed092a9601734b9952eafc05daaad87d15d",
     "scripts/kitchen_lib.py": "b638487d42df0e050e3e8d99e6843f22788b5868118d88d9e02400773cd898b3"
   },
   "side_by_side": []
