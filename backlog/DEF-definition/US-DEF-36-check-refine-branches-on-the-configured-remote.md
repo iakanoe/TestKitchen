@@ -7,7 +7,7 @@ source_reqs: [DEF-R55, CONF-R34]
 blocked_by: [US-CONF-19, US-HOST-15]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-12-11
 replaces: [US-DEF-16/AC6]
 ---
