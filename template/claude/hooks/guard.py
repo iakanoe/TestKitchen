@@ -1050,19 +1050,25 @@ def needs_plain(command, cmds):
 FETCH_PROGRAM = re.compile(r"^git-(?:fetch|pull)$")
 # Shell keywords the lexer leaves at the head of a command (`then git fetch`, `do git pull`,
 # `while git fetch`, `! git fetch`, `{ git pull; }` when the brace is its own word).
-SHELL_KEYWORDS = {"if", "then", "else", "elif", "while", "until", "do", "!", "{"}
+SHELL_KEYWORDS = {"if", "then", "else", "elif", "while", "until", "do", "!", "{", "coproc"}
 # `git [options] fetch|pull` inside text that a shell or interpreter runs (`echo '…' | bash`,
 # `python3 -c`, a heredoc to a shell), read from the command text with quotes and expansions removed.
-# Options before the subcommand may take a value (`git -C dir fetch`).
-FETCH_TEXT = re.compile(r"(?<![-\w./])git(?:\s+-\S+(?:\s+[^-\s]\S*)?)*\s+(?:fetch|pull)(?![-\w./])")
+# Options before the subcommand may take a value (`git -C dir fetch`). The words may also come as an
+# argument list (`subprocess.run(["git", "fetch"])` reads `[git, fetch]`), so any run of
+# non-word characters may separate them, and the dashed `git-fetch` counts as well.
+FETCH_TEXT = re.compile(r"(?<![-\w./])git(?:(?:\s+-\S+(?:\s+[^-\s]\S*)?)*\s+|\W+)(?:fetch|pull)(?![-\w./])")
 
 
 def program_after_keywords(cmd):
-    """Index of the program word of `cmd`, also past shell keywords at its head and the wrappers after them."""
+    """Index of the program word of `cmd`, also past shell keywords at its head and the wrappers after them.
+
+    `function NAME { git fetch; }` (the `function` form, whose `{` is a word of its own) skips the
+    keyword and the function's name; `NAME() { … }` needs nothing, the lexer starts the body as a command.
+    """
     i = cmd.prog
     skipped = False
-    while i < len(cmd.words) and cmd.words[i] in SHELL_KEYWORDS and not cmd.quoted[i]:
-        i, skipped = i + 1, True
+    while i < len(cmd.words) and not cmd.quoted[i] and (cmd.words[i] in SHELL_KEYWORDS or cmd.words[i] == "function"):
+        i, skipped = i + (2 if cmd.words[i] == "function" else 1), True
     if skipped:
         i += program_index(sub_cmd(cmd, i, len(cmd.words)))
     return i
@@ -1073,8 +1079,11 @@ def names_fetch(command, cmds):
 
     Found after git's global options (`git -C . fetch`, `git --git-dir x pull`), through wrappers
     and assignments, in `$(…)`, backticks, `-c` scripts, `eval`, `xargs`, `find -exec`, subshells,
-    groups, function bodies, and after shell keywords (the lexer reads all of them as commands), as
-    the dashed `git-fetch` and `git-pull`, and in text a shell or interpreter runs.
+    groups, function bodies (`f() { … }` and `function f { … }`), and after shell keywords (the lexer
+    reads all of them as commands), as the dashed `git-fetch` and `git-pull`, and in text a shell or
+    interpreter runs, also as an argument list (`["git", "fetch"]`). Not found: a fetch that another
+    program starts on its own (`su -c`, `script -c`), which US-GRD-02/AC6 does not list either; the guard
+    reads commands literally and is no sandbox.
     """
     indirect = False
     for cmd in cmds:
