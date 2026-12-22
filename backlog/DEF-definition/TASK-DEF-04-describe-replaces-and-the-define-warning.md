@@ -16,8 +16,8 @@ The define playbook and the backlog conventions say a `done` ticket is never rew
 ## Acceptance criteria
 
 - AC1: `template/playbooks/define.md` says that when a new definition contradicts a live criterion of a `done` ticket, adopted or not, the agent warns the person and shows that criterion before writing, and on a yes the new ticket lists it under `replaces:`.
-- AC2: Wherever `template/playbooks/define.md` says that a `done` ticket is never rewritten, it names crossing a replaced criterion out at delivery as the one allowed edit.
-- AC3: `template/backlog/README.md` documents `replaces:` in its frontmatter example and field list as it documents `fixes:`, and its rule that a `done` ticket is never rewritten names the same one allowed edit.
+- AC2: (removed 2026-12-22, replaced by TASK-DLV-08)
+- AC3: (removed 2026-12-22, replaced by TASK-DLV-08)
 
 ## Notes
 

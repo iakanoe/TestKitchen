@@ -24,6 +24,7 @@ Proposal by the agent, not confirmed; a person settles the criteria in `/define 
 - Gap found by the first review of US-DEF-37 (2026-12-14): US-DEF-33 checks from the replacing ticket's side only (its `replaces:` entries), and US-DEF-37's rule that lets a fully replaced done story pass readiness matches the placeholder's text alone, so a made-up `replaced by US-NOPE-99` passes it.
 - It has no requirement yet: DEF-R08 (the placeholder form) and DEF-R56 (the exception) do not say the placeholder is checked. A person decides whether a requirement is added, and what the check should do about placeholders written before `replaces:` existed (some name a ticket and no `replaces:` entry).
 - It waits for US-DEF-37 because both change the same check.
+- Found by the diff review of TASK-DLV-08 (2026-12-22): the docstring of `_replaces` in `template/scripts/backlog_check.py` (the lines that say crossing out is "the one allowed edit of a done ticket") is stale now that a done ticket allows two edits (crossing out and repointing a reference, DLV-R75). TASK-DLV-08 changes no code file, so this story, which changes the same function, should reword it to name both edits. Not a criterion; a person settles the story's criteria in `/define change`.
 
 ## Open questions
 
