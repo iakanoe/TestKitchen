@@ -7,7 +7,7 @@ source_reqs: [INST-R42, INST-R43, INST-R44, INST-R13, CONF-R30, CONF-R31]
 blocked_by: [US-CONF-19, TASK-DLV-08]
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-12-11
 replaces: [US-INST-20/AC1]
 ---
