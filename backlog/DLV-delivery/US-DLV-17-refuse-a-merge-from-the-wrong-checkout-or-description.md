@@ -16,11 +16,11 @@ As a maintainer, I want `gate merge` to check the local checkout, the backlog, a
 ## Acceptance criteria
 
 - AC1: Given a checkout that is not the change request's head or has uncommitted changes to tracked files, when `deliver.py gate merge` runs, then it fails asking to run the merge from a clean checkout of the head, and stops checking there.
-- AC2: Given a branch that does not contain `origin/<default>`, when `deliver.py gate merge` runs, then it fails saying the branch is behind and must merge it in, push, and wait for the check.
+- AC2: (removed 2026-12-22, replaced by US-DLV-46)
 - AC3: Given backlog errors in the checkout, when `deliver.py gate merge` runs, then it fails with one `backlog: <where>: <message>` line per error.
 - AC4: Given a live description that breaks the description rules `backlog_check.py --pr-body` applies, when `deliver.py gate merge` runs, then it fails with those messages.
 - AC5: Given a live description on which `gate pr` fails (for example one edited after its record was committed), when `deliver.py gate merge` runs, then it prints the `gate pr` failures and `FAIL gate pr failed (above)`.
-- AC6: Given `origin/<default>` cannot be fetched, when `deliver.py gate merge` runs, then it fails saying it cannot tell whether the branch is up to date.
+- AC6: (removed 2026-12-22, replaced by US-DLV-46)
 
 ## Notes
 

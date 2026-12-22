@@ -21,7 +21,7 @@ As an agent or person running the workflow scripts, I want host CLI output that 
 ## Notes
 
 - Implements DEC-HOST-01 (fix), decided 2026-11-25 by Ianick Noejovich. It changes the behavior recorded by US-HOST-02 (open branches) and US-HOST-03 (failing host CLI), which stay as the record of the earlier behavior.
-- `deliver.py next` and `status` already turn a HostError from the listing into their own message: `next` prints `FAIL cannot tell which branches are taken: …` and exits 1 (US-DLV-01/AC5), and `status` falls back to the branches seen at the last fetch with a NOTE (US-DLV-20/AC2).
+- `deliver.py next` and `status` already turn a HostError from the listing into their own message: `next` prints `FAIL cannot tell which branches are taken: …` and exits 1 (US-DLV-01/AC5), and `status` falls back to the branches seen at the last fetch with a NOTE (US-DLV-46/AC6).
 - Replaces no criterion: US-HOST-02 and US-HOST-03 leave this case to their Notes.
 
 ## Open questions
