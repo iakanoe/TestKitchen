@@ -15,7 +15,7 @@ When a delivered ticket lists `replaces:`, its change request crosses the replac
 
 ## Acceptance criteria
 
-- AC1: `template/playbooks/deliver.md` tells the agent, when the ticket lists `replaces:`, to turn each replaced criterion into `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` in its done ticket within the same change request, and says that this is the one edit a done ticket allows.
+- AC1: (removed 2026-12-22, replaced by TASK-DLV-08)
 
 ## Notes
 

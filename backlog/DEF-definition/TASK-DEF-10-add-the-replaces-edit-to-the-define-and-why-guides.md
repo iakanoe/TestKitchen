@@ -15,8 +15,8 @@ refined: 2026-12-01
 
 ## Acceptance criteria
 
-- AC1: `guide/define.md`, where it says "Done tickets are never rewritten: a change to delivered behavior is a new ticket.", also says that the one allowed edit is crossing out a replaced criterion as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` when the ticket that lists it under `replaces:` is delivered, so the old line stays visible as history.
-- AC2: `guide/why.md`, the bullet "Done tickets are never rewritten.", says that one edit is allowed: when the ticket that lists a criterion under `replaces:` is delivered, that criterion is crossed out as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)`, so the old line stays visible as history.
+- AC1: (removed 2026-12-22, replaced by TASK-DLV-08)
+- AC2: (removed 2026-12-22, replaced by TASK-DLV-08)
 
 ## Notes
 
