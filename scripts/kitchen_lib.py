@@ -514,8 +514,10 @@ def default_branch(root):
 
     A repository with no `kitchen.yml` uses `origin`. An invalid `kitchen.yml` raises
     ConfigError like every other reader of the configuration: guessing `origin` for it could
-    measure the gates against the wrong branch. The gates that judge a revision still read
-    the checkout's `remote` here, not the revision's (US-DLV-46 owns that).
+    measure the gates against the wrong branch. The gates that judge a revision (`gate pr`,
+    `gate merge`) read the checkout's `remote` here and for their base, not the revision's:
+    the base is chosen before the revision is read (US-DLV-46; decision log, "US-DLV-46 the
+    gates and status use the configured remote").
     """
     remote = load_config(root).remote if (Path(root) / CONFIG_FILE).is_file() else DEFAULT_REMOTE
     head = f"refs/remotes/{remote}/"
