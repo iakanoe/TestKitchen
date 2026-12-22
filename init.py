@@ -86,12 +86,17 @@ TOOLCHAIN_PLACEHOLDER = "Toolchain setup is not filled in"
 LOCK_FORMAT = 1
 
 HOSTS = ("github", "gitlab", "manual")
-# kitchen.yml keys (spec section 4). Duplicated from scripts/kitchen_lib.py on
-# purpose: doctor must work before (and without) the installed scripts.
+# kitchen.yml keys (spec section 4, CONF-R31). Duplicated from scripts/kitchen_lib.py on
+# purpose: doctor must work before (and without) the installed scripts. `remote` (CONF-R30,
+# US-INST-30/AC3) is in the set, so doctor does not call it unknown.
 CONFIG_KEYS = {
-    "tests", "code", "test_command", "check_command", "verify", "host",
+    "tests", "code", "test_command", "check_command", "verify", "host", "remote",
     "autonomy", "split_threshold", "self_contained_tickets", "releases", "ignore",
 }
+# What a `remote` may be once surrounding whitespace is trimmed (CONF-R30): ASCII letters, digits, `.`, `_`,
+# and `-`, not starting with `-` or `.`. A copy of REMOTE_PATTERN in scripts/kitchen_lib.py, for the same
+# reason as CONFIG_KEYS; keep the two equal.
+REMOTE_PATTERN = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
 # Never copied from template/: caches and editor droppings, plus our own
 # side-by-side files if someone ran an install inside the template.
 TEMPLATE_SKIP_NAMES = {"__pycache__", ".DS_Store", ".git", ".pytest_cache", ".mypy_cache"}
@@ -1305,6 +1310,9 @@ def load_config(target: Path) -> Tuple[Optional[Dict], str]:
         return None, "cannot read %s without PyYAML" % CONFIG_NAME
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except UnicodeDecodeError:
+        # US-INST-30/AC2: bytes that are not UTF-8 text are a failed check, not a traceback.
+        return None, "%s is not UTF-8 text" % CONFIG_NAME
     except yaml.YAMLError as exc:
         return None, "%s is not valid YAML: %s" % (CONFIG_NAME, str(exc).splitlines()[0])
     if not isinstance(data, dict):
@@ -1329,6 +1337,13 @@ def load_config(target: Path) -> Tuple[Optional[Dict], str]:
         problems.append("host must be one of %s" % ", ".join(HOSTS))
     if "autonomy" in data and data["autonomy"] not in ("merge", "pr", "supervised"):
         problems.append("autonomy must be merge, pr, or supervised")
+    # CONF-R30 (US-INST-30/AC3): absent or left without a value (YAML null) means `origin`; anything else
+    # must be text that, trimmed, is a remote name. The value is shown as parsed, in its Python repr
+    # (`' -x '` with its spaces, `True` for `yes`), as the loader shows it (US-CONF-19/AC3).
+    remote = data.get("remote")
+    if remote is not None and not (isinstance(remote, str) and REMOTE_PATTERN.fullmatch(remote.strip())):
+        problems.append("remote must be a git remote name (ASCII letters, digits, `.`, `_`, `-`; "
+                        "not starting with `-` or `.`), got %r" % (remote,))
     return data, "; ".join(problems)
 
 
@@ -1447,9 +1462,17 @@ def run_doctor(target: Path) -> int:
                 c.add("FAIL", "merge guard not registered: " + why, GUARD_FIX)
 
         installed_host = options.get("host", "manual")
-        config_host = (config or {}).get("host") or (detect_host(target)[0] if repo else "manual")
+        # INST-R42, US-INST-30/AC1 and AC2: the host comes from `kitchen.yml`'s `host` and from nowhere
+        # else; doctor never reads a git remote to choose it. With no readable `kitchen.yml`, or a `host`
+        # that is not one of the three hosts (absent, empty, another value, a list, a number; only a string
+        # can be one, so a falsy `false` or `0` is no exception), there is nothing to compare, and the
+        # lock's host is the host whose CLI is checked. The failed configuration check above already
+        # reports the unusable `host` (US-INST-18/AC2, US-INST-29/AC3).
+        config_host = installed_host
+        if isinstance(config, dict) and isinstance(config.get("host"), str) and config["host"] in HOSTS:
+            config_host = config["host"]
         if config_host != installed_host:
-            c.add("WARN", "kitchen.yml or the origin remote says host %s, but the CI files installed are for %s"
+            c.add("WARN", "kitchen.yml says host %s, but the CI files installed are for %s"
                   % (config_host, installed_host),
                   # Both directions (INST-R31, US-INST-25): the CI files may be the ones that are right.
                   "Either set `host:` in kitchen.yml to %s (the host the CI files are for),\n" % installed_host
