@@ -7,7 +7,7 @@ source_reqs: [DLV-R75, DEF-R57, DEF-R58]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: in-progress
 refined: 2026-12-22
 replaces: [TASK-DLV-02/AC1, TASK-DEF-04/AC2, TASK-DEF-04/AC3, TASK-DEF-10/AC1, TASK-DEF-10/AC2]
 ---
