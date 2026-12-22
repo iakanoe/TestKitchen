@@ -58,7 +58,9 @@ class DoctorCase(test_init.InitTestCase):
         return result.returncode, result.stdout.decode("utf-8"), result.stderr.decode("utf-8")
 
     def lines(self, out, status):
-        return [line.strip() for line in out.splitlines() if line.startswith("  %s  " % status)]
+        """The titles of the checklist lines with this status, without the status."""
+        prefix = "  %s  " % status
+        return [line[len(prefix):].strip() for line in out.splitlines() if line.startswith(prefix)]
 
     def fix_lines(self, out, title_part):
         """The indented lines under the checklist line that holds `title_part`."""

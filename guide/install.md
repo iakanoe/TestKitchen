@@ -129,9 +129,9 @@ Read-only. A checklist of `PASS`, `WARN`, `FAIL`, and `SKIP` lines, each problem
 
 - Python, PyYAML, git, and a git repository.
 - `kitchen.lock` readable; every framework file in it present; `.kitchen-new` copies still waiting (warning).
-- `kitchen.yml` valid (required keys, known keys, allowed values); each glob matches at least one file (warning, since a new project may have no tests yet); `test_command` contains `{report}`.
+- `kitchen.yml` valid (UTF-8 text, required keys, known keys, allowed values, and a `remote`, when given, that is a valid git remote name); each glob matches at least one file (warning, since a new project may have no tests yet); `test_command` contains `{report}`.
 - The merge guard registered in `.claude/settings.json` (a PreToolUse hook running `.claude/hooks/guard.py`) and not switched off by `disableAllHooks`; skipped when installed with `--no-claude`.
-- The CI file present and its toolchain step filled (warning when not); a warning when `kitchen.yml` or the remote names a different host than the one the CI files were installed for, with both ways out: set `host:` in `kitchen.yml` to the installed host, or run `update --host <the other host>`.
+- The CI file present and its toolchain step filled (warning when not); a warning when `kitchen.yml`'s `host` names a different host than the one the CI files were installed for (`kitchen.yml says host <x>, but the CI files installed are for <y>`), with both ways out: set `host:` in `kitchen.yml` to the installed host, or run `update --host <the other host>`. `doctor` takes the host only from `kitchen.yml` and reads no git remote to choose it; when `kitchen.yml` is unreadable or its `host` is not one of the three hosts, the configuration check fails and the CLI check is for the host the CI files were installed for.
 - `gh` or `glab` installed and signed in (warning).
 - `scripts/backlog_check.py` passes, and every framework script that has a `--self-test` passes it.
 
