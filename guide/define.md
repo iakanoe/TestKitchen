@@ -28,7 +28,7 @@ Without a mode, `/define` picks one: no content in `docs/product.md` means `new`
 
 ## Checkpoints
 
-At the end of each topic the agent shows exactly what it will write and writes only after a yes. Requirements are written on that yes. Stories and tasks are proposed and written on a yes. Done tickets are never rewritten: a change to delivered behavior is a new ticket. The one allowed edit is crossing out a replaced criterion as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)` when the ticket that lists it under `replaces:` is delivered, so the old line stays visible as history. A ticket becomes `ready` only with an owner, so the checkpoint that proposes `ready` asks who owns it.
+At the end of each topic the agent shows exactly what it will write and writes only after a yes. Requirements are written on that yes. Stories and tasks are proposed and written on a yes. Done tickets are never rewritten: a change to delivered behavior is a new ticket. Two edits are allowed when the ticket that lists a criterion under `replaces:` is delivered: crossing the criterion out as `- AC<n>: (removed YYYY-MM-DD, replaced by <ID>)`, so the old line stays visible as history, and repointing a reference to it in a `done` ticket to the live criterion of the delivered ticket that holds the replaced behavior. A ticket becomes `ready` only with an owner, so the checkpoint that proposes `ready` asks who owns it.
 
 ## Splitting rules
 
