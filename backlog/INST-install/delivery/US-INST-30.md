@@ -35,9 +35,9 @@ Constrained by: no accepted ADR binds (`docs/architecture/` lists none besides i
 
 ## Decisions
 
-- The failure text for an invalid `remote`, the `kitchen.yml is not UTF-8 text` text, `host` usability decided by type and value and not by truth value, a valid `host` still compared when the configuration fails otherwise, and an unreadable file left as it is. Log: 2026-12-22 — US-INST-30 doctor reads the host only from kitchen.yml and accepts remote
-- Replaced criteria: US-INST-20/AC1 is crossed out as `(removed 2026-12-22, replaced by US-INST-30)`; the references to it in US-INST-25 (its AC4 and a Note) and TASK-DLV-08 (a sentence of its description) are repointed to US-INST-30/AC1, the one live criterion that holds the replaced behavior. Log: 2026-12-22 — US-INST-30 doctor reads the host only from kitchen.yml and accepts remote
-- Noted, not filed (two SUGGESTIONs of the diff review, no criterion unmet): no test compares `init.py`'s copies of the known keys and the remote pattern with `scripts/kitchen_lib.py`'s, and a `kitchen.yml` with keys of mixed types makes `doctor` raise a `TypeError`. Log: 2026-12-22 — US-INST-30 doctor reads the host only from kitchen.yml and accepts remote
+- The failure text for an invalid `remote`, the `kitchen.yml is not UTF-8 text` text, `host` usability decided by type and value and not by truth value, a valid `host` still compared when the configuration fails otherwise, and an unreadable file left as it is. Log: US-INST-30 doctor reads the host only from kitchen.yml and accepts remote
+- Replaced criteria: US-INST-20/AC1 is crossed out as `(removed 2026-12-22, replaced by US-INST-30)`; the references to it in US-INST-25 (its AC4 and a Note) and TASK-DLV-08 (a sentence of its description) are repointed to US-INST-30/AC1, the one live criterion that holds the replaced behavior. Log: US-INST-30 doctor reads the host only from kitchen.yml and accepts remote
+- Noted, not filed (two SUGGESTIONs of the diff review, no criterion unmet): no test compares `init.py`'s copies of the known keys and the remote pattern with `scripts/kitchen_lib.py`'s, and a `kitchen.yml` with keys of mixed types makes `doctor` raise a `TypeError`. Log: US-INST-30 doctor reads the host only from kitchen.yml and accepts remote
 
 ## Platform changes
 
