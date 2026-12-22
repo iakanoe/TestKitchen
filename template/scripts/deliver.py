@@ -20,8 +20,10 @@ Usage (from any directory in the repository):
 
 Output: `next` prints `NEXT`, `READY`, `WAIT`, `DECIDE`, and `REFINE` lines; gates print
 each failure as `FAIL <reason>` and end with `PASS <what>` or exit 1. Usage errors exit 2.
-Without --base, `gate pr` measures from `origin/<default branch>`, or from the local default
-branch (with a NOTE) when origin does not have it. History checks include merge commits.
+Without --base, `gate pr` measures from `<remote>/<default branch>`, or from the local default
+branch (with a NOTE) when the remote does not have it; `<remote>` is the `remote` of kitchen.yml
+(`origin` when it is not set), and `gate merge` and `status` read the same remote. History
+checks include merge commits.
 `gate pr` judges the --head revision (default HEAD) as committed: its tickets, kitchen.yml,
 and kitchen.lock are read there, never from the checkout or uncommitted edits.
 
@@ -817,22 +819,33 @@ def gate_pr(p, body, branch, base, head):
 # --- gate merge ------------------------------------------------------------------------------
 
 def default_base(p):
-    """`origin/<default>` when it exists, else the local default branch (with a NOTE), else Stop.
+    """`<remote>/<default>` when it exists, else the local default branch (with a NOTE), else Stop.
 
-    A project without an origin, or whose default branch was never pushed, can still run
-    `gate pr` locally; CI and `gate merge` always have origin.
+    `<remote>` is the configured remote (CONF-R30; DLV-R72, CONF-R34): a remote-tracking branch of
+    any other remote, `origin` included, never stands in for it. It is read from the checkout's
+    kitchen.yml, like the default branch lookup it follows (`kitchen_lib.default_branch`): the base
+    is chosen before the revision `gate pr` judges is read, and `gate merge` requires a clean
+    checkout of that revision anyway (decision log, "US-DLV-46 the gates and status use the
+    configured remote").
+
+    A project without that remote, or whose default branch was never pushed there, can still run
+    `gate pr` locally; CI and `gate merge` always have the remote.
     """
-    default = p.default_branch()
-    if p.ok("rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{default}"):
-        return f"origin/{default}"
+    remote, default = p.cfg.remote, p.default_branch()
+    if p.ok("rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/{default}"):
+        return f"{remote}/{default}"
     if p.ok("rev-parse", "--verify", "--quiet", f"refs/heads/{default}"):
-        print(f"NOTE origin/{default} does not exist: measuring from the local {default} branch")
+        print(f"NOTE {remote}/{default} does not exist: measuring from the local {default} branch")
         return default
-    raise Stop(f"neither origin/{default} nor a local {default} branch exists: pass --base=<rev>")
+    raise Stop(f"neither {remote}/{default} nor a local {default} branch exists: pass --base=<rev>")
 
 
-def merge_failures(cr, head, default, word="change request"):
-    """What the host's view of the change request says against merging it at `head`."""
+def merge_failures(cr, head, default, word="change request", remote="origin"):
+    """What the host's view of the change request says against merging it at `head`.
+
+    `remote` is the configured remote (CONF-R30), named in the advice for a change request the host
+    cannot merge (US-DLV-46/AC4); the default keeps the callers that pass no remote on `origin`.
+    """
     failures = []
     if head != cr.head_sha:
         failures.append(f"the merge pins {head[:8]}, but the {word}'s head is {cr.head_sha[:8]}: "
@@ -845,7 +858,7 @@ def merge_failures(cr, head, default, word="change request"):
         failures.append(f"the {word} targets {cr.base}, not {default}")
     if cr.mergeable is False:
         failures.append(f"the host reports it cannot be merged ({cr.mergeable_detail}): "
-                        f"merge origin/{default} into the branch, push, and wait for the check")
+                        f"merge {remote}/{default} into the branch, push, and wait for the check")
     elif cr.mergeable is None:
         failures.append(f"the host has not decided whether it can be merged ({cr.mergeable_detail}): wait and retry")
     if not any(c.name == "check" and c.state == "pass" for c in cr.checks):
@@ -868,10 +881,11 @@ def gate_merge(p, number, head):
     except (hosts.HostError, ValueError) as e:
         print(f"FAIL cannot read {host.word} {number}: {e}")
         return False
-    default = p.default_branch()
-    failures = merge_failures(cr, head, default, host.word)
-    if kl.run(kl.git_argv("fetch", "-q", "origin", default), p.root).returncode:
-        failures.append(f"could not fetch origin/{default}, so cannot tell whether the branch is up to date")
+    default, remote = p.default_branch(), p.cfg.remote
+    failures = merge_failures(cr, head, default, host.word, remote)
+    if kl.run(kl.git_argv("fetch", "-q", remote, default), p.root).returncode:
+        failures.append(f"could not fetch {remote}/{default}, so cannot tell whether the branch is up to date "
+                        f"with {remote}/{default}")
     # The backlog and description checks below read this checkout (gate pr reads the head
     # on its own), so it must be the head being merged, unchanged.
     here = kl.run(kl.git_argv("rev-parse", "HEAD"), p.root).stdout.strip()
@@ -880,13 +894,21 @@ def gate_merge(p, number, head):
         failures.append(f"run the merge from a clean checkout of the {host.word}'s head "
                         f"({cr.head_sha[:8]}, branch {cr.head_branch}), pushed")
         return report(failures, f"merge {number}")
-    if not p.ok("merge-base", "--is-ancestor", f"origin/{default}", cr.head_sha):
-        failures.append(f"the branch is behind origin/{default}: merge it in, push, and wait for the check")
+    if not p.ok("merge-base", "--is-ancestor", f"{remote}/{default}", cr.head_sha):
+        failures.append(f"the branch is behind {remote}/{default}: merge it in, push, and wait for the check")
     # What `backlog_check.py --pr-body` reports: the backlog's own errors and the description's.
     failures += [f"backlog: {where}: {msg}" for where, msg in p.backlog.errors]
     failures += [f"{where}: {msg}" for where, msg in bc.cr_body_errors(cr.body, p.backlog)]
     print(f"{host.word} {number} head {cr.head_sha[:8]}")
-    if not gate_pr(p, cr.body, cr.head_branch, f"origin/{default}", cr.head_sha):
+    # The same base as `gate pr` without --base (US-DLV-46/AC1): `<remote>/<default>`, else the local
+    # default branch with the NOTE. After a fetch that failed the tracking branch may be missing, so
+    # a failure to find any base is one more failure here, not a crash.
+    try:
+        base = default_base(p)
+    except Stop as e:
+        failures.append(str(e))
+        return report(failures, f"merge {number}")
+    if not gate_pr(p, cr.body, cr.head_branch, base, cr.head_sha):
         failures.append("gate pr failed (above)")
     return report(failures, f"merge {number}")
 
@@ -937,10 +959,15 @@ def cmd_check(p):
 
 # --- status ----------------------------------------------------------------------------------
 
-def origin_tracking(p):
-    """Branches origin had at the last fetch (local remote-tracking refs: no network)."""
-    out = kl.run(kl.git_argv("for-each-ref", "--format=%(refname)", "refs/remotes/origin/"), p.root).stdout
-    return {line[len("refs/remotes/origin/"):] for line in out.splitlines() if line != "refs/remotes/origin/HEAD"}
+def remote_tracking(p):
+    """Branches the configured remote had at the last fetch (local remote-tracking refs: no network).
+
+    The remote is the `remote` of kitchen.yml (CONF-R30; DLV-R74, CONF-R34), so with `remote: upstream`
+    the branches of `origin` are never read.
+    """
+    prefix = f"refs/remotes/{p.cfg.remote}/"
+    out = kl.run(kl.git_argv("for-each-ref", "--format=%(refname)", prefix), p.root).stdout
+    return {line[len(prefix):] for line in out.splitlines() if line != prefix + "HEAD"}
 
 
 def last_deliveries(p, limit=5):
@@ -969,9 +996,11 @@ def cmd_status(p):
     counts = Counter(t.status for t in work.values())
     print("STATUS " + "  ".join(f"{s}: {counts[s]}" for s in bc.STATUS)
           + (f"  ({len(bl.errors)} backlog error(s): run scripts/backlog_check.py)" if bl.errors else ""))
-    pushed = origin_tracking(p)
-    # The same claims as `next`, so a ticket someone holds is not shown as ready. Without the
-    # host CLI (offline), the branches origin had at the last fetch stand in.
+    remote = p.cfg.remote
+    pushed = remote_tracking(p)
+    # The same claims as `next`, so a ticket someone holds is not shown as ready. When the host cannot
+    # be read (no CLI, offline, or a configured remote that cannot be listed), the branches the
+    # configured remote had at the last fetch stand in.
     try:
         held = p.host.open_branches()
     except hosts.HostError as e:
@@ -984,7 +1013,7 @@ def cmd_status(p):
     print("\nIN PROGRESS")
     for tid, t in sorted(work.items(), key=lambda x: kl.ticket_sort_key(x[0])):
         if t.status == "in-progress":
-            print(f"  {tid} {t.title} (branch `{t.branch}`, {'on origin' if t.branch in pushed else 'not on origin'})")
+            print(f"  {tid} {t.title} (branch `{t.branch}`, {'on' if t.branch in pushed else 'not on'} {remote})")
     print("\nBLOCKED")
     for tid, t in sorted(work.items(), key=lambda x: kl.ticket_sort_key(x[0])):
         open_b = [b for b in t.list("blocked_by") if b not in tickets or tickets[b].status != "done"]

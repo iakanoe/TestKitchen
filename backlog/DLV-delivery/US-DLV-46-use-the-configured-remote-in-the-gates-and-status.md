@@ -7,7 +7,7 @@ source_reqs: [DLV-R72, DLV-R73, DLV-R74, CONF-R34]
 blocked_by: [US-CONF-19, US-CONF-20, US-HOST-15, TASK-DLV-08]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: done
 refined: 2026-12-11
 replaces: [US-DLV-15/AC3, US-DLV-17/AC2, US-DLV-17/AC6, US-DLV-20/AC2, US-DLV-20/AC3]
 ---

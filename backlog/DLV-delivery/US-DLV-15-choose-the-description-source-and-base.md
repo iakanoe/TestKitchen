@@ -17,7 +17,7 @@ As a CI job or person running `gate pr`, I want it to read the description from 
 
 - AC1: Given `--from-record` and exactly one delivery record committed on the branch whose branch line names this branch, when `deliver.py gate pr` runs, then it prints `description read from <path>` and checks that description.
 - AC2: Given `--from-record` and no such record, or more than one, when `deliver.py gate pr` runs, then it fails with `--from-record needs exactly one delivery record for branch … committed on it` and the records it found.
-- AC3: Given no `--base`, when `deliver.py gate pr` runs, then it measures from `origin/<default>`, or from the local default branch with `NOTE origin/<default> does not exist: measuring from the local <default> branch`, or fails asking for `--base=<rev>` when neither exists.
+- AC3: (removed 2026-12-22, replaced by US-DLV-46)
 
 ## Notes
 
