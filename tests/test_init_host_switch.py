@@ -170,14 +170,12 @@ class DoctorSwitchTests(HostSwitchCase):
         self.assert_both_directions(out, "github", "gitlab")
 
     def test_us_inst_25_ac4_a_remote_naming_another_host_gets_the_same_fix(self):
-        # The install writes a host: line (US-INST-29); delete it, so `doctor` falls back to detection
-        # (INST-R20) and the origin remote decides.
-        text = (self.project / "kitchen.yml").read_text(encoding="utf-8")
-        lines = [line for line in text.splitlines() if not line.startswith("host:")]
-        (self.project / "kitchen.yml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        # `doctor` reads the host only from `kitchen.yml` (US-INST-30/AC1, INST-R42): the origin naming GitLab
+        # decides nothing, so `host: gitlab` is set against the GitHub lock, and the fix is the same two directions.
+        self.set_host("gitlab")
         self.git(self.project, "remote", "set-url", "origin", "https://gitlab.com/example/demo.git")
         out = self.run_init(self.project, "doctor").stdout
-        self.assertIn("says host gitlab, but the CI files installed are for github", out)
+        self.assertIn("kitchen.yml says host gitlab, but the CI files installed are for github", out)
         self.assert_both_directions(out, "github", "gitlab")
 
     def test_us_inst_25_ac4_a_lock_with_no_host_is_read_as_manual(self):
