@@ -39,7 +39,7 @@ No CLI and no CI files. Open branches are the branches pushed to the configured 
 
 ## What `gate merge` asks of every host
 
-`deliver.py gate merge <n> --head=<sha>` refuses when: the change request's head is not `<sha>`; it is not open; it is a draft; its base is not the default branch; it is not mergeable, or mergeability is unknown; no `check` job passed on the head; any check failed or is pending; the local checkout is not a clean checkout of the head; the branch is behind `origin/<default>`; `backlog_check.py --pr-body` finds errors; or `gate pr` fails. On the manual host it prints that a person merges and exits 1.
+`deliver.py gate merge <n> --head=<sha>` refuses when: the change request's head is not `<sha>`; it is not open; it is a draft; its base is not the default branch; it is not mergeable, or mergeability is unknown; no `check` job passed on the head; any check failed or is pending; `<remote>/<default>` cannot be fetched; the local checkout is not a clean checkout of the head; the branch is behind `<remote>/<default>`; `backlog_check.py --pr-body` finds errors; or `gate pr` fails (measured from `<remote>/<default>`, as it is without `--base`). `<remote>` is the `remote` of `kitchen.yml` (`origin` when it is not set), and `deliver.py status` reads the same remote for its `on <remote>` / `not on <remote>` lines and its fallback claims. On the manual host it prints that a person merges and exits 1.
 
 Host branch protection, where your plan offers it (require the `check` job, forbid direct pushes to the default branch), is the only rule that holds even against a merge made outside the workflow. Turn it on when you can.
 
