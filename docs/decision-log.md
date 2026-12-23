@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-23 — A spike for parallel tests and a draft task for the README
+
+- Decision: two drafts are filed, nothing else. SPK-DLV-08 (EP-DLV, `source_reqs: []`) asks whether the test suite passes when run in parallel and how much time that saves; it is a spike, not a task, because its answer decides what a task would say. TASK-INST-04 (EP-INST, `source_reqs: []`) is a draft task to show the define, deliver, and review loop in `README.md` with a diagram, asked for by the owner; its one criterion is a proposal and what the README shows, and for whom, is an open question for refinement. Neither is `ready`, and both have `owner: TBD`.
+- Why: the checks take 5 to 8 minutes per pull request, and a local run measured 622 tests in 185 seconds with no few tests dominating, so parallel runs are the lever, but nobody has checked that the tests are safe to run in parallel (not verified). The README idea was said in conversation and, as `AGENTS.md` says, nothing lives only in chat. The options of dropping the duplicate Python job and skipping the full suite on description edits are named in the spike's follow-ups, not decided; the second changes a framework file.
+- Decided by: Ianick Noejovich (a spike in EP-DLV, the README task in EP-INST, both as drafts).
+- Recorded in: SPK-DLV-08, TASK-INST-04, `backlog/DLV-delivery/epic.md` (`## Open`).
+
 ### 2026-12-23 — The release procedure is written in AGENTS.md
 
 - Decision: the steps for cutting a release of Test Kitchen are a "Releasing" bullet under `## This project` in `AGENTS.md`, as a plain documentation change: no requirement, no ticket, no DEC. A person chooses the version number and tags the merge commit; an agent or a person prepares the release change request. The steps were reconstructed from the header of `CHANGELOG.md` and from `tests/test_release.py`, not from a written procedure (none existed), and they are not yet run end to end: the release that first follows them confirms or corrects them.
