@@ -25,7 +25,7 @@ Constrained by: `playbooks/define.md` ("Applying a decision", "Contradicting a d
 ## Gaps found
 
 - TASK-DLV-09 is still `draft`: its criteria, its `replaces:` list (now four criteria), and its open question about where `<remote>` comes from are settled at `/define refine`.
-- The task now also covers one script behavior (AC5) beside the playbook text; the Note says refine may split it off or rename the task.
+- TASK-DLV-09 now also covers one script behavior (AC5) beside the playbook text; its Note says refine may split it off or rename the task.
 
 ## Decisions
 
