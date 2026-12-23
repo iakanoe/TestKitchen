@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-23 — The release procedure is written in AGENTS.md
+
+- Decision: the steps for cutting a release of Test Kitchen are a "Releasing" bullet under `## This project` in `AGENTS.md`, as a plain documentation change: no requirement, no ticket, no DEC. A person chooses the version number and tags the merge commit; an agent or a person prepares the release change request. The steps were reconstructed from the header of `CHANGELOG.md` and from `tests/test_release.py`, not from a written procedure (none existed), and they are not yet run end to end: the release that first follows them confirms or corrects them.
+- Why: before this, a release depended on someone remembering the steps. `AGENTS.md` is read by every agent and maintainer here and is project-specific; `CONTRIBUTING.md` ships to every installed project, and `docs/requirements/` holds what the product must do. The placement and who tags were decided at a checkpoint, so no DEC is open. A DEC, a task with criteria, or a story that scripts the version bump were offered and not chosen; the last stays an idea until the person wants the bump automated.
+- Decided by: Ianick Noejovich (the placement, who tags, and "plain docs change" over a DEC or a task).
+- Recorded in: `AGENTS.md` (`## This project`, "Releasing").
+
 ### 2026-12-23 — How US-DLV-01 AC4 is closed
 
 - Decision: US-DLV-01 AC4 ("pushed to origin") is closed by replacement, not by an edit in place and not by a new story. TASK-DLV-09 proposes it under `replaces:` with a new criterion, AC5, that restates all four reasons `next` waits on with "the configured remote". The behavior already follows the configured remote, so AC5 is shown by the output of `next` with `remote: upstream`, not by a test that fails first. Closes DEC-DLV-06.
