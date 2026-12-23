@@ -5,9 +5,9 @@ title: Close the live criterion that names origin for deliver.py next
 epic: EP-DLV
 source_reqs: [DLV-R01]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -47,3 +47,7 @@ Proposal, not decided: (a). It closes the criterion through the replacement path
 ## Decides
 
 - Whether TASK-DLV-09 carries the replacement of US-DLV-01 AC4, or another ticket does, or the criterion stays.
+
+## Outcome
+
+2026-12-23. Option (a): TASK-DLV-09 carries the replacement of US-DLV-01 AC4, as a proposed `replaces:` entry and a new criterion (AC5) that restates all four reasons with the configured remote. Decided by Ianick Noejovich. Recorded in TASK-DLV-09 and the decision log entry "How US-DLV-01 AC4 is closed". No requirement changes.

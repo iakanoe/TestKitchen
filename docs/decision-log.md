@@ -2,6 +2,13 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-23 — How US-DLV-01 AC4 is closed
+
+- Decision: US-DLV-01 AC4 ("pushed to origin") is closed by replacement, not by an edit in place and not by a new story. TASK-DLV-09 proposes it under `replaces:` with a new criterion, AC5, that restates all four reasons `next` waits on with "the configured remote". The behavior already follows the configured remote, so AC5 is shown by the output of `next` with `remote: upstream`, not by a test that fails first. Closes DEC-DLV-06.
+- Why: it is the replacement path the repository already uses; (b) would add a WAIT-line change no requirement asks for, (c) would rewrite a done ticket outside the two allowed edits, and (d) would leave a live criterion that contradicts CONF-R34.
+- Decided by: Ianick Noejovich, option (a), the recommended one.
+- Recorded in: DEC-DLV-06 (Outcome), TASK-DLV-09 (AC5, Notes), `backlog/DLV-delivery/epic.md`.
+
 ### 2026-12-22 — US-INST-30 doctor reads the host only from kitchen.yml and accepts remote
 
 - Delivered: `init.py doctor` takes the host only from `kitchen.yml`'s `host` and reads no git remote to choose it (INST-R42, INST-R43; AC1, AC2). The mismatch warning reads `kitchen.yml says host <x>, but the CI files installed are for <y>`, with the same two-direction fix, and the host CLI checked is `<x>`'s. With no readable `kitchen.yml` (missing, not valid YAML, not a mapping, not UTF-8 text), or a `host` that is absent, empty, not one of the three hosts, or not a single string (a list, a mapping, a number, `false`, `0`), there is no warning and the CLI of the lock's host is checked. `doctor` accepts `remote` as a known key, passes it absent, empty, or valid (trimmed), and fails an invalid one with an error naming `remote` and showing the value as parsed in its Python `repr` (INST-R44, CONF-R30; AC3). A new install's `kitchen.yml` lists `# remote: origin   # optional: ...` commented out (INST-R13; AC4). Files: `init.py`, `template/kitchen.yml.tmpl`, `guide/install.md`, `guide/configuration.md`, `CHANGELOG.md`.
