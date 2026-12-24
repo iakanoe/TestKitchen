@@ -35,7 +35,7 @@ Constrained by: no accepted ADR (`docs/architecture/` holds only its README); CO
 
 ## Decisions
 
-- The replacement wording of the `CHANGELOG.md` `remote` entry (AC4 says only what it must stop saying) lists the same readers as AC1 and points to the entries below; the guide row also names `deliver.py next` and `status` as the readers of the pushed branches. Chosen here, as wording a criterion requires. Log: 2026-12-24 — TASK-CONF-04 delivered: the remote setting is described as every reader uses it
+- The replacement wording of the `CHANGELOG.md` `remote` entry (AC4 says only what it must stop saying) lists the same readers as AC1 and points to the entries below; the guide row also names `deliver.py next` and `status` as the readers of the pushed branches. Chosen here, as wording a criterion requires. Log: TASK-CONF-04 delivered: the remote setting is described as every reader uses it
 
 ## Platform changes
 
