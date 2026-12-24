@@ -28,8 +28,10 @@ Keep a list of the steps for the current ticket and tick them off as you go.
 
 ## Picking
 
+`<remote>` in the commands below and in the steps is the `remote` of `kitchen.yml`, and `origin` when the key is not set (CONF-R30).
+
 ```bash
-git fetch origin
+git fetch <remote>
 python3 scripts/deliver.py next
 ```
 
@@ -115,7 +117,7 @@ If the checkout has uncommitted changes, or is on a branch whose work isn't merg
 
 ```bash
 git switch <default>
-git pull --ff-only origin <default>
+git pull --ff-only <remote> <default>
 git switch -c <branch>
 python3 scripts/deliver.py context <ID>
 ```
@@ -185,7 +187,7 @@ Set `status: in-progress` in the ticket file, then:
 ```bash
 git add backlog
 git commit -m "chore: start <ID>"
-git push -u origin <branch>
+git push -u <remote> <branch>
 ```
 
 Open a draft change request with the body file as its description (see "Host commands"). The pushed branch and the draft tell everyone, and `deliver.py next`, that the ticket is taken. On the manual host, the pushed branch is the claim.
@@ -225,8 +227,8 @@ Write code until the tests pass. Follow the project rules in `## This project` o
 Bring in the default branch, then run the full check, each in a call of its own:
 
 ```bash
-git fetch origin
-git merge origin/<default>
+git fetch <remote>
+git merge <remote>/<default>
 ```
 
 ```bash
@@ -285,7 +287,7 @@ git add backlog
 git commit -m "docs: delivery record"
 python3 scripts/backlog_check.py --pr-body=<body file>
 python3 scripts/deliver.py gate pr --body-file=<body file> --branch=<branch>
-git push origin <branch>
+git push <remote> <branch>
 ```
 
 Then update the change request's description from the body file and mark it ready (see "Host commands"; on GitLab, update and mark ready before the push).
@@ -314,7 +316,7 @@ In Claude Code, the guard runs `python3 scripts/deliver.py gate merge <number> -
 
 **With autonomy `pr` or `supervised`, or on the manual host:** stop at "ready to merge". Confirm the checks passed and, on GitHub or GitLab, that `deliver.py gate merge <number> --head=<sha>` passes. Then report the change request, its head sha, and the gate result, and say that a person merges it. A person merges with a merge commit, not squash or rebase: squashing or rebasing rewrites the commits the gates and the record point to (the freeze commit, the reviewed commit).
 
-Then, for any ticket (a story, task, spike, decision, or other change) that stops here, switch to the up-to-date default branch (`git switch <default>`, then `git pull --ff-only origin <default>`) before the next ticket starts. The report comes first, because `gate merge` reads a checkout of the change request's head. The branch is committed and pushed, so this is the one move away from unmerged work that "One checkout" allows, and `deliver.py next` then starts from the default branch.
+Then, for any ticket (a story, task, spike, decision, or other change) that stops here, switch to the up-to-date default branch (`git switch <default>`, then `git pull --ff-only <remote> <default>`) before the next ticket starts. The report comes first, because `gate merge` reads a checkout of the change request's head. The branch is committed and pushed, so this is the one move away from unmerged work that "One checkout" allows, and `deliver.py next` then starts from the default branch.
 
 ### 13. Verify
 
@@ -329,7 +331,7 @@ When a person merges (autonomy `pr` or `supervised`, or the manual host), report
 
 ### 14. Close
 
-1. Return to the up-to-date default branch: `git switch <default>` then `git pull --ff-only origin <default>`.
+1. Return to the up-to-date default branch: `git switch <default>` then `git pull --ff-only <remote> <default>`.
 2. Leave the merged branch as it is.
 3. Report what shipped (with the change request's link), what you decided and logged, and what you filed.
 4. With `/deliver all`, the main context returns to "Picking"; a helper does not (see "Under `/deliver all`"). Change requests waiting for a person's merge do not block it: their branches are taken, so `next` skips them.
@@ -429,7 +431,7 @@ Each review runs in a fresh context: in Claude Code the `ticket-reviewer` subage
 - the mode (`plan`, `tests`, or `diff`);
 - the repository path and the ticket path;
 - the accepted ADR paths, and each related DEC's ID and status;
-- what to review: the plan text, the test file paths, or the diff range (`origin/<default>...HEAD`).
+- what to review: the plan text, the test file paths, or the diff range (`<remote>/<default>...HEAD`).
 
 Never pass your reasoning, your conclusions, or what you expect it to find. Its report goes into the change request as it is, with what you did about each finding.
 

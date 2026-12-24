@@ -18,7 +18,7 @@ You get exactly these, and nothing else: never the author's reasoning, conclusio
 | --- | --- |
 | `plan` | the mode; the repository path; the ticket path; the accepted ADR paths; each related DEC's ID and status; the plan text (the change request's `## Plan`) |
 | `tests` | the mode; the repository path; the ticket path; the accepted ADR paths; each related DEC's ID and status; the test file paths |
-| `diff` | the mode; the repository path; the ticket path; the accepted ADR paths; each related DEC's ID and status; the diff range (`origin/<default>...HEAD`) |
+| `diff` | the mode; the repository path; the ticket path; the accepted ADR paths; each related DEC's ID and status; the diff range (`<remote>/<default>...HEAD`) (`<remote>` is the configured remote) |
 | `ticket` | the mode; the repository path; the ticket path; its epic's path; the paths of the other tickets in the epic and of any ticket citing the same requirements; `split_threshold` and `self_contained_tickets` from `kitchen.yml` |
 
 ## Read first

@@ -205,7 +205,7 @@ Stop when `--gaps` prints nothing or the person stops, and report what is left.
 
 ### refine
 
-1. Run `python3 scripts/backlog_check.py --refine` and handle each finding with the person: stories over `split_threshold` (propose a split), tickets citing superseded requirements, open questions naming a DEC that is now done, tickets missing a `release`, done hotfixes (their follow-up task), and tickets `in-progress` with no branch on origin (ask who holds them).
+1. Run `python3 scripts/backlog_check.py --refine` and handle each finding with the person: stories over `split_threshold` (propose a split), tickets citing superseded requirements, open questions naming a DEC that is now done, tickets missing a `release`, done hotfixes (their follow-up task), and tickets `in-progress` with no branch on the configured remote (ask who holds them).
 2. Run the reviewer in `ticket` mode on each ready or draft ticket, in a fresh context, with only the inputs `playbooks/review.md` lists for that mode.
 3. Fix the findings with the person; criteria changes need a yes.
 4. A ticket passes when its review has no CRITICAL left and every WARNING is settled. Set `refined: <today>`. The checkpoint that proposes `ready` asks for the owner.
