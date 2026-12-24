@@ -232,8 +232,12 @@ class Config:
     # here only serves code that builds a Config by hand.
     host: str = "manual"
     # The git remote the workflow uses (CONF-R30, US-CONF-19). The default keeps every project
-    # that does not set `remote` on `origin`; the scripts and the guard read this field in later
-    # stories (CONF-R34), so only the name is loaded and validated here.
+    # that does not set `remote` on `origin`. This loader only reads and validates the name;
+    # the readers of the field are, per CONF-R34: the default-branch lookup (`default_branch`
+    # here), the pushed branches the host adapters list (`hosts.py`), the delivery gates and
+    # `status` (`deliver.py`), `--refine` (`backlog_check.py`), and the guard's push, fetch,
+    # and pull rules. The installer's `doctor` accepts and checks the setting but reads no
+    # git remote to choose the host (INST-R42, INST-R44).
     remote: str = DEFAULT_REMOTE
     autonomy: str = "merge"
     split_threshold: int = 6
