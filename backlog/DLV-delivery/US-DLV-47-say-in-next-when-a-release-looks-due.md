@@ -5,7 +5,7 @@ title: Say in next when a release looks due
 epic: EP-DLV
 source_reqs: [DLV-R77, DLV-R49]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: either
 status: draft
 ---

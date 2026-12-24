@@ -5,7 +5,7 @@ title: Add the release command and have deliver propose it
 epic: EP-DLV
 source_reqs: [DLV-R79, DLV-R78, DLV-R54]
 blocked_by: [TASK-DLV-11, US-DLV-47]
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: either
 status: draft
 ---

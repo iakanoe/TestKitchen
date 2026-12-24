@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-24 — Release tickets are owned
+
+- Decision: the owner took the ownership of the eight release tickets (TASK-INST-05, TASK-INST-06, US-INST-32, US-GRD-23, US-DLV-47, TASK-DLV-11, TASK-DLV-12, TASK-DLV-10), answering "me" to who should own them.
+- Why: a ticket needs an owner, not `TBD`, before it can be `ready` (`backlog/README.md`).
+- Decided by: Ianick Noejovich.
+- Recorded in: the `owner` of each ticket. The tickets stay `draft`: the criteria they hold are still agent proposals that the owner confirms in `/define refine` before each is `ready`.
+- Platform changes: none.
+
 ### 2026-12-24 — Release tickets are refined a third time
 
 - Decision: after a third round of fresh-context reviews, the owner decided four questions. (1) The clauses that no requirement stated go into the requirements: DLV-R54 now covers the `/release` skill (its reading list, the `ticket-reviewer` subagent, the question tool, plain pushes and merges), and DLV-R79 now says that `/release` stops and asks when the `Releasing` bullet names no release steps, no changelog file and heading, or no install check, that no ticket in progress blocks a release, and that the tag is annotated with the message `Release X.Y.Z`. (2) The change to `tests/test_release.py` leaves US-INST-32 for a new task, TASK-INST-06, delivered first; it accepts `latest` in install commands and still the version, so the checks stay green while the story changes the files. (3) `README.md` saying that `init.py` is not copied into the project is added to INST-R49. (4) `/deliver all` proposes `/release` just before its closing `status`, so US-DLV-23/AC3 holds and nothing is replaced.

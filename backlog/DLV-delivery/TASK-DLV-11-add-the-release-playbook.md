@@ -5,7 +5,7 @@ title: Add the release playbook
 epic: EP-DLV
 source_reqs: [DLV-R79, DLV-R38, DLV-R37, GRD-R48, CONF-R06, CONF-R30]
 blocked_by: [US-GRD-23]
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: either
 status: draft
 ---
