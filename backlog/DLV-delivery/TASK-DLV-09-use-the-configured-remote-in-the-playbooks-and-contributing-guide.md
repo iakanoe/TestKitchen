@@ -8,7 +8,7 @@ blocked_by: [US-GRD-20, TASK-DLV-08]
 replaces: [US-DLV-01/AC4, US-DLV-23/AC2, US-DLV-26/AC2, US-DLV-33/AC1]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: done
 refined: 2026-12-24
 ---
 
