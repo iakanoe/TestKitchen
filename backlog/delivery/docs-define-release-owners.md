@@ -2,6 +2,7 @@
 
 - Branch: `docs/define-release-owners`
 - Ticket: None
+- Change request: #106 https://github.com/iakanoe/TestKitchen/pull/106
 
 Written by `scripts/deliver.py record`. Everything below the marker is the change request's description, verbatim; `deliver.py gate pr` fails when it differs from the current description.
 
