@@ -4,7 +4,7 @@ type: task
 title: Correct the releasing steps after their first run
 epic: EP-DLV
 source_reqs: []
-blocked_by: []
+blocked_by: [TASK-DLV-11, TASK-INST-05]
 owner: TBD
 assignee_type: either
 status: draft
@@ -19,8 +19,11 @@ Proposals by the agent, not confirmed.
 - AC1: Step 3 of the "Releasing" bullet also says to search for the bare version number without the `v` (`grep -rn "<old>" .`), because `guide/install.md` holds `"version": "<old>"` and "For v<old>:" in its lock example and the comment on line 2 of the root `kitchen.yml` pins a link; and step 4 says the merge command runs from a checkout of the release branch (the merge gate refuses any other).
 - AC2: `tests/test_release.py` fails while `kitchen.yml` line 2, `"version"` in `guide/install.md`, or "For v<x.y.z>:" in `guide/install.md` names a version other than `VERSION` in `init.py`.
 - AC3: Step 1 of the "Releasing" bullet also has the preparer list every `feat` and `fix` commit that touches `template/` or `init.py` since the last tag (`git log <tag>..HEAD -- template init.py`) and check that the `## Unreleased` section names each user-visible change, with a migration note for any that can stop or alter an existing project, because reading the section for stale statements found only part of what 0.2.0 had left out.
+- AC4: The "Releasing" bullet states Test Kitchen's own version rule (semantic versioning: a migration note that can stop an existing project, or a removed or renamed behavior, means a minor bump while the major is 0 and a major bump from 1.0; a new capability means a minor bump; only fixes means a patch), the steps `/release` follows to prepare the release on a branch `chore/release-x.y.z` (the changelog and commit check of AC3, the version file, the pinned links of AC1, and the root refresh), and an install check that runs the `latest` install line in a throwaway repository after the tag; the steps that have a person tag and push are replaced by what `/release` does (TASK-DLV-11), and "Not yet run end to end" is removed only after a person has confirmed a full run.
 
 ## Notes
+
+- Refined together with TASK-DLV-11 on 2026-12-24 (decision-log entry "Release tickets are refined"): the version rule is each project's own, so AC4 gives Test Kitchen's. This task is blocked by TASK-DLV-11 because the bullet's steps follow the playbook's frame, and by TASK-INST-05 because its install check runs the `latest` line, which that task creates.
 
 - Found while preparing release 0.2.0 (decision-log entry "Release 0.2.0 is prepared"); the same release filed DEC-INST-05 for the requirement and two done criteria that name `v0.1.0`.
 - AC1 is a documentation edit that no test can show; the final review verifies it by reading the bullet. AC2 changes a test file and needs a failing test first: run it against the pre-release state (a version bump that forgets the three places) to see it fail.
