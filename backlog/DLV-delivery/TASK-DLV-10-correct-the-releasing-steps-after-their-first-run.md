@@ -24,6 +24,7 @@ Proposals by the agent, not confirmed.
 
 - Found while preparing release 0.2.0 (decision-log entry "Release 0.2.0 is prepared"); the same release filed DEC-INST-05 for the requirement and two done criteria that name `v0.1.0`.
 - AC1 is a documentation edit that no test can show; the final review verifies it by reading the bullet. AC2 changes a test file and needs a failing test first: run it against the pre-release state (a version bump that forgets the three places) to see it fail.
+- Step 5 of the bullet (a person tags and checks the install in a throwaway repository) was not run by the release's preparer, so the bullet's "Not yet run end to end" stays true until a person has run it; whoever does records the outcome and then removes that sentence.
 - The release number is chosen by a person (step 2 of the bullet). Release 0.2.0's number was the agent's choice on the owner's instruction and awaits the owner's confirmation before the tag; the log entry says so.
 - Wording left in shipped text on purpose, not touched by the release: `guide/hosts.md` ("v0.1 reads the head pipeline…") and `template/gitlab/gitlab-ci.yml` ("not supported in v0.1") name the first version's behavior; a person decides whether they become "this release" once SPK-HOST-01 settles what the GitLab adapter supports.
 
