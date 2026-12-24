@@ -4,7 +4,7 @@ type: task
 title: Correct the releasing steps after their first run
 epic: EP-DLV
 source_reqs: []
-blocked_by: [TASK-DLV-11, TASK-INST-05]
+blocked_by: [TASK-DLV-11, TASK-INST-05, US-INST-32]
 owner: TBD
 assignee_type: either
 status: draft
