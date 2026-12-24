@@ -3,11 +3,11 @@ id: DEC-INST-05
 type: decision
 title: A requirement and two done criteria name the release version
 epic: EP-INST
-source_reqs: [INST-R28]
+source_reqs: [INST-R46]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: human
-status: draft
+status: done
 ---
 
 ## Question
@@ -34,11 +34,18 @@ None recorded. Proposals:
 - (c) Leave them as they are, as the history of 0.1.0.
   - For: nothing to edit or build.
   - Against: a live requirement and two live criteria state something false about `README.md` and `guide/install.md` after each release.
+- (d) The install commands follow a moving tag `latest` (the owner's request, 2026-12-24, offered in the decision round as a recorded option).
+  - For: the documents never go stale at a release, and nothing that names a release is left in a requirement or a criterion.
+  - Against: a moved tag is a mutable ref, so what `curl | python3` fetches can change without a commit on `main`; a workflow, or a person, must move it at every release; INST-R28 changes meaning, so it is superseded and US-INST-23's AC1 and AC3 are replaced through a new story; it conflicts with the wording "the pinned URL" of INST-R01, a wording fix.
 
 ## Recommendation
 
-Proposal, not decided: (a). It fixes the cause (a version number in a requirement) once, instead of at every release, and uses the replacement path for the done criteria. (b) leaves two criteria false, and (c) leaves three statements false. A person decides.
+Proposed in the round: (d), the owner's request, offset by documenting the pinned form in `guide/install.md`. It beats (a) because (a) keeps the release-by-release editing, and beats (b) and (c) because they leave false statements. Strongest reason against it: a mutable ref is a weaker supply-chain footing than a pinned tag.
 
 ## Decides
 
 - Whether INST-R28 is reworded, and whether a task replaces US-INST-23's AC1 and AC3.
+
+## Outcome
+
+Decided on 2026-12-24 by Ianick Noejovich: option (d), with three answers. Only the install commands (the one-liner, the clone commands, and the agent prompt in `README.md`, `AGENT-INSTALL.md`, and `guide/install.md`) follow `latest`; every other link stays pinned to the version. A workflow moves `latest` when a `vX.Y.Z` tag is pushed (the person still tags). `guide/install.md` also documents installing a fixed release. Recorded in INST-R46 (which supersedes INST-R28), INST-R47, the wording fix of INST-R01, US-INST-32 (replaces US-INST-23's AC1 and AC3), TASK-INST-05, and the decision-log entry "Install lines follow a moving latest tag".
