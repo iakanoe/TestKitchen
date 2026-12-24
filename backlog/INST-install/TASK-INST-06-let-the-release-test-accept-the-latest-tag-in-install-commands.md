@@ -5,7 +5,7 @@ title: Let the release test accept the latest tag in install commands
 epic: EP-INST
 source_reqs: [INST-R49]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: either
 status: draft
 ---

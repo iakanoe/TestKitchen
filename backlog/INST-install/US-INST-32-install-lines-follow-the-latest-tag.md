@@ -5,7 +5,7 @@ title: Install lines follow the latest tag
 epic: EP-INST
 source_reqs: [INST-R49]
 blocked_by: [TASK-INST-05, TASK-INST-06]
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: either
 status: draft
 replaces: [US-INST-23/AC1, US-INST-23/AC3]

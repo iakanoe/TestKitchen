@@ -5,7 +5,7 @@ title: Let the guard push a release tag under autonomy merge
 epic: EP-GRD
 source_reqs: [CONF-R30, GRD-R48, GRD-R42, GRD-R44, GRD-R39, CONF-R06, CONF-R07, CONF-R33, CONF-R34]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: either
 status: draft
 replaces: [US-GRD-20/AC1, US-GRD-20/AC2]

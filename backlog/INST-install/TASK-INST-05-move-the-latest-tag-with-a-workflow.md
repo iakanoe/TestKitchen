@@ -5,7 +5,7 @@ title: Move the latest tag with a workflow
 epic: EP-INST
 source_reqs: [INST-R48]
 blocked_by: []
-owner: TBD
+owner: Ianick Noejovich
 assignee_type: either
 status: draft
 ---
