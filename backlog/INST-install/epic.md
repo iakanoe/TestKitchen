@@ -21,4 +21,4 @@ Installing Test Kitchen into a project's repository and keeping it current, thro
 
 ## Open
 
-- SPK-INST-01, DEC-INST-05.
+- SPK-INST-01, DEC-INST-06.
