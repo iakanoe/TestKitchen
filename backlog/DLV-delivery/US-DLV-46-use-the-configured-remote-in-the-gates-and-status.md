@@ -31,7 +31,7 @@ As a project maintainer whose git remote is not named `origin`, I want the gates
 - `status` reads the remote-tracking branches from the last fetch, with no network call, so "on the remote" means as of that fetch.
 - The default branch comes from US-CONF-20, and the claimed branches from US-HOST-15, so this story waits for both. It also waits for TASK-DLV-08: US-HOST-13 cites the second criterion of US-DLV-20, and the delivery repoints that reference.
 - What a delivery updates: the usage text and docstrings in `deliver.py` that name `origin`, `status`'s output text, `guide/hosts.md` line 42 (the gate's "behind `origin/<default>`"; line 38 belongs to US-HOST-15), and `CHANGELOG.md`.
-- Not covered here: the playbooks' command text and US-DLV-01/AC4, US-DLV-23/AC2, and US-DLV-26/AC2, which also name `origin`. SPK-DLV-07 holds them.
+- Not covered here: the playbooks' command text and TASK-DLV-09/AC5, TASK-DLV-09/AC6, and TASK-DLV-09/AC7, which also name `origin`. SPK-DLV-07 holds them.
 
 ## Open questions
 
