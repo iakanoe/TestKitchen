@@ -10,7 +10,7 @@ assignee_type: either
 status: draft
 ---
 
-Release 0.2.0 was the first run of the "Releasing" bullet in `AGENTS.md` (`## This project`). It found two things the bullet and `tests/test_release.py` do not cover. A person settles them in `/define refine` before this task is `ready`; edits to `AGENTS.md` need a person's yes.
+Release 0.2.0 was the first run of the "Releasing" bullet in `AGENTS.md` (`## This project`). It found three things the bullet and `tests/test_release.py` do not cover: version mentions outside the pinned links, a merge that needs a checkout of the branch, and a changelog section that can be incomplete although every entry in it is true. A person settles them in `/define refine` before this task is `ready`; edits to `AGENTS.md` need a person's yes.
 
 ## Acceptance criteria
 
@@ -18,6 +18,7 @@ Proposals by the agent, not confirmed.
 
 - AC1: Step 3 of the "Releasing" bullet also says to search for the bare version number without the `v` (`grep -rn "<old>" .`), because `guide/install.md` holds `"version": "<old>"` and "For v<old>:" in its lock example and the comment on line 2 of the root `kitchen.yml` pins a link; and step 4 says the merge command runs from a checkout of the release branch (the merge gate refuses any other).
 - AC2: `tests/test_release.py` fails while `kitchen.yml` line 2, `"version"` in `guide/install.md`, or "For v<x.y.z>:" in `guide/install.md` names a version other than `VERSION` in `init.py`.
+- AC3: Step 1 of the "Releasing" bullet also has the preparer list every `feat` and `fix` commit that touches `template/` or `init.py` since the last tag (`git log <tag>..HEAD -- template init.py`) and check that the `## Unreleased` section names each user-visible change, with a migration note for any that can stop or alter an existing project, because reading the section for stale statements found only part of what 0.2.0 had left out.
 
 ## Notes
 
