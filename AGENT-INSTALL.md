@@ -1,11 +1,11 @@
 # Installing Test Kitchen: instructions for an AI agent
 
-You are installing Test Kitchen v0.1.0 into the repository you are working in. Follow these steps in order. The person you work for decides; you prepare, run the installer, and report. Do not commit, push, or edit any file the installer did not create unless the person approves it in step 6.
+You are installing Test Kitchen v0.2.0 into the repository you are working in. Follow these steps in order. The person you work for decides; you prepare, run the installer, and report. Do not commit, push, or edit any file the installer did not create unless the person approves it in step 6.
 
 The installer is `init.py`. Pinned copy:
 
-- one line: `curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - <mode and flags>`
-- or a clone: `git clone --branch v0.1.0 https://github.com/iakanoe/TestKitchen.git <temp dir>` and then `python3 <temp dir>/init.py <mode and flags>`
+- one line: `curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 - <mode and flags>`
+- or a clone: `git clone --branch v0.2.0 https://github.com/iakanoe/TestKitchen.git <temp dir>` and then `python3 <temp dir>/init.py <mode and flags>`
 
 Your shell may have no terminal for the installer to ask on, so always pass `--yes` for a real run. Without `--yes`, the installer stops before writing anything when there is no terminal to ask on (and asks on the terminal when there is one). A missing answer stops it too (exit code 2), and it says which flag to pass.
 
@@ -29,7 +29,7 @@ Also note the host: `git remote get-url origin` on github.com means `github`, a 
 Then run a dry run with your guesses and read its plan:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - --dry-run --yes \
+curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 - --dry-run --yes \
   --tests '<globs>' --code '<globs>' --test-command '<command>'
 ```
 
@@ -48,7 +48,7 @@ Show the dry run's plan: which files it creates, which already exist and would g
 Run the installer with the confirmed answers:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - --yes \
+curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 - --yes \
   --tests '<globs>' --code '<globs>' --test-command '<command>' [--host <host>] [--no-claude]
 ```
 

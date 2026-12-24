@@ -8,10 +8,10 @@ Run from the root of the project's git repository:
 
 ```sh
 # 1. One line, pinned to a release
-curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 -
+curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 -
 
 # 2. Clone, then run (installs from the clone's own template/, no second download)
-git clone --branch v0.1.0 https://github.com/iakanoe/TestKitchen.git
+git clone --branch v0.2.0 https://github.com/iakanoe/TestKitchen.git
 python3 TestKitchen/init.py --target path/to/project
 ```
 
@@ -77,8 +77,8 @@ JSON (which YAML readers also accept), written by `init.py` and never edited by 
 {
   "about": "Written by Test Kitchen's init.py; do not edit. …",
   "lock_format": 1,
-  "version": "0.1.0",
-  "source": "https://github.com/iakanoe/TestKitchen.git@v0.1.0",
+  "version": "0.2.0",
+  "source": "https://github.com/iakanoe/TestKitchen.git@v0.2.0",
   "options": {"host": "github", "no_claude": false, "toolchain": ["python"]},
   "files": {
     "AGENTS.md": "<sha256>",
@@ -121,7 +121,7 @@ It prints the migration notes of every release between the installed version and
 ## Doctor
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - doctor
+curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 - doctor
 # or, from a clone: python3 <clone>/init.py doctor
 ```
 
@@ -154,7 +154,7 @@ If the guard is not registered, put this block back into `.claude/settings.json`
 
 ## Installed files
 
-`kitchen.lock` lists exactly what your install wrote. For v0.1.0:
+`kitchen.lock` lists exactly what your install wrote. For v0.2.0:
 
 | Path | What it is |
 | --- | --- |

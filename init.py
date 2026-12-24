@@ -6,7 +6,7 @@ to another version, and checks that an installed copy works.
 
 Usage (run from the project's repository root, or pass --target):
 
-    curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 -
+    curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 -
     python3 path/to/test-kitchen/init.py [install|update|doctor] [options]
 
 Modes:
@@ -58,7 +58,7 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 # Where releases are downloaded from. HTTPS, so cloning needs no SSH key.
 # Each release is a tag `vX.Y.Z`; init clones exactly that tag.

@@ -26,7 +26,7 @@ Run it from the root of the project's git repository. All three paths install th
 **1. One line** (pinned to a release):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 -
+curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 -
 ```
 
 Add `--dry-run` after the `-` to only see the plan: `… | python3 - --dry-run`.
@@ -34,19 +34,19 @@ Add `--dry-run` after the `-` to only see the plan: `… | python3 - --dry-run`.
 **2. Clone, then run:**
 
 ```sh
-git clone --branch v0.1.0 https://github.com/iakanoe/TestKitchen.git
+git clone --branch v0.2.0 https://github.com/iakanoe/TestKitchen.git
 python3 TestKitchen/init.py --target path/to/your/project
 ```
 
 **3. Ask your agent.** Paste this into your agent's chat, in the project's repository:
 
 ```text
-Install Test Kitchen v0.1.0 in this repository by following
-https://github.com/iakanoe/TestKitchen/blob/v0.1.0/AGENT-INSTALL.md
+Install Test Kitchen v0.2.0 in this repository by following
+https://github.com/iakanoe/TestKitchen/blob/v0.2.0/AGENT-INSTALL.md
 exactly. Ask me the questions it lists before writing anything, and do not commit.
 ```
 
-`init.py` is not copied into your project. To check the install any time, run `curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - doctor` from the project folder (or `python3 <clone>/init.py doctor` from a clone). [guide/install.md](guide/install.md) covers every flag, `update`, `doctor`, the list of installed files, and how to remove Test Kitchen by hand.
+`init.py` is not copied into your project. To check the install any time, run `curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 - doctor` from the project folder (or `python3 <clone>/init.py doctor` from a clone). [guide/install.md](guide/install.md) covers every flag, `update`, `doctor`, the list of installed files, and how to remove Test Kitchen by hand.
 
 ## Quick tour
 
