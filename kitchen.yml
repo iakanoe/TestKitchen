@@ -1,5 +1,5 @@
 # Test Kitchen configuration. Everything else is a convention.
-# Every key is explained in https://github.com/iakanoe/TestKitchen/blob/v0.1.0/guide/configuration.md
+# Every key is explained in https://github.com/iakanoe/TestKitchen/blob/v0.2.0/guide/configuration.md
 tests: ["tests/**"]   # required: globs of test files (and their helpers)
 code: ["init.py", "template/scripts/**", "template/claude/hooks/**"]   # required: globs of product code
 test_command: "python3 -m pytest {files} -q --junitxml={report}"   # required: runs the given test files ({files}) and writes JUnit XML to {report}

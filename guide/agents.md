@@ -29,7 +29,7 @@ Test Kitchen was developed and tested in Claude Code, and it is the only agent w
 - **Unattended machines.** Setting `KITCHEN_GUARD_SANDBOX=1` in the git-ignored `.claude/settings.local.json` lets the guard's "ask" cases through without a prompt on a machine you chose to run unattended, in subagents too. Refusals (the push and merge rules, the merge gate) are unchanged, and a force push from a subagent is refused.
 - **Headless runs** (`claude -p "/deliver all"`): the guard's questions become refusals, and the agent prints decision briefs and stops when a person is needed.
 
-The installer's `doctor` mode (`curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.1.0/init.py | python3 - doctor`) checks that the guard is registered and not switched off.
+The installer's `doctor` mode (`curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 - doctor`) checks that the guard is registered and not switched off.
 
 The guard reads commands literally. Text assembled at run time (variables, an interpreter one-liner, a script written and then run) is out of its reach. It is a guardrail against mistakes, not a sandbox against an agent trying to evade it. Host branch protection is what holds against everything; turn it on where your plan offers it.
 
