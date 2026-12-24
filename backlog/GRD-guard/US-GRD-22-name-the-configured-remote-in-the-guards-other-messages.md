@@ -7,7 +7,7 @@ source_reqs: [CONF-R34, GRD-R39, GRD-R46]
 blocked_by: [US-GRD-20]
 owner: Ianick Noejovich
 assignee_type: either
-status: ready
+status: done
 refined: 2026-12-24
 ---
 
