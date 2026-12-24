@@ -128,7 +128,7 @@ import urllib.parse
 from pathlib import Path
 
 # Seconds any one git or gate subprocess may take. The merge gate reads the host through its
-# CLI and fetches origin, which can be slow; a timeout raises, and raising denies.
+# CLI and fetches the configured remote, which can be slow; a timeout raises, and raising denies.
 TIMEOUT = 300
 # Where the playbooks say to stop; quoted in every "ask" so the person sees why.
 STOP = "the delivery workflow stops for a person here (playbooks/deliver.md, \"Stop and ask\")"
@@ -319,16 +319,21 @@ def plain_help(remote):
 KITCHEN = None
 
 
-def help_line():
-    """The help line of a denial, naming the configured remote (US-GRD-20/AC2).
+def push_remote():
+    """The remote a message tells the agent to push to: the configured one (US-GRD-20/AC2, US-GRD-22/AC2).
 
-    It is built when the denial is made, not once at import, because the remote comes from the
+    It is read when the message is made, not once at import, because the remote comes from the
     loaded kitchen.yml. A denial of a call that names no push, merge, fetch, or pull (a git alias
-    that pushes) has not loaded it yet, so this loads it. When the project does not load
-    (US-GRD-21/AC3) the guard cannot know the remote, and the line names `origin`, as it did before
-    `remote` existed.
+    that pushes, `glab mr create --push`) has not loaded it yet, so this loads it. When the project
+    does not load (US-GRD-21/AC3) the guard cannot know the remote, and the message names `origin`,
+    as it did before `remote` existed (US-GRD-22/AC4).
     """
-    return plain_help(KITCHEN.remote_name() if KITCHEN is not None else "origin")
+    return KITCHEN.remote_name() if KITCHEN is not None else "origin"
+
+
+def help_line():
+    """The help line of a denial, naming the configured remote (US-GRD-20/AC2)."""
+    return plain_help(push_remote())
 
 
 SEPARATORS = set(";&|\n")
@@ -615,7 +620,8 @@ def guard_push(args, cwd, k):
         deny(f"remote.{remote}.push or remote.{remote}.mirror is set, so a push can land somewhere other than "
              "its branch. Remove the setting (a person approves git config changes).")
     if forced:
-        ask(f"This is a force push, which rewrites the branch on origin; {STOP}.", firm=True)
+        # `remote` is the configured remote, loaded above (US-GRD-22/AC1): the branch rewritten is its.
+        ask(f"This is a force push, which rewrites the branch on {remote}; {STOP}.", firm=True)
 
 
 # --- reading shell commands -----------------------------------------------------------------
@@ -1322,16 +1328,17 @@ def guard_glab_create(words):
 
     `--push` pushes the branch, `--fill` (`-f`) pushes it unless `--push=false`, and
     `--auto-merge` merges when the checks pass, after the gate's view went stale. A push is
-    only `git push [-u] origin <branch>`, and a merge only the gated command.
+    only `git push [-u] <remote> <branch>`, where `<remote>` is the configured remote
+    (`push_remote()`), and a merge only the gated command.
     """
     no_push = "--push=false" in words
     for w in words:
         if w == "--push" or (w.startswith("--push=") and w != "--push=false"):
-            deny("`glab mr create --push` pushes the branch; push with `git push [-u] origin <branch>` first, then "
-                 "create the merge request.")
+            deny("`glab mr create --push` pushes the branch; push with "
+                 f"`git push [-u] {push_remote()} <branch>` first, then create the merge request.")
         if (w == "--fill" or w.startswith("--fill=") or re.fullmatch(r"-[A-Za-z]*f[A-Za-z]*", w)) and not no_push:
             deny("`glab mr create --fill` pushes the branch unless `--push=false` is given; push with "
-                 "`git push [-u] origin <branch>` and pass the title and description yourself.")
+                 f"`git push [-u] {push_remote()} <branch>` and pass the title and description yourself.")
         if w.startswith("--auto-merge") and w != "--auto-merge=false":
             deny("`--auto-merge` merges later, after the merge gate's view went stale; the only merge is the gated "
                  "command `python3 scripts/deliver.py merge-command` prints.")
@@ -1367,7 +1374,7 @@ def guard_host(cmd):
     if (name, group, sub) == ("gh", "repo", "sync") and ([w for w in rest[2:] if not w.startswith("-")]
                                                        or "--force" in rest):
         deny("`gh repo sync <repository>` moves a branch on the host (with --force, resets it); branches change only "
-             "through `git push [-u] origin <branch>` and the gated merge.")
+             f"through `git push [-u] {push_remote()} <branch>` and the gated merge.")
     if "api" in rest[:2]:
         api = rest[rest.index("api") + 1:]
         if api_writes(api):
@@ -1375,7 +1382,7 @@ def guard_host(cmd):
                 deny("This host API call merges, moves, or deletes a branch (a merge endpoint, a ref or its deletion, "
                      "or a commit to a branch). "
                      "The only merge is the gated command `python3 scripts/deliver.py merge-command` prints, and the "
-                     "only push is `git push [-u] origin <branch>`.")
+                     f"only push is `git push [-u] {push_remote()} <branch>`.")
             if protection_api(name, api):
                 deny("This host API call writes branch protection or rulesets, which hold against everything the "
                      "guard cannot see, so it is denied even in sandbox mode (GRD-R35, GRD-R37). Change them yourself, "
