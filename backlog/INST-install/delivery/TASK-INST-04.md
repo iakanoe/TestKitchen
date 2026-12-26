@@ -19,7 +19,7 @@ This is a documentation task: no tagged test can prove a layout, so step 6 is sk
 The new `README.md`, section by section (the text is written at step 7 and reviewed in the diff):
 
 - Top: `# Test Kitchen`, the tagline line unchanged, three badges on one line (CI: `https://img.shields.io/github/actions/workflow/status/iakanoe/TestKitchen/ci.yml?branch=main&label=CI` linking to `https://github.com/iakanoe/TestKitchen/actions/workflows/ci.yml`; version: `https://img.shields.io/github/v/tag/iakanoe/TestKitchen?sort=semver&filter=v*&label=version` linking to `https://github.com/iakanoe/TestKitchen/tags`; licence: `https://img.shields.io/github/license/iakanoe/TestKitchen` linking to `LICENSE`), then two sentences: what it is, and that the requirements, tickets, tests, reviews, and decisions live in the repository as plain markdown and nothing merges unless the gates pass. The three addresses were fetched on 2026-12-26 and show `CI: passing`, `version: v0.2.0`, and `license: Apache-2.0`; `filter=v*` is added so that the tag `latest` (TASK-INST-05) can never be the number shown.
-- `## How it works`: one `flowchart TD` Mermaid block, five quoted-label nodes in order (definition, delivery, review, gates, merge) with the names the criterion gives, and one back-edge from review to delivery.
+- `## How it works`: one Mermaid flowchart block (written `flowchart TD`; the owner asked after looking at the render for `flowchart LR`, see the Review report), five quoted-label nodes in order (definition, delivery, review, gates, merge) with the names the criterion gives, and one back-edge from review to delivery.
 - `## Features`: six bullets, one per capability of today's "What you get", each one or two sentences.
 - `## Why`: three bullets (evidence, records, a person decides) and a link to `guide/why.md`.
 - `## Install`: today's section, moved and not edited.
@@ -47,7 +47,7 @@ Constrained by: no accepted ADR (`docs/architecture/` holds only its README). IN
 
 ## Decisions
 
-- Built choices the ticket left open: the badges' extra parameters (`label=CI`, `label=version`, and `filter=v*` so that only tags starting with `v` count, which keeps the tag `latest` from ever being the version shown); the diagram's one back-edge from review to delivery; and the three themes of `## Why` (evidence, records, a person decides). Log: TASK-INST-04 the README landing page is built
+- Built choices the ticket left open, and the owner's change of the diagram's direction to left to right after looking at the rendered page: the badges' extra parameters (`label=CI`, `label=version`, and `filter=v*` so that only tags starting with `v` count, which keeps the tag `latest` from ever being the version shown); the diagram's one back-edge from review to delivery; and the three themes of `## Why` (evidence, records, a person decides). Log: TASK-INST-04 the README landing page is built
 
 ## Platform changes
 
@@ -73,6 +73,8 @@ Diff review (CRITICAL: 0, WARNING: 0, SUGGESTION: 1):
 Reviewed commit: 256de6935775187ebd81c23a52e4a314d49b2794
 CRITICAL: 0, WARNING: 0, SUGGESTION: 1
 
+After the diff review, at the owner's request (they looked at the rendered page, said it renders, and asked for the order to be horizontal), the flowchart's direction changed from `flowchart TD` to `flowchart LR` and its labels were wrapped with more `<br/>` to fit the page width. Nothing else in `README.md` changed. The AC1 to AC6 checks and the Mermaid parse were rerun and pass; this change was not reviewed again.
+
 ## Checks
 
 - `python3 scripts/deliver.py check`: PASS (660 passed), on the commit the diff review read; the changes since are the decision-log entry, the ticket's `status: done`, and the delivery record.
@@ -81,6 +83,7 @@ CRITICAL: 0, WARNING: 0, SUGGESTION: 1
 - No `gate red` and no freeze: no tagged test exists for a documentation task, as the plan says.
 - The three badge addresses, fetched on 2026-12-26: `CI: passing`, `version: v0.2.0`, `license: Apache-2.0`.
 - The Mermaid block parses as a `flowchart-v2` diagram with Mermaid 13.0.0 (`mermaid.parse`), and a deliberately broken block fails with "Unclosed node label". That proves the syntax and not what GitHub draws: the browser tool was not connected, so that GitHub renders it (AC2's last sentence) is not verified by the agent and is the person's to look at on this change request's file view.
+- After the change to `flowchart LR` the Mermaid block still parses as `flowchart-v2`, and the script below passes (its output is of the final file). The owner saw the top-to-bottom version render; that the left-to-right version renders is theirs to confirm.
 - The throwaway script that reads `README.md` and `origin/main:README.md` (outside the repository), its output:
 
 ```
