@@ -33,6 +33,7 @@ Proposals by the agent, not confirmed; a person settles the criteria in `/define
 - Accepted as INST-R48 words it: the highest `vX.Y.Z` tag moves `latest` wherever its commit is, including a commit outside the default branch, because the workflow reads tag names only. The guard keeps the agent from pushing such a tag (US-GRD-23), but a person's push is not checked. A person who wants the workflow to check the branch files a change to INST-R48.
 - Who starts the hand run: the agent when the guard lets its `gh workflow run` through, otherwise the owner. The guard's tag-push rule (US-GRD-23) denies the agent a push of `latest`, which is compatible: the workflow moves it, not the agent.
 - How each criterion is shown is settled in the plan: the selection logic of AC2 and AC3 should be a script in the repository that a test runs against a throwaway repository with a local `origin`, and the YAML of AC1 can be read by a test; AC4 reads the remote and is shown by the command above in the delivery's review.
+- The version badge of `README.md` (TASK-INST-04) reads the repository's tags with `sort=semver` and `filter=v*`, so the tag `latest` should never be the number shown; when the tag `latest` first exists, the delivery looks at `https://img.shields.io/github/v/tag/iakanoe/TestKitchen?sort=semver&filter=v*&label=version` and confirms it still shows the highest `vX.Y.Z`, and files a fix if it does not.
 
 ## Open questions
 
