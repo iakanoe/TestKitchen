@@ -2,7 +2,7 @@
   "about": "Written by Test Kitchen's init.py; do not edit. update and doctor compare files against these hashes.",
   "lock_format": 1,
   "version": "0.2.0",
-  "source": "local checkout (commit 70398dc066b9)",
+  "source": "local checkout (commit 7a40a69cb068)",
   "options": {
     "host": "github",
     "no_claude": false,
@@ -11,7 +11,7 @@
   "files": {
     ".claude/agents/ticket-deliverer.md": "de4f13b15718327f662cf5db900e1f8cde341d70bec018b8d3122018323613cf",
     ".claude/agents/ticket-reviewer.md": "1f6eb905953f6d123c6912cfbd6751431a739e7a3b12e4c5123133ba0273e7f1",
-    ".claude/hooks/guard.py": "dae6622e1afb33498a939b65cd1a0bc250d2530e4954b1241740ca1fa9ff85b1",
+    ".claude/hooks/guard.py": "f0c82e2b8ff5024d923625871b60122a38fa4c8647e185dac06a0561934db1ef",
     ".claude/settings.json": "af0bf7e84ab744abff72a297d4c4ddbb7eb08d76bbb39471c1f2a25ab528c741",
     ".claude/skills/define/SKILL.md": "6ef64ee8a75364902b83d3315b170d9730d6ebc899c38e9ddbfeb981f7b98466",
     ".claude/skills/deliver/SKILL.md": "c8de9e4946b5c73a937e864173cfe260910b5d375950d2547b0df80b78bdd42c",
@@ -19,7 +19,7 @@
     ".github/workflows/check.yml": "1acc84ca99c1ebb93273c5afdf262e660d608ed50ea1e0d5d92942b52a133c11",
     "AGENTS.md": "6b69d286a79d26b9cc37c1919de3f2074d39cb144443b488e7470648789a0978",
     "CLAUDE.md": "ff761821d2a4e3c080c45821c08e273f58c9493b5a1715888ad3a12a52d3ce38",
-    "CONTRIBUTING.md": "10754c3453bd9dda50bab4708c3626eb17512ee88f593fdc07b059059fdf60f6",
+    "CONTRIBUTING.md": "69e67311ffb4d207a7f049886b29d02083eff5444bba964773f639bd470d824e",
     "backlog/README.md": "96422865d01076c564361f6dd8a0d7b19dfd09e4fb3d3f60cffc3d900a9142dd",
     "docs/architecture/README.md": "2a05a1503d1ac74003122b1b8e8e4e445008d9e36d286956a504f3aa93f62076",
     "docs/decision-log.md": "a6acf2f3b2b27033e2b670c659c6a75b15a2b5888d7396a46a080e7103037bfc",

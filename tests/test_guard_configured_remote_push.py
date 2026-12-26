@@ -1,13 +1,19 @@
 """Tests for US-GRD-20 (GRD-R39, GRD-R42, GRD-R44, GRD-R46, CONF-R34): push only through the configured remote.
 
 The guard lets `git push [-u|--set-upstream] <remote> <branch>` through, with `-n`, `--dry-run`,
-`-q`, `--quiet`, `-v`, and `--verbose` in any position (AC1); denies every other shape and names
-`<remote>` instead of `origin` in the push denial and in the help line of every denial (AC2);
-denies every push while `remote.<remote>.push` or `remote.<remote>.mirror` is set, for the
-configured remote only (AC3); and lets the workflow's own command blocks through (AC4).
+`-q`, `--quiet`, `-v`, and `--verbose` in any position; denies every other shape and names
+`<remote>` instead of `origin` in the push denial and in the help line of every denial; denies
+every push while `remote.<remote>.push` or `remote.<remote>.mirror` is set, for the configured
+remote only (US-GRD-20/AC3); and lets the workflow's own command blocks through (US-GRD-20/AC4).
 `<remote>` is the `remote` of `kitchen.yml` (CONF-R30), `origin` when it is not set.
 
-Tests tagged `us_grd_20_acN` check criterion N. Each test runs the installed guard as Claude
+US-GRD-23 replaced US-GRD-20's first two criteria (the push shapes that go through, and the ones
+that are denied) with AC5 and AC6, which add the release-tag push; the tests that proved the old
+two moved here under the new tags, with their assertions unchanged. The tag push itself is tested
+in tests/test_guard_release_tag_push.py.
+
+Tests tagged `us_grd_23_ac5` and `us_grd_23_ac6` check those criteria, and `us_grd_20_ac3` and
+`us_grd_20_ac4` the two that stay. Each test runs the installed guard as Claude
 Code does (a subprocess fed the PreToolUse JSON, in a throwaway project with the real scripts,
 as tests/test_guard.py does), with `remote` unset (which proves the default) and with
 `remote: upstream` (which proves the setting). One test tagged `us_grd_03_ac5` checks that a
@@ -69,7 +75,7 @@ class RemoteCase(unittest.TestCase):
 
 
 class AllowedPushTest(RemoteCase):
-    """US-GRD-20/AC1: the push shapes that go through."""
+    """US-GRD-23/AC5: the push shapes that go through."""
 
     def allowed(self, r):
         calls = [f"git push {r} {B}", f"git push -u {r} {B}", f"git push --set-upstream {r} {B}"]
@@ -80,22 +86,22 @@ class AllowedPushTest(RemoteCase):
                   f"git commit -m \"fix: push the branch, don't merge\" && git push {r} {B}"]
         return calls
 
-    def test_us_grd_20_ac1_a_push_of_a_local_branch_to_the_configured_remote_goes_through(self):
+    def test_us_grd_23_ac5_a_push_of_a_local_branch_to_the_configured_remote_goes_through(self):
         for r, _, p in self.projects():
             self.assertDecision(p, self.allowed(r), "allow")
 
-    def test_us_grd_20_ac1_the_same_push_goes_through_from_a_subfolder(self):
+    def test_us_grd_23_ac5_the_same_push_goes_through_from_a_subfolder(self):
         for r, _, p in self.projects():
             (p.root / "src").mkdir()
             self.assertDecision(p, self.allowed(r), "allow", cwd=p.root / "src")
 
-    def test_us_grd_20_ac2_the_same_shapes_naming_the_other_remote_are_denied(self):
+    def test_us_grd_23_ac6_the_same_shapes_naming_the_other_remote_are_denied(self):
         for r, o, p in self.projects():
             self.assertDecision(p, [c.replace(f" {r} ", f" {o} ") for c in self.allowed(r)[:12]], "deny")
 
 
 class DeniedPushTest(RemoteCase):
-    """US-GRD-20/AC2: the push shapes that are denied, and the remote their messages name."""
+    """US-GRD-23/AC6: the push shapes that are denied, and the remote their messages name."""
 
     LOCAL_PREFIXES = ["refs", "heads", "tags", "remotes", "origin"]
 
@@ -136,12 +142,12 @@ class DeniedPushTest(RemoteCase):
             p.git("branch", f"{prefix}/lb", "HEAD")
         return p
 
-    def test_us_grd_20_ac2_every_other_shape_is_denied(self):
+    def test_us_grd_23_ac6_every_other_shape_is_denied(self):
         for remote in self.REMOTES:
             r = remote or "origin"
             self.assertDecision(self.make(remote), self.denied(r, other(r)), "deny")
 
-    def test_us_grd_20_ac2_the_default_branch_detected_from_the_remote_is_never_pushed_and_is_named(self):
+    def test_us_grd_23_ac6_the_default_branch_detected_from_the_remote_is_never_pushed_and_is_named(self):
         for remote in self.REMOTES:
             r = remote or "origin"
             p = self.make(remote)
@@ -154,13 +160,13 @@ class DeniedPushTest(RemoteCase):
             # `main` is an ordinary branch now.
             self.assertEqual(run_hook(p, f"git push {r} main"), ("allow", ""))
 
-    def test_us_grd_20_ac2_the_default_branch_is_named_when_it_is_main(self):
+    def test_us_grd_23_ac6_the_default_branch_is_named_when_it_is_main(self):
         for r, _, p in self.projects():
             got, reason = run_hook(p, f"git push {r} main")
             self.assertEqual(got, "deny", reason)
             self.assertIn("default branch (main)", reason)
 
-    def test_us_grd_20_ac2_the_push_denial_names_the_configured_remote(self):
+    def test_us_grd_23_ac6_the_push_denial_names_the_configured_remote(self):
         for remote in self.REMOTES:
             r = remote or "origin"
             p = self.make(remote)
@@ -175,7 +181,7 @@ class DeniedPushTest(RemoteCase):
                     reason = run_hook(p, command)[1]
                     self.assertIn(f"git push [-u] {r} <branch>", reason)
 
-    def test_us_grd_20_ac2_a_dotted_remote_name_is_not_a_pattern_in_the_prefix_rule(self):
+    def test_us_grd_23_ac6_a_dotted_remote_name_is_not_a_pattern_in_the_prefix_rule(self):
         p = project("my.remote")
         self.addCleanup(p.close)
         p.git("branch", "myXremote/x", "HEAD")
@@ -187,7 +193,7 @@ class DeniedPushTest(RemoteCase):
 
 
 class HelpLineTest(RemoteCase):
-    """US-GRD-20/AC2: the help line printed with every denial names the configured remote."""
+    """US-GRD-23/AC6: the help line printed with every denial names the configured remote."""
 
     def kinds(self, r):
         return [
@@ -200,7 +206,7 @@ class HelpLineTest(RemoteCase):
             f"gh pr merge {B} --merge --match-head-commit {SHA}",
         ]
 
-    def test_us_grd_20_ac2_every_denial_of_a_call_that_names_a_push_or_a_merge_names_the_configured_remote(self):
+    def test_us_grd_23_ac6_every_denial_of_a_call_that_names_a_push_or_a_merge_names_the_configured_remote(self):
         for r, _, p in self.projects():
             for command, (got, reason) in decisions(p, self.kinds(r)):
                 with self.subTest(remote=r, command=command):
@@ -209,14 +215,14 @@ class HelpLineTest(RemoteCase):
                     if r != "origin":
                         self.assertNotIn("push [-u] origin", reason)
 
-    def test_us_grd_20_ac2_a_denial_of_a_git_alias_that_pushes_names_the_configured_remote(self):
+    def test_us_grd_23_ac6_a_denial_of_a_git_alias_that_pushes_names_the_configured_remote(self):
         for r, _, p in self.projects():
             p.git("config", "alias.p", "push")
             got, reason = run_hook(p, f"git p {r} {B}")
             self.assertEqual(got, "deny", reason)
             self.assertIn(f"`git push [-u] {r} <branch>`", reason)
 
-    def test_us_grd_20_ac2_the_help_line_keeps_origin_when_the_guard_cannot_know_the_remote(self):
+    def test_us_grd_23_ac6_the_help_line_keeps_origin_when_the_guard_cannot_know_the_remote(self):
         p = project("upstream")
         self.addCleanup(p.close)
         p.git("config", "alias.p", "push")

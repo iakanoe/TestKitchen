@@ -10,7 +10,7 @@ tell an agent how to push:
   name `git push [-u] <remote> <branch>`, and no other remote;
 - AC3: with no `remote` key they read as they do today, with `origin`;
 - AC4: when the project does not load, so the guard cannot know the remote, they name `origin`
-  (the help line does the same, US-GRD-20/AC2);
+  (the help line does the same, US-GRD-23/AC6);
 - AC5: the comments and docstrings of the guard, and the CHANGELOG sentence, that named `origin`
   as the remote name the configured one;
 - AC6: the installed root copy of the guard is the template's.

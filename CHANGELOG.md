@@ -2,6 +2,16 @@
 
 Test Kitchen follows semantic versioning. Each release has a `## x.y.z — date` section, newest first, listing its changes and its migration notes: what a project on the previous version must do after `init.py update`. `init.py update` prints the migration notes of every release between the installed version and the new one, so every release keeps a `### Migration notes` subsection, even when it only says "None". Changes not yet released collect under `## Unreleased`, which becomes the next `## x.y.z — date` section when that release is tagged; `init.py update` reads versioned sections only.
 
+## Unreleased
+
+### Added
+
+- The guard lets an agent push a release tag under `autonomy: merge` (GRD-R48, CONF-R30, CONF-R06; US-GRD-23, DEC-GRD-09). `git push <remote> vX.Y.Z` is allowed for one annotated local tag whose name is three numbers in ASCII digits with no leading zero, that has no local branch of the same name, and whose commit the local ref `<remote>/<default>` already holds, with `-n`, `--dry-run`, `-q`, `--quiet`, `-v`, and `--verbose` in any position, from the project's checkout. It is denied when forced (`-f`, `--force…`, `+`), with `-u` or `--set-upstream`, with a second tag or a branch, while `remote.<remote>.push` or `.mirror` is set, or from another checkout, and the denial names the first reason that applies: no local tag, lightweight, not a commit, same name as a local branch, `<remote>/<default>` not fetched, not on `<remote>/<default>`, or a git failure with git's error. Under `autonomy: pr` or `supervised` every word of that form is denied, naming `autonomy` and its value. A word of that form is never a branch, so a branch named `v1.2.3` is not pushed; every other branch word is judged as before, except that a tag of the same name no longer counts: the guard looks a branch up by its full ref (`refs/heads/<name>`), where it used to follow git's short-name lookup, which preferred the tag and so denied the push of an existing branch that a tag shared its name with. This replaces US-GRD-20's first two criteria (the push shapes that go through, and the ones denied), which a tag push contradicted; the shapes they held are unchanged. The installed `.claude/hooks/guard.py` and `CONTRIBUTING.md` are refreshed.
+
+### Migration notes
+
+- The rule is on by default: `autonomy` defaults to `merge`, so after `init.py update` an agent in a project with no `autonomy` key can push a release tag that is annotated and already on the default branch, which the guard denied before. To keep tags a person's, set `autonomy: pr` or `supervised` in `kitchen.yml` (which also stops agent merges; there is no separate switch). Nothing else changes: a push of a local branch, and every denial of it, read as before. What holds against everything is the host's tag protection, which the guard cannot see; set it where your host and plan allow.
+
 ## 0.2.0 — 2026-12-24
 
 ### Added

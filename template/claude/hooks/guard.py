@@ -32,6 +32,14 @@ and quoted search patterns in ordinary programs (`rg 'push'`) don't count. Withi
   `remote.<remote>.mirror` are unset (the same settings of another remote do not count).
   `-n`, `--dry-run`, `-q`, `--quiet`, `-v`, and `--verbose` may go anywhere. A force push
   (`-f`, `--force…`, `+branch`) asks, even in sandbox mode;
+- or, under `autonomy: merge` (the default), a release tag: `git push <remote> vX.Y.Z` (US-GRD-23),
+  one annotated local tag whose name is three numbers in ASCII digits with no leading zero, that has
+  no local branch of the same name, and whose commit `<remote>/<default>` already holds, with the same
+  options, from this project's checkout, and never forced, with `-u`, with a second tag, or with a
+  branch. A word of that form is never a branch. Under `autonomy: pr` or `supervised` every such
+  word is denied: a person pushes the tag. The denial names the first reason that applies (no local
+  tag, lightweight, not a commit, same name as a local branch, `<remote>/<default>` not fetched, not
+  on `<remote>/<default>`, or a git failure);
 - a merge (`gh pr merge …` or `glab mr merge …`) is allowed only when it is alone in its
   call, kitchen.yml says `autonomy: merge`, the host is not `manual`, its words equal
   exactly what `scripts/hosts.py` `merge_argv(<number>, <sha>)` returns for the configured
@@ -241,7 +249,7 @@ class Kitchen:
     push, fetch, and pull is allowed, GRD-R44), so a broken install (a missing script, invalid
     kitchen.yml, no PyYAML) blocks exactly those and nothing else. A denial of any other Bash
     call also loads them, once, to name the configured remote in its help line (`help_line`,
-    US-GRD-20/AC2); a load failure there only makes the line say `origin`, and denies nothing more.
+    US-GRD-23/AC6); a load failure there only makes the line say `origin`, and denies nothing more.
     """
 
     def __init__(self, root):
@@ -315,12 +323,12 @@ def plain_help(remote):
 
 
 # The project's Kitchen, set once by main(), so that a denial anywhere in the guard can name the
-# configured remote in its help line without every function carrying it (US-GRD-20/AC2).
+# configured remote in its help line without every function carrying it (US-GRD-23/AC6).
 KITCHEN = None
 
 
 def push_remote():
-    """The remote a message tells the agent to push to: the configured one (US-GRD-20/AC2, US-GRD-22/AC2).
+    """The remote a message tells the agent to push to: the configured one (US-GRD-23/AC6, US-GRD-22/AC2).
 
     It is read when the message is made, not once at import, because the remote comes from the
     loaded kitchen.yml. A denial of a call that names no push, merge, fetch, or pull (a git alias
@@ -332,7 +340,7 @@ def push_remote():
 
 
 def help_line():
-    """The help line of a denial, naming the configured remote (US-GRD-20/AC2)."""
+    """The help line of a denial, naming the configured remote (US-GRD-23/AC6)."""
     return plain_help(push_remote())
 
 
@@ -491,7 +499,7 @@ def branch_pattern(remote):
 
     Used with `fullmatch`, so a word that ends in a newline (a quoted newline is plain shell) fails. The
     remote's characters are escaped, so with `remote: my.remote` the branch `myXremote/x` is not a
-    `<remote>/` prefix. One pattern serves the push rule (US-GRD-20/AC2) and the fetch and pull rule
+    `<remote>/` prefix. One pattern serves the push rule (US-GRD-23/AC6) and the fetch and pull rule
     (US-GRD-21/AC2), which refuse the same prefixes; `origin/` stays refused when the remote is another
     name, because `origin/main` still reaches a remote-tracking branch.
     """
@@ -578,13 +586,23 @@ def guard_merge(words, cwd, k):
              + (r.stdout + r.stderr).strip())
 
 
-def guard_push(args, cwd, k):
-    """`git push [-u|--set-upstream] <remote> <branch>`, `<remote>` being the configured remote (GRD-R39, GRD-R46).
+# A release tag word: `vX.Y.Z`, three numbers in ASCII digits with no leading zero (US-GRD-23/AC1). Spelled out
+# with [0-9], not \d, which also matches digits of other scripts; used with `fullmatch`, so a word that ends in a
+# newline (a quoted newline is plain shell) is no tag word. A word of this form is always a tag push, never a
+# branch: that is what keeps a branch named `v1.2.3` from being pushed in a tag's place (US-GRD-23/AC5).
+TAG_WORD = re.compile(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 
-    The options of PUSH_OPTIONS may stand anywhere. Anything else is denied: a force push alone
-    asks (US-GRD-03/AC5), and one of the default branch is denied with the rest.
+
+def guard_push(args, cwd, k):
+    """`git push [-u|--set-upstream] <remote> <branch>` or `git push <remote> vX.Y.Z`, `<remote>` being the
+    configured remote (GRD-R39, GRD-R46, GRD-R48).
+
+    The options of PUSH_OPTIONS may stand anywhere. A word of the form `vX.Y.Z` is a release tag push and
+    goes to guard_tag_push (US-GRD-23); any other word must be an existing local branch that is not the
+    default branch (US-GRD-23/AC5, AC6). Anything else is denied: a force push of a branch alone asks
+    (US-GRD-03/AC5), and one of the default branch is denied with the rest.
     """
-    forced, rest = False, []
+    forced, upstream, rest = False, False, []
     for a in args:
         if a in {"-f", "--force"} or a.startswith("--force"):
             forced = True
@@ -592,10 +610,18 @@ def guard_push(args, cwd, k):
             deny(f"`git push {a}` isn't part of the workflow. " + help_line())
         elif not a.startswith("-"):
             rest.append(a)
-    # The configured remote (CONF-R30, US-GRD-20/AC1): the only remote a push may name. Loaded here,
+        elif a in {"-u", "--set-upstream"}:
+            upstream = True
+    # The configured remote (CONF-R30, US-GRD-23/AC6): the only remote a push may name. Loaded here,
     # before the shape is judged, because the shape names it; guard_bash has loaded it already.
     k.require("this push")
     remote = k.cfg.remote
+    # A `+` before a word forces it; it is stripped to see the word, and remembered as a force.
+    words = [w[1:] if w.startswith("+") else w for w in rest[1:]]
+    tags = [w for w in words if TAG_WORD.fullmatch(w)]
+    if tags:
+        guard_tag_push(tags[0], rest, forced or any(w.startswith("+") for w in rest[1:]), upstream, cwd, k)
+        return
     if len(rest) != 2 or rest[0] != remote:
         deny(f"Push one branch to {remote} by name: `git push [-u] {remote} <branch>` (not a bare push, HEAD, "
              f"another remote, or several branches).")
@@ -603,25 +629,111 @@ def guard_push(args, cwd, k):
     forced = forced or rest[1].startswith("+")
     same_checkout(cwd, k, "the push")
     default = k.kl.default_branch(k.root)
-    full = (sh(["git", "rev-parse", "--symbolic-full-name", name], cwd).stdout.strip()
-            if branch_pattern(remote).fullmatch(name) and name != "HEAD" else "")
+    # A branch is looked up by its full ref, so a tag of the same name never stands in for it or hides it
+    # (US-GRD-23/AC5, AC6: a word that is not of the form `vX.Y.Z` is a branch even when a tag has its name).
+    exists = (bool(branch_pattern(remote).fullmatch(name)) and name != "HEAD"
+              and sh(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{name}"], cwd).returncode == 0)
     # Compared without case too: on a case-insensitive file system `MAIN` can name `main`.
-    if name.lower() == default.lower() or full != f"refs/heads/{name}":
+    if name.lower() == default.lower() or not exists:
         deny(f"`{rest[1]}` is not a local branch other than the default branch ({default}). Nothing is "
              "pushed to the default branch directly, and a push names one branch, without a refspec (`a:b`), "
              f"wildcard, `HEAD`, or `refs/`. Push a local branch as `git push [-u] {remote} <branch>`.")
-    # GRD-R42: only the configured remote's settings count, and git's key for it is compared here, not
-    # matched by a pattern built from the remote's name, so a `.` or `-` in the name is never special
-    # (`remote.myXremote.push` is not `remote.my.remote.push`). `-z` separates records with NUL, so a
-    # value with a newline cannot pass for another key.
+    deny_push_settings(remote, cwd)
+    if forced:
+        # `remote` is the configured remote, loaded above (US-GRD-22/AC1): the branch rewritten is its.
+        ask(f"This is a force push, which rewrites the branch on {remote}; {STOP}.", firm=True)
+
+
+def deny_push_settings(remote, cwd):
+    """Deny a push while the configured remote's `push` or `mirror` setting is set (GRD-R42, US-GRD-20/AC3).
+
+    Only the configured remote's settings count, and git's key for it is compared here, not matched by a
+    pattern built from the remote's name, so a `.` or `-` in the name is never special
+    (`remote.myXremote.push` is not `remote.my.remote.push`). `-z` separates records with NUL, so a value
+    with a newline cannot pass for another key. A tag push is held to it too (US-GRD-23).
+    """
     keys = {f"remote.{remote}.push", f"remote.{remote}.mirror"}
     listed = sh(["git", "config", "-z", "--get-regexp", r"^remote\..*\.(push|mirror)$"], cwd).stdout
     if any(record.split("\n", 1)[0] in keys for record in listed.split("\0")):
         deny(f"remote.{remote}.push or remote.{remote}.mirror is set, so a push can land somewhere other than "
              "its branch. Remove the setting (a person approves git config changes).")
-    if forced:
-        # `remote` is the configured remote, loaded above (US-GRD-22/AC1): the branch rewritten is its.
-        ask(f"This is a force push, which rewrites the branch on {remote}; {STOP}.", firm=True)
+
+
+def guard_tag_push(tag, rest, forced, upstream, cwd, k):
+    """`git push <remote> vX.Y.Z`: a release tag, which a person tags and an agent may push (US-GRD-23, GRD-R48).
+
+    `tag` is the first word of the form `vX.Y.Z`; `rest` the non-option words after `push`. Allowed only under
+    `autonomy: merge`, for an annotated local tag of a commit that `<remote>/<default>` already holds, so what
+    is tagged is what a merge put on the default branch. Nothing here creates a tag or moves a ref: the tag is
+    the person's, and a call that creates it and pushes it in one command is denied before this runs (`git tag`
+    is not a subcommand of a call that pushes). A tag push is never forced and takes no `-u` (AC3).
+    """
+    remote = k.cfg.remote
+    # Who pushes comes first (AC2), before any other rule and any reason, so a person who set `pr` or
+    # `supervised` is told why and not that the tag is lightweight.
+    if k.cfg.autonomy != "merge":
+        deny(f"An agent does not push a release tag ({tag}) here: kitchen.yml sets autonomy: {k.cfg.autonomy}, and "
+             "a tag is pushed by an agent only under `autonomy: merge`. Stop at the tag and tell the person; "
+             "they push it.")
+    if rest[0] != remote:
+        deny(f"Push one tag to {remote} by name: `git push {remote} vX.Y.Z` (not a bare push, another remote, "
+             "or several words).")
+    if len(rest) != 2:
+        deny(f"Push one release tag alone: `git push {remote} vX.Y.Z`, with no second tag and no branch "
+             "in the same call.")
+    if forced or upstream:
+        deny(f"A release tag push is never forced and sets no upstream: `git push {remote} vX.Y.Z`, with no "
+             "`-f`, `--force…`, `+`, `-u`, or `--set-upstream`.")
+    same_checkout(cwd, k, "the push")
+    deny_push_settings(remote, cwd)
+    default = k.kl.default_branch(k.root)
+    ref = f"refs/remotes/{remote}/{default}"
+
+    def cannot_read(what, r):
+        deny(f"git cannot read {what} for the tag `{tag}`: "
+             + ((r.stderr or r.stdout).strip() or f"exit {r.returncode}") + ". Nothing is pushed.")
+
+    def answer(r, what):
+        """True for exit 0, False for a clean exit 1 (git's "no" for rev-parse --verify and merge-base
+        --is-ancestor); anything else, or an exit 1 with an error on stderr (git reports a missing object it
+        walks into that way), is a git failure, not an answer."""
+        if r.returncode == 0:
+            return True
+        if r.returncode == 1 and not r.stderr.strip():
+            return False
+        cannot_read(what, r)
+
+    # The reasons, in the order the criterion gives them (AC4); each is judged at the step where git
+    # answers, and a git failure at a step is reported there, before any later reason.
+    tag_ref = f"refs/tags/{tag}"
+    if not answer(sh(["git", "rev-parse", "--verify", "--quiet", tag_ref], cwd), "the tag"):
+        deny(f"There is no local tag `{tag}`: create the annotated tag first (a person tags a release).")
+    r = sh(["git", "cat-file", "-t", tag_ref], cwd)
+    if r.returncode:
+        cannot_read("the tag", r)
+    if r.stdout.strip() != "tag":
+        deny(f"`{tag}` is a lightweight tag: a release tag is annotated (`git tag -a {tag} -m <message>`).")
+    # Followed through any annotated tags to what it finally points at.
+    r = sh(["git", "rev-parse", "--verify", "--quiet", f"{tag_ref}^{{}}"], cwd)
+    if r.returncode:
+        cannot_read("what the tag points at", r)
+    target = r.stdout.strip()
+    r = sh(["git", "cat-file", "-t", target], cwd)
+    if r.returncode:
+        cannot_read("what the tag points at", r)
+    if r.stdout.strip() != "commit":
+        deny(f"`{tag}` points to a {r.stdout.strip() or 'thing'}, which is not a commit: a release tag marks "
+             "a commit.")
+    if answer(sh(["git", "rev-parse", "--verify", "--quiet", f"refs/heads/{tag}"], cwd), "the branches"):
+        deny(f"`{tag}` has the same name as a local branch, so a push of that word is ambiguous. "
+             "Rename or delete the branch.")
+    # The remote-tracking ref by its full name: `<remote>/<default>` alone is also a local branch name.
+    if not answer(sh(["git", "rev-parse", "--verify", "--quiet", ref], cwd), f"{remote}/{default}"):
+        deny(f"{remote}/{default} is not known here, so the commit of `{tag}` cannot be checked against it: "
+             f"fetch it with `git fetch {remote}` and try again.")
+    if not answer(sh(["git", "merge-base", "--is-ancestor", target, ref], cwd), f"{remote}/{default}"):
+        deny(f"The commit of `{tag}` is not on {remote}/{default}: a release tag marks a commit that is already "
+             f"on the default branch. Merge it first, then `git fetch {remote}`.")
 
 
 # --- reading shell commands -----------------------------------------------------------------
@@ -1928,7 +2040,7 @@ def main():
     cwd = call.get("cwd") or str(root)
     lock = Lock(root)
     if tool == "Bash":
-        KITCHEN = Kitchen(root)  # the help line of every denial names its remote (US-GRD-20/AC2)
+        KITCHEN = Kitchen(root)  # the help line of every denial names its remote (US-GRD-23/AC6)
         guard_bash(str(args.get("command") or ""), cwd, root, KITCHEN, lock)
     else:
         # A Write call replaces the whole file; Edit and MultiEdit change part of it (GRD-R34).

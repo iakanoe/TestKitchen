@@ -25,7 +25,7 @@ May the agent push a release tag, so that a release runs in the same automated f
 
 - (a) Allow it only under `autonomy: merge`: `git push <remote> vX.Y.Z`, never forced, for an annotated local tag whose commit is on `<remote>/<default>`.
   - For: no new config key, since the agent already merges on green at that level, and `pr` and `supervised` stay person-only.
-  - Against: it ties publishing to merge autonomy, and because `autonomy` defaults to `merge` the rule is on by default for every project; it loosens GRD-R46's branch-only push and contradicts US-GRD-20/AC2 (a branch that does not exist locally is denied).
+  - Against: it ties publishing to merge autonomy, and because `autonomy` defaults to `merge` the rule is on by default for every project; it loosens GRD-R46's branch-only push and contradicts US-GRD-20's second criterion (a branch that does not exist locally is denied).
 - (b) Allow it always, on the same conditions.
   - For: the simplest rule.
   - Against: a project under `pr` or `supervised` would let the agent publish, which contradicts what those levels mean.
@@ -43,4 +43,4 @@ May the agent push a release tag, so that a release runs in the same automated f
 
 ## Outcome
 
-Decided on 2026-12-24 by Ianick Noejovich: option (a), after being told the rule is on by default because `autonomy` defaults to `merge`. Recorded in GRD-R48 (which supersedes GRD-R46), US-GRD-23 (draft; replaces US-GRD-20/AC2), and the decision-log entry "Releases run in the same flow as define and deliver".
+Decided on 2026-12-24 by Ianick Noejovich: option (a), after being told the rule is on by default because `autonomy` defaults to `merge`. Recorded in GRD-R48 (which supersedes GRD-R46), US-GRD-23 (draft; replaces US-GRD-20's first two criteria), and the decision-log entry "Releases run in the same flow as define and deliver".

@@ -47,7 +47,7 @@ Every rule in Test Kitchen answers one question: how can a person trust work the
 - **The description is committed as a delivery record.** Hosts change, accounts close, and change requests get hard to find. A record in the repository keeps the plan, the review, and the decisions next to the code they explain.
 - **Nothing merges on a failing or pending check.** A merge "because it is probably fine" is exactly the trust problem this exists to remove.
 - **Merges are pinned to the commit the checks passed on.** Otherwise something pushed between the check and the merge would ride along unchecked.
-- **The guard fails closed, and pushes go only to the ticket branch.** If the guard errors, refusing is the safe answer. The default branch only changes through a merge that passed the gate.
+- **The guard fails closed, and pushes go only to the ticket branch, or to a release tag a person made.** If the guard errors, refusing is the safe answer. The default branch only changes through a merge that passed the gate; a release tag is pushed only when its commit is already on it, and only under `autonomy: merge`.
 - **Editing the framework, `docs/`, and CI asks a person.** An agent could otherwise make a gate pass by changing the gate.
 - **Autonomy levels.** Teams differ in how much they trust an agent; `merge`, `pr`, and `supervised` let them choose without changing the process.
 - **The hotfix lane still writes tests first.** Urgency is when mistakes happen. The lane skips planning rounds, not proof, and logs why it was used.
