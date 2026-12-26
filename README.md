@@ -2,22 +2,37 @@
 
 *Let the agents cook (then taste the food) AKA vibecoding for devs with trust issues.*
 
-Test Kitchen is a small framework you install into a repository so AI agents can define and deliver your project under guardrails. Requirements and tickets live in the repository as plain markdown. Tests are written first, seen failing, and then frozen. A reviewer with fresh context checks the plan, the tests, and the final diff. Every gap and decision found along the way is written down. Nothing merges unless deterministic gates pass. It works with any language, any test runner that writes JUnit XML, GitHub, GitLab, or no host at all, and any agent that can read markdown and run a script.
+[![CI](https://img.shields.io/github/actions/workflow/status/iakanoe/TestKitchen/ci.yml?branch=main&label=CI)](https://github.com/iakanoe/TestKitchen/actions/workflows/ci.yml) [![version](https://img.shields.io/github/v/tag/iakanoe/TestKitchen?sort=semver&filter=v*&label=version)](https://github.com/iakanoe/TestKitchen/tags) [![license](https://img.shields.io/github/license/iakanoe/TestKitchen)](LICENSE)
+
+Test Kitchen is a small framework you install into a repository so AI agents can define and deliver your project under guardrails. Requirements, tickets, tests, reviews, and decisions live in the repository as plain markdown, and nothing merges unless deterministic gates pass.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Define<br/>playbooks/define.md<br/>requirements,<br/>decisions, tickets"] --> B["Deliver<br/>playbooks/deliver.md<br/>plan, failing tests,<br/>implementation, check"]
+    B --> C["Review<br/>playbooks/review.md<br/>a fresh context checks<br/>plan, tests, and diff"]
+    C -->|findings fixed| B
+    C --> D["Gates<br/>scripts/deliver.py<br/>gate red, gate pr,<br/>gate merge"]
+    D --> E["Merge<br/>scripts/deliver.py<br/>merge-command,<br/>only on green"]
+```
+
+## Features
+
+- **A definition workflow** (`/define`): turns a rough description, or existing code, into a product doc, numbered requirements, epics, and tickets with acceptance criteria. It asks about three questions at a time and turns what nobody can answer yet into decision tickets.
+- **A delivery workflow** (`/deliver`): picks the next ready ticket, writes failing tests that name its criteria, implements, and gets a fresh-context review. It records every gap and decision, opens the change request, and merges only on green.
+- **Scripts that hold the facts**: `scripts/backlog_check.py` validates tickets, requirements, and coverage. `scripts/deliver.py` picks work, runs the gates (`gate red`, `gate pr`, `gate merge`, `check`), and prints a status screen and release notes.
+- **A merge guard for Claude Code**: a hook that refuses any merge the gate has not passed, and any push to the default branch.
+- **CI for GitHub or GitLab**: a `check` job that runs the same checks on every change request.
+- **Plain-markdown playbooks and an installer**: any agent that can read markdown and run a script can follow the playbooks, and the installer never overwrites your files.
 
 ## Why
 
-An agent can write a lot of plausible code quickly. The hard part is trusting it. Did it build what was asked, or what it guessed? Do the tests prove the requirement, or were they written to pass the code? Did it quietly decide something a person should have decided? Will anyone know why the code looks the way it does in six months?
+- **Trust needs evidence.** Each criterion has a test that names it and was seen failing before the code existed, and a reviewer with fresh context checks the plan, the tests, and the final diff.
+- **Records beat memory.** A requirement is a numbered line in `docs/`, and every gap and decision found along the way is written down, so the next reader can see why the code looks the way it does.
+- **A person decides, and scripts gate.** Choices that belong to a person are asked, never guessed, and the merge happens only when scripts, not the agent's own judgment, say the gates pass.
 
-Test Kitchen answers those questions with records and scripts instead of hope. The requirement is a numbered line in `docs/`. The ticket cites it and lists acceptance criteria. Each criterion has a test that names it and was seen failing before the code existed. The change request carries the plan, the review, and every decision, and it is committed as a record. The merge happens only when scripts, not the agent's own judgment, say the gates pass. [guide/why.md](guide/why.md) explains each rule.
-
-## What you get
-
-- **A definition workflow** (`/define`): turns a rough description, or existing code, into a product doc, requirement lines, epics, and tickets with acceptance criteria, asking about three questions at a time and turning what nobody can answer yet into decision tickets.
-- **A delivery workflow** (`/deliver`): picks the next ready ticket deterministically, plans from its criteria, writes failing tagged tests, implements, checks, gets a fresh-context review, records every gap and decision, opens the change request, and merges only on green.
-- **Scripts that hold the facts**: `scripts/backlog_check.py` validates tickets, requirements, and coverage; `scripts/deliver.py` picks work and runs the gates (`gate red`, `gate pr`, `gate merge`, `check`), prints a status screen and release notes.
-- **A merge guard for Claude Code**: a hook that refuses any merge the gate has not passed, and any push to the default branch.
-- **CI for GitHub or GitLab**: a `check` job that runs the same checks on every change request.
-- **Plain-markdown playbooks** that any agent can follow, and an installer that never overwrites your files.
+[guide/why.md](guide/why.md) explains each rule.
 
 ## Install
 
@@ -48,7 +63,7 @@ exactly. Ask me the questions it lists before writing anything, and do not commi
 
 `init.py` is not copied into your project. To check the install any time, run `curl -fsSL https://raw.githubusercontent.com/iakanoe/TestKitchen/v0.2.0/init.py | python3 - doctor` from the project folder (or `python3 <clone>/init.py doctor` from a clone). [guide/install.md](guide/install.md) covers every flag, `update`, `doctor`, the list of installed files, and how to remove Test Kitchen by hand.
 
-## Quick tour
+## Usage
 
 ```text
 /define                          describe the product; get requirements, epics, and tickets

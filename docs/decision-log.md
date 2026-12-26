@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-26 — TASK-INST-04 the README landing page is built
+
+- Decision: TASK-INST-04 is delivered as its criteria say. Built choices the ticket left open, decided here by the agent: (1) the badges carry `label=CI` and `label=version`, and the version badge adds `filter=v*` to the ticket's proposed `sort=semver`, so that only tags starting with `v` count and the tag `latest` (TASK-INST-05) can never be the number shown; the three addresses were fetched and show `CI: passing`, `version: v0.2.0`, and `license: Apache-2.0`; (2) the diagram has one back-edge, from review to delivery, labelled "findings fixed"; (3) `## Why` has three bullets (trust needs evidence, records beat memory, a person decides and scripts gate); (4) the `README.md` Install section is copied byte for byte from the default branch by a script, and the old "Quick tour" became "Usage" with its text kept; (5) a note on TASK-INST-05 asks its delivery to confirm the version badge once `latest` exists; (6) a `## Unreleased` entry in `CHANGELOG.md` says the README is restructured, with `Migration: none`; (7) the owner, having looked at the rendered page, asked for the flowchart to run left to right, so it is `flowchart LR` with its labels wrapped to fit the page, where it was first written top to bottom (`flowchart TD`, which the ticket's notes name as an example of plain syntax; the ticket is `done` and is not rewritten).
+- Why: the criteria fix the layout and the content, and leave these details open; (1) is the one that could make the page show a wrong version later.
+- Decided by: the agent, within the criteria the owner confirmed on 2026-12-26; the owner for (7).
+- Recorded in: TASK-INST-04 (`status: done`), `README.md`, `CHANGELOG.md` (Unreleased, Changed), TASK-INST-05 (a note, not a criterion).
+- Platform changes: none.
+
 ### 2026-12-26 — TASK-INST-04 is confirmed and ready
 
 - Decision: the owner confirmed TASK-INST-04's AC1 to AC6 as written, including the agent's readings (the exact headings and order of AC3, one flowchart of five nodes under `## How it works`, and the banned-word list of AC6), named the owner, and marked it ready. The ticket review found no CRITICAL and five WARNINGs, all settled: the confirmed layout is worded as AC3 words it, the diagram's nodes and what each names are fixed, "no kitchen metaphor" cites the spec's banned list, the owner is named, and this log has the scope entry; its fixes were not reviewed again.
