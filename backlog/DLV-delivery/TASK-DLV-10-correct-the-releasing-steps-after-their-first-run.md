@@ -36,3 +36,4 @@ Proposals by the agent, not confirmed.
 ## Open questions
 
 - None known beyond the criteria above; a person settles them at refinement.
+- Whether AC4 names the changelog file and the release heading format of the rewritten bullet: DEC-DLV-10. Until decided: AC4 does not name them, and TASK-DLV-11's AC1 stops `/release` and asks the owner to write them.

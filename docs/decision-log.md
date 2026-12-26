@@ -2,6 +2,70 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-26 — TASK-DLV-11 is confirmed ready
+
+- Decision: the owner confirmed AC1, AC2, AC3, AC4 and AC7 as the live criteria of TASK-DLV-11 (AC5 and AC6 moved to TASK-DLV-13). They confirmed the agent's five proposals: the decision-log entry in AC3, the first-parent release commit, the headless stop, the wording of the wait rule, and the title `chore: release X.Y.Z` with commit messages following `deliver.md`. They confirmed the five items beyond DLV-R79: the no-rule version menu, refusing a number that has a release heading, the ancestor stop, the "it is history" path, and the wording of DLV-R79's three insertions and the preamble definitions. The ticket is `ready`, with `refined: 2026-12-26`.
+- Why: seven refinement rounds and two clean reviews (no CRITICAL, every WARNING settled) left nothing to decide before delivery.
+- Decided by: Ianick Noejovich.
+- Recorded in: TASK-DLV-11. DEC-DLV-09 and DEC-DLV-10 stay draft, and the criteria stop at them until they are decided; TASK-DLV-13 stays draft.
+- Platform changes: none.
+
+### 2026-12-26 — TASK-DLV-11 is refined a tenth time
+
+- Decision: after the gate-check review (CRITICAL 0, WARNING 4, SUGGESTION 7), the owner decided two things and approved two tables. (1) The file named at the DEC-DLV-09 stop is any committed file, read whole as what the release must do. (2) After these fixes the ticket goes to the readiness checkpoint with no further review, since the pass rule (no CRITICAL, every WARNING settled) is met. The tables: AC7 asks only for "it is history" and otherwise reports and ends the run; the hand-written description, the title `chore: release X.Y.Z` and the commit messages; "cancel" and an invalid rule result in AC2; the switch to the default branch in AC3 and AC4; the printed tag, push and install commands; a bounded heading match (a space or the end must follow the number); the local-only tag in AC7; `git status --porcelain` for a clean tree; the scope of the empty-result Note; the "names no ticket or DEC" clause; and the plain `git push <remote> vX.Y.Z` form. Checked in this session in a scratch repository: the installed guard lets the release's git commands through (tag, switch, fetch, ls-remote, push of the release branch, push of a tag on a commit that is on `origin/main`) and refuses `refs/tags/…` and `--delete`.
+- Why: the review found contradictions inside AC7 and AC2 and rules that lived only in the plan.
+- Decided by: Ianick Noejovich; the new wording is the agent's, for the owner to confirm.
+- Recorded in: TASK-DLV-11. The ticket stays `draft` until the readiness checkpoint.
+- Platform changes: none.
+
+### 2026-12-26 — TASK-DLV-11 is refined a ninth time
+
+- Decision: after a sixth review of TASK-DLV-11 (CRITICAL 0, WARNING 6, SUGGESTION 6), the owner decided two things and approved two tables. (1) `verify:` runs after the tag, in this order: checks, tag, push, install check, `verify:`; a failure after the tag is reported and the fix is a new release. (2) The interim for DEC-DLV-09 is a stop where the person names a file that goes in as the ticket path, for that release only, and a decision round on DEC-DLV-09 follows in this session. The owner asked whether the "exactly these inputs" rule of `review.md` can change: it can, through DLV-R41 and DLV-R42 (both "observed in code", not yet confirmed by a person), which that round decides. The tables: the options of AC2, the `## Plan` content of a release's description, the preamble rules in AC1, AC1 never switches or fast-forwards, AC7's answers and `git ls-remote --heads`, no ticket IDs in shipped text, a Note on the cost of an empty check result after a merge, stale references fixed, and the criteria beyond DLV-R79 settled at the readiness checkpoint.
+- Why: a tag cannot be moved, and the interim had to name a form that stays within `review.md`.
+- Decided by: Ianick Noejovich; the new wording is the agent's, for the owner to confirm.
+- Recorded in: TASK-DLV-11, TASK-DLV-13. The tickets stay `draft` until the readiness checkpoint.
+- Platform changes: none.
+
+### 2026-12-26 — TASK-DLV-11 is refined an eighth time
+
+- Decision: after a fifth review of TASK-DLV-11 (CRITICAL 1, WARNING 8, SUGGESTION 4) and a first review of TASK-DLV-13 (CRITICAL 4, WARNING 9, SUGGESTION 2), the owner decided four things. (1) TASK-DLV-11 is a new release run from start to end: AC5 and AC4's "merged by a person" path move to TASK-DLV-13, and AC3's stop at "ready to merge" says what remains for a person. (2) TASK-DLV-13 is refined later; its findings are in its Notes, and its `replaces: [TASK-DLV-11/AC7]` is added once TASK-DLV-11 is `done`, because `backlog_check.py` accepts only criteria of done tickets (an earlier statement that it would be added now was wrong). (3) Five fixes: a general stop clause in AC1, no-rule version options from the highest tag (from 0.0.0 with none) and a number the person may name, the clean-tree check after AC7, the DEC-DLV-09 stop holding for one release only, and "newest" meaning the topmost heading. (4) Four fixes: a number with an existing release heading is refused, one rule for an empty check result, a pointer for the stale notes and the epic description, and a Note that the release's description is written by hand.
+- Why: the reviews found criteria that could not be reached from their own ticket (a run after a person's merge stops at AC7 before AC5) and a resume design that is not ready for a decision round.
+- Decided by: Ianick Noejovich; the new wording is the agent's, for the owner to confirm.
+- Recorded in: TASK-DLV-11, TASK-DLV-13, the DLV epic's description. The tickets stay `draft` until the readiness checkpoint.
+- Platform changes: none.
+
+### 2026-12-26 — TASK-DLV-11 is refined a seventh time
+
+- Decision: after a fourth fresh-context review (CRITICAL 1, WARNING 6, SUGGESTION 4), the owner decided four things. (1) AC6 (resuming a release in flight) moves to a new task, TASK-DLV-13, so TASK-DLV-11 keeps AC1 to AC5 and a stop-only AC7 that stops and asks when it finds a release in flight. (2) Until DEC-DLV-09 is decided, AC3 stops at the final review and asks the person what the reviewer judges against. (3) With no version rule in the `Releasing` bullet, the version question offers lettered patch, minor and major options. (4) Four fixes: the wait rule per case (step 12 for a change request's commit, step 13 for a default-branch commit, and the empty-result wording), DEC-DLV-10 for the gap in TASK-DLV-10 AC4, `<remote>` and `<default>` defined in the preamble, and AC4's tag-on-another-commit stop explained as reachable only by a race.
+- Why: four reviews kept finding new gaps in AC6's sub-steps, which also held most of the unconfirmed agent proposals, and the interim for DEC-DLV-09 did not fail closed. The earlier statement that splitting AC6 would put the ticket over `split_threshold` held only for a split inside the ticket.
+- Decided by: Ianick Noejovich; the new wording is the agent's, for the owner to confirm.
+- Recorded in: TASK-DLV-11, TASK-DLV-13 (new draft, owner TBD), DEC-DLV-10 (new draft, owner TBD), TASK-DLV-10 (an open question instead of a note), the DLV epic's `## Open`. The tickets stay `draft` until the readiness checkpoint.
+- Platform changes: none.
+
+### 2026-12-26 — TASK-DLV-11 is refined a sixth time
+
+- Decision: after a third fresh-context review (CRITICAL 0, WARNING 6, SUGGESTION 3), the owner decided four things. (1) The final review of a change with no ticket is filed as DEC-DLV-09; until it is decided AC3 follows `deliver.md` "Other changes" as written. (2) After "it is history" in AC6(1) the run goes to state (4), a new release. (3) The version-number question uses the questions-round format of `deliver.md`, lettered options with For and Against. (4) Five wording and gap fixes: AC1 states the preamble's rules in a section before the steps and stops when the highest tag is not an ancestor of `<remote>/<default>`; AC3 merges only after the checks on the latest commit pass; AC6(3) lists the check and the final review among the steps shown as done, and the changelog heading marks the release steps; AC6(1) says "as defined above"; AC2 and AC6(1) lose clauses their other clauses imply.
+- Why: the review found that a release has no ticket for its final review to read, that a first release with changelog history dead-ended, that AC2's question broke the rule that every stop-question has options, and that a resumed run could reach `gate pr` unreviewed.
+- Decided by: Ianick Noejovich; the new wording is the agent's, for the owner to confirm.
+- Recorded in: TASK-DLV-11, DEC-DLV-09 (new draft, owner TBD), the DLV epic's `## Open`. The ticket stays `draft` until the readiness checkpoint.
+- Platform changes: none.
+
+### 2026-12-26 — TASK-DLV-11 is refined a fifth time
+
+- Decision: after a second fresh-context review (CRITICAL 0, WARNING 4, SUGGESTION 6), the owner decided four things. (1) A release heading is a heading of the changelog file that matches the heading format the `Releasing` bullet names for a version number, and AC4 and AC6 use that one definition; a note on TASK-DLV-10 says its bullet must name the file and the format. (2) An empty check result, whether no checks or checks not yet started, stops the run and asks the person, who may confirm to go on. (3) The agent proposals in the Notes of TASK-DLV-11 (the content of the decision-log entry, the headless stop, the manual-host claim, the several-branches question, the closed-unmerged stop, resuming from AC3's sub-steps, the first-parent rule for the release's commit) stay proposals, and the owner confirms them one by one at the readiness checkpoint. (4) Five wording changes: AC1 stops when the bullet names no changelog file or no release heading format, and its fetch includes tags; AC2 asks again until the number is valid; the preamble says what "the default branch" means and that the run never moves or deletes a tag; AC3 says a release asks for no plan or test approval under `supervised`.
+- Why: the review found two definitions of a release heading, two readings of "no checks", behaviour beyond the requirement, and terms left unsettled.
+- Decided by: Ianick Noejovich; the wording of the preamble's definitions is the agent's, for the owner to confirm.
+- Recorded in: TASK-DLV-11 (preamble, AC1 to AC4, AC6, Notes), TASK-DLV-10 (a note, not a criterion). DLV-R79 is not changed. The ticket stays `draft` until the readiness checkpoint.
+- Platform changes: none.
+
+### 2026-12-26 — TASK-DLV-11 is refined a fourth time
+
+- Decision: after a fresh-context review of TASK-DLV-11 (CRITICAL 1, WARNING 2, SUGGESTION 3), the owner decided four things. (1) In AC6 state (1) the newest heading is the topmost heading with a version number, so `## Unreleased` is skipped. (2) Three clauses no requirement stated go into DLV-R79: the playbook followed by name in an agent without slash commands, saying which check failed, and asking for the number when the bullet gives no version rule. (3) A failed `git fetch` or `git ls-remote` stops the run and asks (AC1, AC2). (4) AC5 starts after the merge, and "the highest tag" counts only tags of GRD-R48's form (AC2). The reviewer's suggestion to split AC6 was not taken, because it would put the ticket over `split_threshold`.
+- Why: the review found that AC6(1) had two readings that give opposite outcomes, three clauses beyond the requirement, and a hole where a local-only tag list could accept a number taken on the remote.
+- Decided by: Ianick Noejovich.
+- Recorded in: DLV-R79 (edited in place, unreleased; the wording of the three insertions is the agent's, for the owner to confirm), TASK-DLV-11 (AC1, AC2, AC5, AC6, Notes; `blocked_by` emptied because US-GRD-23 is done). The ticket stays `draft` until it is reviewed again and the owner confirms the criteria.
+- Platform changes: none.
+
 ### 2026-12-26 — TASK-INST-04 the README landing page is built
 
 - Decision: TASK-INST-04 is delivered as its criteria say. Built choices the ticket left open, decided here by the agent: (1) the badges carry `label=CI` and `label=version`, and the version badge adds `filter=v*` to the ticket's proposed `sort=semver`, so that only tags starting with `v` count and the tag `latest` (TASK-INST-05) can never be the number shown; the three addresses were fetched and show `CI: passing`, `version: v0.2.0`, and `license: Apache-2.0`; (2) the diagram has one back-edge, from review to delivery, labelled "findings fixed"; (3) `## Why` has three bullets (trust needs evidence, records beat memory, a person decides and scripts gate); (4) the `README.md` Install section is copied byte for byte from the default branch by a script, and the old "Quick tour" became "Usage" with its text kept; (5) a note on TASK-INST-05 asks its delivery to confirm the version badge once `latest` exists; (6) a `## Unreleased` entry in `CHANGELOG.md` says the README is restructured, with `Migration: none`; (7) the owner, having looked at the rendered page, asked for the flowchart to run left to right, so it is `flowchart LR` with its labels wrapped to fit the page, where it was first written top to bottom (`flowchart TD`, which the ticket's notes name as an example of plain syntax; the ticket is `done` and is not rewritten).
