@@ -2,6 +2,7 @@
 
 - Branch: `docs/define-ready-us-grd-23`
 - Ticket: None
+- Change request: #107 https://github.com/iakanoe/TestKitchen/pull/107
 
 Written by `scripts/deliver.py record`. Everything below the marker is the change request's description, verbatim; `deliver.py gate pr` fails when it differs from the current description.
 
