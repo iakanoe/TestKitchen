@@ -7,7 +7,7 @@ source_reqs: [DLV-R79, DLV-R38, DLV-R37, GRD-R48, CONF-R06, CONF-R30]
 blocked_by: []
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-12-26
 ---
 
