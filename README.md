@@ -9,12 +9,12 @@ Test Kitchen is a small framework you install into a repository so AI agents can
 ## How it works
 
 ```mermaid
-flowchart TD
-    A["Define<br/>playbooks/define.md<br/>requirements, decisions, tickets"] --> B["Deliver<br/>playbooks/deliver.md<br/>plan, failing tests, implementation, check"]
-    B --> C["Review<br/>playbooks/review.md<br/>a fresh context checks plan, tests, and diff"]
+flowchart LR
+    A["Define<br/>playbooks/define.md<br/>requirements,<br/>decisions, tickets"] --> B["Deliver<br/>playbooks/deliver.md<br/>plan, failing tests,<br/>implementation, check"]
+    B --> C["Review<br/>playbooks/review.md<br/>a fresh context checks<br/>plan, tests, and diff"]
     C -->|findings fixed| B
-    C --> D["Gates<br/>scripts/deliver.py<br/>gate red, gate pr, gate merge"]
-    D --> E["Merge<br/>scripts/deliver.py<br/>merge-command, only on green"]
+    C --> D["Gates<br/>scripts/deliver.py<br/>gate red, gate pr,<br/>gate merge"]
+    D --> E["Merge<br/>scripts/deliver.py<br/>merge-command,<br/>only on green"]
 ```
 
 ## Features
