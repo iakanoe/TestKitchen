@@ -5,7 +5,7 @@ title: Definition
 owner: Ianick Noejovich
 assignee_type: either
 status: ready
-code: ["template/scripts/backlog_check.py"]
+code: ["template/scripts/backlog_check.py", "template/claude/hooks/question_check.py"]
 ---
 
 How what people know becomes requirements, decisions, and tickets, and how those are checked: the ticket and requirement conventions (`backlog/README.md`, the `docs/` skeletons), `backlog_check.py` (validation, trace, coverage, `--strict`, `--pr-body`, `--gaps`, `--refine`, `--test-debt`, `--self-test`), and the `/define` process (`playbooks/define.md` and the `define` skill), with the guides that explain them (`guide/define.md`, `guide/concepts.md`).
@@ -19,4 +19,4 @@ How what people know becomes requirements, decisions, and tickets, and how those
 
 ## Open
 
-- None.
+- DEC-DEF-08.
