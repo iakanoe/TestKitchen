@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-26 — US-GRD-23 is confirmed and ready
+
+- Decision: the owner confirmed three things about US-GRD-23 at `/define refine`: the words and order of the denial messages in AC2 (a `vX.Y.Z` push under `pr` or `supervised` names `autonomy` and its value) and AC4 (the first reason that applies, in this order: `no local tag`, `lightweight`, `not a commit`, `same name as a local branch`, `fetch`, `not on <remote>/<default>`, `cannot read`); that the story replaces US-GRD-20/AC1 and AC2; and the six criteria as written. The story is `ready`.
+- Why: it was blocked from `ready` only by these proposals, and it blocks the release playbook (TASK-DLV-11) and everything after it.
+- Decided by: Ianick Noejovich.
+- Recorded in: US-GRD-23 (`status: ready`, `refined: 2026-12-26`, its notes). The last review round found no CRITICAL finding and its fixes were not reviewed again.
+- Platform changes: none.
+
 ### 2026-12-24 — Release tickets are owned
 
 - Decision: the owner took the ownership of the eight release tickets (TASK-INST-05, TASK-INST-06, US-INST-32, US-GRD-23, US-DLV-47, TASK-DLV-11, TASK-DLV-12, TASK-DLV-10), answering "me" to who should own them.
