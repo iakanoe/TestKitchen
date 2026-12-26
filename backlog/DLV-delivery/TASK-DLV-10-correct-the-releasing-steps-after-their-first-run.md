@@ -32,8 +32,8 @@ Proposals by the agent, not confirmed.
 - Decided on 2026-12-24 (DEC-DLV-07, DEC-DLV-08, DEC-GRD-09; decision-log entry "Releases run in the same flow as define and deliver"): a release runs from `playbooks/release.md` and `/release` (TASK-DLV-11), the agent proposes the number and a person confirms it, and the agent may push the tag under `autonomy: merge` (US-GRD-23). This task's corrections (the bare-version grep, the merge from the branch's checkout, and the commit-list check of AC3) become steps of the "Releasing" bullet that `/release` follows; refine it together with TASK-DLV-11.
 - The release number is chosen by a person (step 2 of the bullet). Release 0.2.0's number was the agent's choice on the owner's instruction and awaits the owner's confirmation before the tag; the log entry says so.
 - Wording left in shipped text on purpose, not touched by the release: `guide/hosts.md` ("v0.1 reads the head pipeline…") and `template/gitlab/gitlab-ci.yml` ("not supported in v0.1") name the first version's behavior; a person decides whether they become "this release" once SPK-HOST-01 settles what the GitLab adapter supports.
-- TASK-DLV-11 (AC1, AC4, AC6) needs the rewritten "Releasing" bullet of AC4 to name the changelog file and the heading format of a release heading, with the version number in it (today's bullet has `## x.y.z — YYYY-MM-DD`); AC4 does not say so yet, and without them `/release` stops at its first step. Found at the refinement of TASK-DLV-11 on 2026-12-26; the owner decides whether AC4 itself changes.
 
 ## Open questions
 
 - None known beyond the criteria above; a person settles them at refinement.
+- Whether AC4 names the changelog file and the release heading format of the rewritten bullet: DEC-DLV-10. Until decided: AC4 does not name them, and TASK-DLV-11's AC1 stops `/release` and asks the owner to write them.
