@@ -8,7 +8,7 @@ status: ready
 code: ["template/claude/hooks/guard.py"]
 ---
 
-The Claude Code hook that runs before every shell command and file edit in an installed project and turns the workflow's hardest rules into allow, ask, or deny decisions: pushes only in the one plain shape, merges only through the host adapter's exact command after the merge gate (and never on the manual host or under autonomy `pr` or `supervised`), host CLI and API calls limited to reads and the workflow's steps, git configuration, aliases, and tokens put before a person, and edits to the definition, process, guardrail, and framework files asked about first. It fails closed. Requirements: `docs/requirements/GRD-guard.md`.
+The Claude Code hook that runs before every shell command and file edit in an installed project and turns the workflow's hardest rules into allow, ask, or deny decisions: pushes only in the one plain shape (a local branch, or, under autonomy `merge`, an annotated release tag that is already on the default branch), merges only through the host adapter's exact command after the merge gate (and never on the manual host or under autonomy `pr` or `supervised`), host CLI and API calls limited to reads and the workflow's steps, git configuration, aliases, and tokens put before a person, and edits to the definition, process, guardrail, and framework files asked about first. It fails closed. Requirements: `docs/requirements/GRD-guard.md`.
 
 ## Boundaries
 
