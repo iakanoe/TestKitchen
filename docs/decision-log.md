@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-26 — TASK-DLV-11 is confirmed ready
+
+- Decision: the owner confirmed AC1, AC2, AC3, AC4 and AC7 as the live criteria of TASK-DLV-11 (AC5 and AC6 moved to TASK-DLV-13). They confirmed the agent's five proposals: the decision-log entry in AC3, the first-parent release commit, the headless stop, the wording of the wait rule, and the title `chore: release X.Y.Z` with commit messages following `deliver.md`. They confirmed the five items beyond DLV-R79: the no-rule version menu, refusing a number that has a release heading, the ancestor stop, the "it is history" path, and the wording of DLV-R79's three insertions and the preamble definitions. The ticket is `ready`, with `refined: 2026-12-26`.
+- Why: seven refinement rounds and two clean reviews (no CRITICAL, every WARNING settled) left nothing to decide before delivery.
+- Decided by: Ianick Noejovich.
+- Recorded in: TASK-DLV-11. DEC-DLV-09 and DEC-DLV-10 stay draft, and the criteria stop at them until they are decided; TASK-DLV-13 stays draft.
+- Platform changes: none.
+
 ### 2026-12-26 — TASK-DLV-11 is refined a tenth time
 
 - Decision: after the gate-check review (CRITICAL 0, WARNING 4, SUGGESTION 7), the owner decided two things and approved two tables. (1) The file named at the DEC-DLV-09 stop is any committed file, read whole as what the release must do. (2) After these fixes the ticket goes to the readiness checkpoint with no further review, since the pass rule (no CRITICAL, every WARNING settled) is met. The tables: AC7 asks only for "it is history" and otherwise reports and ends the run; the hand-written description, the title `chore: release X.Y.Z` and the commit messages; "cancel" and an invalid rule result in AC2; the switch to the default branch in AC3 and AC4; the printed tag, push and install commands; a bounded heading match (a space or the end must follow the number); the local-only tag in AC7; `git status --porcelain` for a clean tree; the scope of the empty-result Note; the "names no ticket or DEC" clause; and the plain `git push <remote> vX.Y.Z` form. Checked in this session in a scratch repository: the installed guard lets the release's git commands through (tag, switch, fetch, ls-remote, push of the release branch, push of a tag on a commit that is on `origin/main`) and refuses `refs/tags/…` and `--delete`.
