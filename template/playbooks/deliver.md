@@ -23,6 +23,7 @@ The person running you wants you to work without stopping. Stop only for the rea
 | `/deliver <ID>` | "Deliver US-PAY-03 following `playbooks/deliver.md`." | Delivers that ticket: a story or task through the 14 steps, a spike or DEC through its variant below. An epic is not delivered; its tickets are. |
 | `/deliver next` (or no argument) | "Deliver the next ticket following `playbooks/deliver.md`." | Runs `deliver.py next` and delivers the ticket it names. |
 | `/deliver all` | "Deliver tickets until none is ready, following `playbooks/deliver.md`." | Repeats `next` until nothing is ready and the hand-off to define leaves nothing to do, or a question needs a person, delivering each ticket in a fresh context where the agent can start one (see "Under `/deliver all`"). Ends by printing `python3 scripts/deliver.py status`. |
+| `/deliver all hands-free` | "Deliver tickets hands-free, following the "Hands-free" section of `playbooks/deliver.md`." | As `/deliver all`, for a person who is away: a stop that needs the person parks the ticket and the run goes on (see "Hands-free"). |
 
 Keep a list of the steps for the current ticket and tick them off as you go.
 
@@ -89,6 +90,54 @@ Only a helper does what follows; every other agent stops, asks, and waits. At an
    - `RESULT: question`: it stopped for the person; the message above the line holds the question or what stopped it.
 
 A helper that stops with `RESULT: question` stays on its ticket's branch, so that it can be resumed. A helper's step 14 is 14.1 to 14.3, then its `RESULT:` line.
+
+### Hands-free
+
+`/deliver all hands-free` runs `/deliver all` for a person who is away: a stop that needs the person parks the ticket and the run goes on. Other agents are asked to follow this "Hands-free" section by name. `hands-free` follows `all` only: it does not go with a ticket ID or `next`. Being headless alone does not start the mode.
+
+**Where this section differs from the rest of this playbook, this section wins.** It overrides these:
+
+- an agent that cannot start a fresh context does not deliver the tickets in its own session ("Under `/deliver all`");
+- the main context does not ask the person after `RESULT: question`, and a helper that cannot be resumed does not end the run, because no helper is resumed ("The main context");
+- a helper that stops for a question does not stay on its ticket's branch to be resumed ("One checkout", "A helper's stop"), and its stop is not returned for the person to answer ("Stop and ask"): it parks the ticket;
+- a run with nothing ready does not ask what to build next or run the hand-off to define, printing briefs when headless, and the run does not end because a question needs a person ("When nothing is ready").
+
+#### The request that starts a helper
+
+"Deliver <ID> as a helper under `/deliver all hands-free`, following `playbooks/deliver.md`."
+
+This request starts a helper, and everything this playbook says of a helper applies to it except what this section overrides. Only an agent started by this request parks. A helper started by the plain request returns its stop and awaits its resume, and any other agent stops, asks, and waits, as the rest of this playbook says.
+
+#### The main context under hands-free
+
+**Before anything else,** refuse to start in either of these cases, saying each reason that applies:
+
+- `host: manual` in `kitchen.yml`: a park needs a change request to hold its comment;
+- `autonomy: supervised`: every ticket would stop for approval and be parked.
+
+The main context never decides, never refines, never marks a ticket ready, and never runs the hand-off to define.
+
+**Before each `deliver.py next` call, the first included,** check that the checkout is on the default branch with nothing uncommitted, then run the pull below, with the `remote` of `kitchen.yml` for `<remote>` (`origin` when the key is not set). If the check or the pull fails, end the run with a report.
+
+```bash
+git pull --ff-only <remote> <default>
+```
+
+Give each helper the ticket ID and the request above, and nothing else. When it ends, read its `RESULT:` line:
+
+- `RESULT: finished`, `RESULT: ready to merge`, or `RESULT: question`: take the next ticket from `deliver.py next`. After `RESULT: question`, ask no one.
+- `RESULT: halt`, a missing line, or any other line: end the run.
+
+The run also ends when a helper cannot be started (an agent that cannot start a fresh context included), when `next` fails, and when `next` names the ticket just delivered again. A run that ends in any of these ways reports the ticket, when there is one, and what stopped the run, including what the helper returned. That report does not print `deliver.py status`.
+
+**When nothing is ready** (`NEXT none`), print these, in this order:
+
+1. `python3 scripts/deliver.py status`;
+2. the `DECIDE` and `REFINE` lines `next` printed (none, when it printed none);
+3. the tickets this run parked, from what the helpers returned;
+4. any `RELEASE` line `next` printed. Never start `/release`.
+
+The mode's own end is `NEXT none`. The caller bounds the run with a budget and a timeout; a run the caller cuts off is not handled specially.
 
 ## The steps
 
