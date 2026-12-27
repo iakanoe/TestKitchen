@@ -2,6 +2,12 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-27 — TASK-DLV-16: hands-free in the deliver skill and helper agent
+
+- Decision: the `/deliver` skill accepts `all hands-free` and has a section "Under `/deliver all hands-free`"; the `ticket-deliverer` agent accepts the second request. Wording chosen by the agent, including naming `ticket-deliverer` as the helper in the new section, so a hands-free run does not start some other subagent. The two `description` fields are now folded YAML blocks, because the new text holds `: `. That no check catches unparseable frontmatter is filed as SPK-INST-02.
+- Why: the criteria fix what the texts say, not their words.
+- Decided by: the agent; the criteria were confirmed by Ianick Noejovich when the ticket was made ready.
+
 ### 2026-12-27 — TASK-DLV-17: the park and halt rules for a hands-free helper
 
 - Decision: the "Hands-free" section has "A helper's stop under hands-free" and "Freeing a parked ticket". Wording chosen by the agent. Also added: a park sets a ticket that a step had already marked `done` back to `in-progress` (DLV-R93, found by the final review); the comment's file is written outside the repository or in an ignored path, so the next checkout check passes; and two fixes noted on the ticket from the previous final review (the sentences that say a stop parks name the stops that end the run, and a failed check or pull also prints no `deliver.py status`).
