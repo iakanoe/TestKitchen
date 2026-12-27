@@ -7,7 +7,7 @@ source_reqs: [DLV-R70, DLV-R81, DLV-R95, DLV-R93]
 blocked_by: [TASK-DLV-17]
 owner: Ianick Noejovich
 assignee_type: either
-status: in-progress
+status: done
 refined: 2026-12-27
 ---
 
