@@ -100,7 +100,8 @@ A helper that stops with `RESULT: question` stays on its ticket's branch, so tha
 - an agent that cannot start a fresh context does not deliver the tickets in its own session ("Under `/deliver all`");
 - the main context does not ask the person after `RESULT: question`, and a helper that cannot be resumed does not end the run, because no helper is resumed ("The main context");
 - a helper that stops for a question does not stay on its ticket's branch to be resumed ("One checkout", "A helper's stop"), and its stop is not returned for the person to answer ("Stop and ask"): it parks the ticket;
-- a run with nothing ready does not ask what to build next or run the hand-off to define, printing briefs when headless, and the run does not end because a question needs a person ("When nothing is ready").
+- a run with nothing ready does not ask what to build next, run the hand-off to define, or print decision briefs when headless ("When nothing is ready");
+- the run does not end because a question needs a person (`/deliver all` in "Commands").
 
 #### The request that starts a helper
 
