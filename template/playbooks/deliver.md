@@ -99,7 +99,7 @@ A helper that stops with `RESULT: question` stays on its ticket's branch, so tha
 
 - an agent that cannot start a fresh context does not deliver the tickets in its own session ("Under `/deliver all`");
 - the main context does not ask the person after `RESULT: question`, and a helper that cannot be resumed does not end the run, because no helper is resumed ("The main context");
-- a helper that stops for a question does not stay on its ticket's branch to be resumed ("One checkout", "A helper's stop"), and its stop is not returned for the person to answer ("Stop and ask"): it parks the ticket or halts the run;
+- a helper that stops for a question does not stay on its ticket's branch to be resumed ("One checkout", "A helper's stop"), it returns to the default branch with its work unmerged ("Never"), and its stop is not returned for the person to answer ("Stop and ask"): it parks the ticket or halts the run;
 - a helper's stop is handled by "A helper's stop under hands-free", not by steps 1 to 3 of "A helper's stop", and its `RESULT:` line may also be `RESULT: halt`;
 - a run with nothing ready does not ask what to build next, run the hand-off to define, or print decision briefs when headless ("When nothing is ready");
 - the run does not end because a question needs a person (`/deliver all` in "Commands").
@@ -125,7 +125,7 @@ To halt, leave the checkout where it is, and end the final message with the tick
 **Park** every other stop on the ticket's own work before the merge, every other stop at step 1 included (a step the guard hands back before the merge is one). The park replaces steps 1 and 2 of "A helper's stop", so a stop before the freeze commit commits the test files too, and the final message in item 4 below takes the place of step 3's return of the question.
 
 1. **Claim first,** when the stop is before step 5. If the stop came before step 1 created the branch, create it from the up-to-date default branch. Then set `status: in-progress`, commit `chore: start <ID>`, push, and open a draft change request whose description is the `pr-body` skeleton with the plan so far. A claim that stopped half-way is finished, not repeated.
-2. **Commit** everything uncommitted that git does not ignore as `wip: <ID> parked`, making no commit when nothing changed, and push the branch.
+2. **Keep the ticket in progress:** if a step had already set it to `done`, set it back to `status: in-progress`, since a parked ticket is not finished. Then **commit** everything uncommitted that git does not ignore as `wip: <ID> parked`, making no commit when nothing changed, and push the branch.
 3. **Comment** on the change request (see "Host commands"), which stays as it is: a draft until step 11 marks it ready. Do not edit its description. The comment's first line is `PARKED: <one-line reason>`, and from line 2 it holds the full question (a decision brief in the DEC format when the stop is a choice) or what stopped the ticket. Write the comment's file outside the repository or in a git-ignored path, so the checkout stays clean.
 4. **Return** to the default branch with `git switch <default>`, then `git pull --ff-only <remote> <default>` (a failure of either is a halt). Then end the final message with the ticket ID and the `PARKED:` line and, as the last line, `RESULT: question`.
 
