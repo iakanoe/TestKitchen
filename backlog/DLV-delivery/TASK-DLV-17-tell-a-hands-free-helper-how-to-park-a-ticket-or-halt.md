@@ -32,6 +32,7 @@ Add to the "Hands-free" section of `template/playbooks/deliver.md` what a helper
 - A park commits test files as `wip` even before the freeze, which differs on purpose from a plain helper's stop. The branch is never merged as it stands: it has no passed final review, and for a story or a task with tagged tests `gate pr` also refuses it without a freeze commit.
 - The comment commands, `gh pr comment` and `glab mr note`, are already in the playbook's "Host commands". The GitLab command takes a `--message`; that a multi-line message survives is not verified (SPK-HOST-02 checks it).
 - The root copy changes only through `init.py update`, never by hand.
+- From the final review of TASK-DLV-15 (two suggestions, 2026-12-27): when adding the park and halt rules, say where the "Hands-free" section says a stop parks the ticket that some stops end the run instead, and make "prints no `deliver.py status`" cover a failed check or pull before `next` too.
 
 ## Open questions
 

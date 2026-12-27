@@ -2,6 +2,12 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-27 — TASK-DLV-15: the hands-free section of the deliver playbook
+
+- Decision: `template/playbooks/deliver.md` has a "Hands-free" subsection at the end of "Under `/deliver all`" and a `/deliver all hands-free` row in "Commands". Wording chosen by the agent: the section's text, the row, and its "ask for" text ("Deliver tickets hands-free, following the "Hands-free" section of `playbooks/deliver.md`."). The park and halt rules and the skill and agent texts follow in TASK-DLV-17 and TASK-DLV-16.
+- Why: the criteria fix what the section says, not its words.
+- Decided by: the agent for the wording; the criteria were confirmed by Ianick Noejovich when the ticket was made ready.
+
 ### 2026-12-27 — The hands-free drafts are reviewed a third time
 
 - Decision: ten more fresh-context ticket reviews of the ten hands-free drafts (CRITICAL 2, WARNING 40, SUGGESTION 31) led the owner to decide on 2026-12-27: (1) the GitHub listing of open change requests raises a HostError for any entry that is not in the shape HOST-R32 gives, so `deliver.py status` shows a NOTE and a parked ticket never drops out silently; (2) a helper that stops at step 1 before its branch exists, other than for the two halts, parks the ticket: it creates the branch from the up-to-date default branch, claims, and comments; (3) all ten drafts are reviewed again after the fixes, not only the two that had a CRITICAL. The owner also said "ok" to a table of five: TASK-DLV-14 waits for a follow-up when a spike's Findings show the guard did not hold, and AC5 and AC6 of TASK-DLV-14 are accepted as project practice; TASK-DLV-16 gets its own subsection "Under `/deliver all hands-free`", keeps the wait for each helper's return and refuses `hands-free` after an ID or `next`; DLV-R92 says an agent that cannot start a fresh context counts as a helper that cannot be started, and TASK-DLV-15's wording is tightened; SPK-DLV-10 gets a verdict rule for the `env` probe and its evidence comes from the stream and the fake's log; the other findings are drafting fixes.
