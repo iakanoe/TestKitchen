@@ -78,7 +78,7 @@ class HostError(Exception):
 
 
 class NotSupported(HostError):
-    """The host has no CLI for this (the manual host)."""
+    """The adapter cannot do this: the manual host has no CLI for it, or it is not built for this host yet."""
 
 
 def _merge_args(number, sha):
