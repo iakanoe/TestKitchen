@@ -2,7 +2,7 @@
   "about": "Written by Test Kitchen's init.py; do not edit. update and doctor compare files against these hashes.",
   "lock_format": 1,
   "version": "0.2.0",
-  "source": "local checkout (commit f00abdf5de5d)",
+  "source": "local checkout (commit 773c0a4e4fb7)",
   "options": {
     "host": "github",
     "no_claude": false,
@@ -17,7 +17,7 @@
     ".claude/skills/deliver/SKILL.md": "0962e6f64087b8370df0930a7e3bbb9f8914b6499125e814925c9bb5742bc756",
     ".github/pull_request_template.md": "c329ea825ade1598b565b8b11210b340c9aec61bb747397d0c9ffbfada8267f3",
     ".github/workflows/check.yml": "1acc84ca99c1ebb93273c5afdf262e660d608ed50ea1e0d5d92942b52a133c11",
-    "AGENTS.md": "6b69d286a79d26b9cc37c1919de3f2074d39cb144443b488e7470648789a0978",
+    "AGENTS.md": "2be09e24e8988f7463198731a89b6d392a7e6e84dd212281391cdef5667dae84",
     "CLAUDE.md": "ff761821d2a4e3c080c45821c08e273f58c9493b5a1715888ad3a12a52d3ce38",
     "CONTRIBUTING.md": "69e67311ffb4d207a7f049886b29d02083eff5444bba964773f639bd470d824e",
     "backlog/README.md": "96422865d01076c564361f6dd8a0d7b19dfd09e4fb3d3f60cffc3d900a9142dd",
@@ -30,7 +30,7 @@
     "playbooks/release.md": "6802bbcea5f26fb54f20e968dd34d47fde155f16aba79b8956f82ffd9ea95737",
     "playbooks/review.md": "031d8735b5eee09fe706dafd7217cfa2f249c57f2e39f8551e800a0a620bfba7",
     "scripts/backlog_check.py": "75a77cafec02b1ba39a1150a5a2fc75f57638329313a78f037f8374eef5851a7",
-    "scripts/deliver.py": "15281d36929bb1687667c77305a49b092685bfae6e321b4e91a4d74684ae9754",
+    "scripts/deliver.py": "0c9903b480430d0543e4f553bfe4744e7a93950aeeb12157c3191bff4c7f5596",
     "scripts/hosts.py": "5610c8154ec5cfa3c803ebed3734a578f74759c58918a2fe7869be4d7a482edf",
     "scripts/kitchen_lib.py": "d45c2626d8cc63863fdddf2c3a981872b3917d19cd6bfa851a2e48f640ffd4d3"
   },

@@ -47,7 +47,7 @@ When nothing is ready, `/deliver` hands off to define: it brings you the decisio
 python3 scripts/deliver.py status
 ```
 
-One screen: how many tickets are in each status; the ready list in the order `next` would take them; what is in progress and on which branch; what is blocked and by what; open decisions and spikes; the gap count with the first few gaps; the test-debt count; the last five deliveries.
+One screen: how many tickets are in each status; the ready list in the order `next` would take them; what is in progress and on which branch; what is blocked and by what; open decisions and spikes; on GitHub, the parked tickets with their reason (those whose branch has an open change request with a comment that begins with `PARKED:`, as `/deliver all hands-free` leaves one; on GitLab a NOTE says they were not read, and on the manual host nothing is printed); the gap count with the first few gaps; the test-debt count; the last five deliveries.
 
 ## Evening: release notes
 

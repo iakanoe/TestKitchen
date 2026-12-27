@@ -48,7 +48,7 @@ python3 scripts/deliver.py gate pr (--body-file=F | --from-record) --branch=B [-
 python3 scripts/deliver.py gate merge <N> --head=<SHA>      # host state + gate pr, before any merge
 python3 scripts/deliver.py merge-command <N> --head=<SHA>   # prints the one allowed merge command for this host
 python3 scripts/deliver.py check                 # backlog check + self-tests + the project's check or full test run (what CI runs)
-python3 scripts/deliver.py status                # ready / in progress / blocked / open decisions / gaps / test debt / last deliveries
+python3 scripts/deliver.py status                # ready / in progress / blocked / open decisions / parked / gaps / test debt / last deliveries
 python3 scripts/deliver.py release-notes [<slice>]          # markdown from done stories, grouped by epic
 python3 scripts/backlog_check.py                 # validate the backlog and docs (--strict: uncovered requirements are errors)
 python3 scripts/backlog_check.py --pr-body=FILE  # also check a change-request description

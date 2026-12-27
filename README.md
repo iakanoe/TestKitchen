@@ -68,7 +68,7 @@ exactly. Ask me the questions it lists before writing anything, and do not commi
 ```text
 /define                          describe the product; get requirements, epics, and tickets
 /deliver next                    take the next ready ticket through to a merged change request
-python3 scripts/deliver.py status    one screen: ready, in progress, blocked, open decisions, gaps
+python3 scripts/deliver.py status    one screen: ready, in progress, blocked, open decisions, parked, gaps
 ```
 
 In agents other than Claude Code, ask the agent to "follow `playbooks/define.md`" or "follow `playbooks/deliver.md` for the next ticket". [guide/workflow.md](guide/workflow.md) walks through a day with Test Kitchen.
