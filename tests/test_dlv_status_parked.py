@@ -107,6 +107,15 @@ class ListedTest(Case):
         self.assertEqual(self.section(out), ["PARKED 1", "  US-PAY-01 (branch `us-pay-01-a`): still waiting"])
 
 
+    def test_us_dlv_51_ac1_a_reason_the_output_encoding_lacks_does_not_break_status(self):
+        p = self.project()
+        p.rules([{"cli": "gh", "args": BRANCHES, "stdout": "[]"},
+                 {"cli": "gh", "args": COMMENTS,
+                  "stdout": json.dumps([request(5, "us-pay-01-a", "PARKED: limit 5 \u2192 10?")])}])
+        out = self.status(p, PYTHONIOENCODING="cp1252")
+        self.assertEqual(self.section(out), ["PARKED 1", "  US-PAY-01 (branch `us-pay-01-a`): limit 5 ? 10?"])
+
+
 class NoneListedTest(Case):
     def test_us_dlv_51_ac2_no_parked_ticket_prints_a_zero_count_in_the_same_place(self):
         for requests in ([], [request(5, "us-pay-01-a", "looks good")]):

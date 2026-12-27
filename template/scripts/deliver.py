@@ -1012,6 +1012,16 @@ def parked_reasons(requests):
     return reasons
 
 
+def printable(text):
+    """`text` as stdout can write it: a character its encoding lacks becomes `?`.
+
+    A park comment is anyone's text, read as UTF-8, while stdout may use a narrower encoding (a pipe under
+    a legacy code page), and printing it unchanged would end `status` with a traceback.
+    """
+    encoding = sys.stdout.encoding or "utf-8"
+    return text.encode(encoding, "replace").decode(encoding)
+
+
 def print_parked(p, work):
     """The PARKED section of `status`, for the tickets (`work`: no epics) whose branch has a park comment.
 
@@ -1025,12 +1035,12 @@ def print_parked(p, work):
     try:
         reasons = parked_reasons(p.host.open_change_requests())
     except hosts.HostError as e:  # NotSupported included: a note, never a failed `status` (AC5)
-        print(f"\nNOTE parked tickets not read: {str(e).splitlines()[0]}")
+        print(printable(f"\nNOTE parked tickets not read: {str(e).splitlines()[0]}"))
         return
     parked = [tid for tid in sorted(work, key=kl.ticket_sort_key) if work[tid].branch in reasons]
     print(f"\nPARKED {len(parked)}")
     for tid in parked:
-        print(f"  {tid} (branch `{work[tid].branch}`): {reasons[work[tid].branch]}")
+        print(printable(f"  {tid} (branch `{work[tid].branch}`): {reasons[work[tid].branch]}"))
 
 
 def cmd_status(p):
