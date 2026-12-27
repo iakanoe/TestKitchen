@@ -391,7 +391,11 @@ class ReadyConfiguredRemoteTest(StatusCase):
         super().setUp(files=claims())
 
     def host_answers(self, *heads):
-        self.p.rules([{"cli": "gh", "args": GH_LIST, "stdout": json.dumps([{"headRefName": h} for h in heads])}])
+        # `status` also lists the open requests with their comments (US-DLV-51), so a host that answers
+        # answers both listings.
+        parked = ["pr", "list", "--state", "open", "--json", "number,headRefName,comments"]
+        self.p.rules([{"cli": "gh", "args": GH_LIST, "stdout": json.dumps([{"headRefName": h} for h in heads])},
+                      {"cli": "gh", "args": parked, "stdout": "[]"}])
 
     def host_fails(self):
         self.p.rules([{"cli": "gh", "args": GH_LIST, "stderr": "gh: network down", "exit": 1}])
