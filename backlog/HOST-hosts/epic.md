@@ -21,3 +21,5 @@ The host adapters let the workflow scripts work the same way on GitHub (pull req
 ## Open
 
 - SPK-HOST-01.
+- SPK-HOST-02.
+- SPK-HOST-03.
