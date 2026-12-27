@@ -2,6 +2,14 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-27 — US-DLV-51: status lists the parked tickets
+
+- Decision: `deliver.py status` prints `PARKED <n>` after the open decisions and spikes, one line `  <ID> (branch `<branch>`): <reason>` per parked ticket, `(no reason given)` for a marker with no text, and `NOTE parked tickets not read: <first line of the error>` when the listing fails or is not supported; `PARKED 0` when there is none; nothing on the manual host. Added beyond the criteria, from the final reviews: a comment is anyone's text, so a control character in a printed reason or error (a tab apart), and a character stdout's encoding lacks, print as `?`. Invisible format characters (such as a right-to-left override) still print as they are. The root `AGENTS.md` line about `status` was merged by hand from the `AGENTS.md.kitchen-new` copy `init.py update` wrote, as its doctor asks, because that file also holds this project's section; the guard's sandbox opt-in let the edit and the copy's removal through.
+- Why: without the replacement one comment could clear the reader's screen, or end `status` with a traceback.
+- Test changes: `tests/test_dlv_configured_remote.py`'s fake `gh` also answers the comment listing; two tests for the replacement were added to `tests/test_dlv_status_parked.py` after the freeze.
+- Filed: SPK-DLV-11 (a fork's change request with a ticket's branch name).
+- Decided by: the agent; the criteria were confirmed by Ianick Noejovich when the ticket was made ready.
+
 ### 2026-12-27 — US-HOST-16: listing open change requests with their comments
 
 - Decision: `Host.open_change_requests()` is built for GitHub; GitLab and manual raise `NotSupported`. Chosen by the agent where the ticket left it open: the wrong-shape error reads "`<command>` printed an unexpected shape: …", names the entry as "entry N of the list" and a comment's field as `comments[M].body` or `comments[M].createdAt`, both counted from 1; a fault of the whole document (not a list, more than one JSON document) has no entry or field, so it says what the document was. This one call decodes `gh`'s output as UTF-8 whatever the locale is, so bodies stay verbatim (`kitchen_lib.run` gains an optional `encoding`, unchanged when not given). `hosts.py --self-test` gains a `pr list` sample with comments out of order. The `NotSupported` docstring now covers a listing not built for a host yet. Other reads still use the locale's encoding: filed as SPK-HOST-04.
