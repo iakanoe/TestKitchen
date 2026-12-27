@@ -14,7 +14,7 @@ Usage (from any directory in the repository):
     python3 scripts/deliver.py gate merge N --head=SHA  # host state + gate pr; the guard runs it before a merge
     python3 scripts/deliver.py merge-command N --head=SHA   # the one allowed merge command for this host
     python3 scripts/deliver.py check                    # backlog_check + self-tests + check_command or the full test run
-    python3 scripts/deliver.py status                   # one screen: ready, in progress, blocked, decisions, gaps, debt
+    python3 scripts/deliver.py status                   # one screen: ready, in progress, blocked, decisions, parked, gaps, debt
     python3 scripts/deliver.py release-notes [SLICE]    # markdown from done stories, grouped by epic
     python3 scripts/deliver.py --self-test              # checks itself on a temporary git repository; exit 0/1
 
@@ -24,6 +24,9 @@ Without --base, `gate pr` measures from `<remote>/<default branch>`, or from the
 branch (with a NOTE) when the remote does not have it; `<remote>` is the `remote` of kitchen.yml
 (`origin` when it is not set), and `gate merge` and `status` read the same remote. History
 checks include merge commits.
+On the github and gitlab hosts `status` also lists the parked tickets: those whose branch has an open
+change request with a comment that begins with `PARKED:` (GitLab cannot be listed yet, so it prints a
+NOTE instead).
 `gate pr` judges the --head revision (default HEAD) as committed: its tickets, kitchen.yml,
 and kitchen.lock are read there, never from the checkout or uncommitted edits.
 
@@ -44,6 +47,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -959,6 +963,9 @@ def cmd_check(p):
 
 # --- status ----------------------------------------------------------------------------------
 
+# What a park comment's text begins with (playbooks/deliver.md, "Hands-free"; DLV-R91).
+PARKED_MARK = "PARKED:"
+
 def remote_tracking(p):
     """Branches the configured remote had at the last fetch (local remote-tracking refs: no network).
 
@@ -987,6 +994,58 @@ def last_deliveries(p, limit=5):
                 and (p.root / token).exists():
             seen[token] = date
     return sorted(((d, f) for f, d in seen.items()), key=lambda x: x[0], reverse=True)[:limit]
+
+
+def parked_reasons(requests):
+    """{head branch: reason} for the open change requests that carry a park comment (US-DLV-51/AC1, AC3, AC4).
+
+    A comment counts only when its text begins with the marker, at its very start and in that case. The
+    requests are walked by ascending number, so on a branch with several of them the highest-numbered one
+    that carries a marker wins, whatever order the host listed them in; one with no marker changes nothing.
+    Within a request the comments come oldest first (HOST-R32), so the last marker is the latest.
+    """
+    reasons = {}
+    for request in sorted(requests, key=lambda r: r.number):
+        marks = [c for c in request.comments if c.startswith(PARKED_MARK)]
+        if marks:
+            first_line = marks[-1].splitlines()[0]
+            reasons[request.branch] = first_line[len(PARKED_MARK):].strip() or "(no reason given)"
+    return reasons
+
+
+def printable(text):
+    """One line of `text` as it is safe to write to stdout: a control character (a tab apart), and a character
+    stdout's encoding lacks, become `?`.
+
+    A park comment is anyone's text. A control character in it would reach the terminal as a command (clear
+    the screen, rewrite earlier lines). It is read as UTF-8 while stdout may use a narrower encoding (a pipe
+    under a legacy code page), and printing it unchanged would then end `status` with a traceback.
+    """
+    text = "".join("?" if c != "\t" and unicodedata.category(c) == "Cc" else c for c in text)
+    encoding = sys.stdout.encoding or "utf-8"
+    return text.encode(encoding, "replace").decode(encoding)
+
+
+def print_parked(p, work):
+    """The PARKED section of `status`, for the tickets (`work`: no epics) whose branch has a park comment.
+
+    A ticket's own status is not read: a park sets `in-progress` on its own branch only, so the checkout
+    usually still says `ready`.
+    """
+    # The manual host cannot park (DLV-R84), so there is nothing to read and nothing to say. Asked of the
+    # configuration, not of the listing's NotSupported, which GitLab raises too (US-DLV-51/AC6).
+    if p.cfg.host == "manual":
+        return
+    try:
+        reasons = parked_reasons(p.host.open_change_requests())
+    except hosts.HostError as e:  # NotSupported included: a note, never a failed `status` (AC5)
+        print()
+        print(printable(f"NOTE parked tickets not read: {str(e).splitlines()[0]}"))
+        return
+    parked = [tid for tid in sorted(work, key=kl.ticket_sort_key) if work[tid].branch in reasons]
+    print(f"\nPARKED {len(parked)}")
+    for tid in parked:
+        print(printable(f"  {tid} (branch `{work[tid].branch}`): {reasons[work[tid].branch]}"))
 
 
 def cmd_status(p):
@@ -1023,6 +1082,7 @@ def cmd_status(p):
     for tid, t in sorted(work.items(), key=lambda x: kl.ticket_sort_key(x[0])):
         if t.type in ("decision", "spike") and t.status not in ("done", "deferred"):
             print(f"  {tid} {t.title} ({t.status})")
+    print_parked(p, work)
     found = bc.gaps(bl)
     print(f"\nGAPS {len(found)}" + (" (backlog_check.py --gaps lists them all)" if len(found) > 5 else ""))
     for where, msg in found[:5]:
