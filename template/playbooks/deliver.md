@@ -23,7 +23,7 @@ The person running you wants you to work without stopping. Stop only for the rea
 | `/deliver <ID>` | "Deliver US-PAY-03 following `playbooks/deliver.md`." | Delivers that ticket: a story or task through the 14 steps, a spike or DEC through its variant below. An epic is not delivered; its tickets are. |
 | `/deliver next` (or no argument) | "Deliver the next ticket following `playbooks/deliver.md`." | Runs `deliver.py next` and delivers the ticket it names. |
 | `/deliver all` | "Deliver tickets until none is ready, following `playbooks/deliver.md`." | Repeats `next` until nothing is ready and the hand-off to define leaves nothing to do, or a question needs a person, delivering each ticket in a fresh context where the agent can start one (see "Under `/deliver all`"). Ends by printing `python3 scripts/deliver.py status`. |
-| `/deliver all hands-free` | "Deliver tickets hands-free, following the "Hands-free" section of `playbooks/deliver.md`." | As `/deliver all`, for a person who is away: a stop that needs the person parks the ticket and the run goes on (see "Hands-free"). |
+| `/deliver all hands-free` | "Deliver tickets hands-free, following the "Hands-free" section of `playbooks/deliver.md`." | As `/deliver all`, for a person who is away: a stop that needs the person parks the ticket and the run goes on, except the stops that end the run (see "Hands-free"). |
 
 Keep a list of the steps for the current ticket and tick them off as you go.
 
@@ -93,13 +93,14 @@ A helper that stops with `RESULT: question` stays on its ticket's branch, so tha
 
 ### Hands-free
 
-`/deliver all hands-free` runs `/deliver all` for a person who is away: a stop that needs the person parks the ticket and the run goes on. Other agents are asked to follow this "Hands-free" section by name. `hands-free` follows `all` only: it does not go with a ticket ID or `next`. Being headless alone does not start the mode.
+`/deliver all hands-free` runs `/deliver all` for a person who is away: a stop that needs the person parks the ticket and the run goes on, except the stops that end the run. Other agents are asked to follow this "Hands-free" section by name. `hands-free` follows `all` only: it does not go with a ticket ID or `next`. Being headless alone does not start the mode.
 
 **Where this section differs from the rest of this playbook, this section wins.** It overrides these:
 
 - an agent that cannot start a fresh context does not deliver the tickets in its own session ("Under `/deliver all`");
 - the main context does not ask the person after `RESULT: question`, and a helper that cannot be resumed does not end the run, because no helper is resumed ("The main context");
-- a helper that stops for a question does not stay on its ticket's branch to be resumed ("One checkout", "A helper's stop"), and its stop is not returned for the person to answer ("Stop and ask"): it parks the ticket;
+- a helper that stops for a question does not stay on its ticket's branch to be resumed ("One checkout", "A helper's stop"), it returns to the default branch with its work unmerged ("Never"), and its stop is not returned for the person to answer ("Stop and ask"): it parks the ticket or halts the run;
+- a helper's stop is handled by "A helper's stop under hands-free", not by steps 1 to 3 of "A helper's stop", and its `RESULT:` line may also be `RESULT: halt`;
 - a run with nothing ready does not ask what to build next, run the hand-off to define, or print decision briefs when headless ("When nothing is ready");
 - the run does not end because a question needs a person (`/deliver all` in "Commands").
 
@@ -108,6 +109,37 @@ A helper that stops with `RESULT: question` stays on its ticket's branch, so tha
 "Deliver <ID> as a helper under `/deliver all hands-free`, following `playbooks/deliver.md`."
 
 This request starts a helper, and everything this playbook says of a helper applies to it except what this section overrides. Only an agent started by this request parks. A helper started by the plain request returns its stop and awaits its resume, and any other agent stops, asks, and waits, as the rest of this playbook says.
+
+#### A helper's stop under hands-free
+
+A helper started by the hands-free request never waits for an answer. At each stop under "Stop and ask" it either halts the run or parks its ticket.
+
+**Halt** in these cases:
+
+- at step 1, the checkout has uncommitted changes or is on a branch whose work isn't merged (commit nothing), or `git pull --ff-only` fails;
+- any stop after the merge: a failed CI run or deploy, broken behavior, a step the guard handed back, or anything else. The work is merged, so there is nothing to park;
+- a park cannot be completed: for example the push is refused, the host cannot be reached, the comment cannot be written, the commit is rejected, or the return to the default branch fails. A ticket whose state was not saved is not parked.
+
+To halt, leave the checkout where it is, and end the final message with the ticket ID and what stopped it, then, as the last line, `RESULT: halt`.
+
+**Park** every other stop on the ticket's own work before the merge, every other stop at step 1 included (a step the guard hands back before the merge is one). The park replaces steps 1 and 2 of "A helper's stop", so a stop before the freeze commit commits the test files too, and the final message in item 4 below takes the place of step 3's return of the question.
+
+1. **Claim first,** when the stop is before step 5. If the stop came before step 1 created the branch, create it from the up-to-date default branch. Then set `status: in-progress`, commit `chore: start <ID>`, push, and open a draft change request whose description is the `pr-body` skeleton with the plan so far. A claim that stopped half-way is finished, not repeated.
+2. **Keep the ticket in progress:** if a step had already set it to `done`, set it back to `status: in-progress`, since a parked ticket is not finished. Then **commit** everything uncommitted that git does not ignore as `wip: <ID> parked`, making no commit when nothing changed, and push the branch.
+3. **Comment** on the change request (see "Host commands"), which stays as it is: a draft until step 11 marks it ready. Do not edit its description. The comment's first line is `PARKED: <one-line reason>`, and from line 2 it holds the full question (a decision brief in the DEC format when the stop is a choice) or what stopped the ticket. Write the comment's file outside the repository or in a git-ignored path, so the checkout stays clean.
+4. **Return** to the default branch with `git switch <default>`, then `git pull --ff-only <remote> <default>` (a failure of either is a halt). Then end the final message with the ticket ID and the `PARKED:` line and, as the last line, `RESULT: question`.
+
+A park changes no file on the default branch.
+
+#### Freeing a parked ticket
+
+No agent continues a parked ticket. A person frees it:
+
+1. Answer what it holds: a decision through `/define` (`playbooks/define.md`), a clarified ticket, or a gap.
+2. Close its change request.
+3. Delete its pushed branch, and its local copy if there is one.
+
+`deliver.py next` then names the ticket again, and a delivery starts it over.
 
 #### The main context under hands-free
 
@@ -118,7 +150,7 @@ This request starts a helper, and everything this playbook says of a helper appl
 
 The main context never decides, never refines, never marks a ticket ready, and never runs the hand-off to define.
 
-**Before each `deliver.py next` call, the first included,** check that the checkout is on the default branch with nothing uncommitted, then run the pull below, with the `remote` of `kitchen.yml` for `<remote>` (`origin` when the key is not set). If the check or the pull fails, end the run with a report.
+**Before each `deliver.py next` call, the first included,** check that the checkout is on the default branch with nothing uncommitted, then run the pull below, with the `remote` of `kitchen.yml` for `<remote>` (`origin` when the key is not set). If the check or the pull fails, end the run with a report, which does not print `deliver.py status`.
 
 ```bash
 git pull --ff-only <remote> <default>
