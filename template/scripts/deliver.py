@@ -47,6 +47,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -1013,11 +1014,14 @@ def parked_reasons(requests):
 
 
 def printable(text):
-    """`text` as stdout can write it: a character its encoding lacks becomes `?`.
+    """One line of `text` as it is safe to write to stdout: a control character (a tab apart), and a character
+    stdout's encoding lacks, become `?`.
 
-    A park comment is anyone's text, read as UTF-8, while stdout may use a narrower encoding (a pipe under
-    a legacy code page), and printing it unchanged would end `status` with a traceback.
+    A park comment is anyone's text. A control character in it would reach the terminal as a command (clear
+    the screen, rewrite earlier lines). It is read as UTF-8 while stdout may use a narrower encoding (a pipe
+    under a legacy code page), and printing it unchanged would then end `status` with a traceback.
     """
+    text = "".join("?" if c != "\t" and unicodedata.category(c) == "Cc" else c for c in text)
     encoding = sys.stdout.encoding or "utf-8"
     return text.encode(encoding, "replace").decode(encoding)
 
@@ -1035,7 +1039,8 @@ def print_parked(p, work):
     try:
         reasons = parked_reasons(p.host.open_change_requests())
     except hosts.HostError as e:  # NotSupported included: a note, never a failed `status` (AC5)
-        print(printable(f"\nNOTE parked tickets not read: {str(e).splitlines()[0]}"))
+        print()
+        print(printable(f"NOTE parked tickets not read: {str(e).splitlines()[0]}"))
         return
     parked = [tid for tid in sorted(work, key=kl.ticket_sort_key) if work[tid].branch in reasons]
     print(f"\nPARKED {len(parked)}")

@@ -116,6 +116,11 @@ class ListedTest(Case):
         self.assertEqual(self.section(out), ["PARKED 1", "  US-PAY-01 (branch `us-pay-01-a`): limit 5 ? 10?"])
 
 
+    def test_us_dlv_51_ac1_control_characters_in_a_reason_do_not_reach_the_terminal(self):
+        out = self.listed([request(5, "us-pay-01-a", "PARKED: a\x1b[2J\x07b\x9b\tc")])
+        self.assertEqual(self.section(out), ["PARKED 1", "  US-PAY-01 (branch `us-pay-01-a`): a?[2J?b?\tc"])
+
+
 class NoneListedTest(Case):
     def test_us_dlv_51_ac2_no_parked_ticket_prints_a_zero_count_in_the_same_place(self):
         for requests in ([], [request(5, "us-pay-01-a", "looks good")]):
