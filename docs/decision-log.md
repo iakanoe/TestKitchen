@@ -2,6 +2,12 @@
 
 Every decision about Test Kitchen, newest first. Each entry is a level-3 heading with the date, an em dash, and a short unique title, and says what was decided, why, who decided, and where it is recorded. Change requests cite entries by title ("Log: <title>"), so a title is never renamed; a replaced decision gets a "Superseded by: <new title>" line. Entries before the first release come from the planning conversation that produced `docs/spec-v0.1.md`; the project owner decided each one.
 
+### 2026-12-27 — TASK-DLV-17: the park and halt rules for a hands-free helper
+
+- Decision: the "Hands-free" section has "A helper's stop under hands-free" and "Freeing a parked ticket". Wording chosen by the agent. Also added: a park sets a ticket that a step had already marked `done` back to `in-progress` (DLV-R93, found by the final review); the comment's file is written outside the repository or in an ignored path, so the next checkout check passes; and two fixes noted on the ticket from the previous final review (the sentences that say a stop parks name the stops that end the run, and a failed check or pull also prints no `deliver.py status`).
+- Why: the criteria and requirements fix what the section says, not its words.
+- Decided by: the agent; the criteria were confirmed by Ianick Noejovich when the ticket was made ready.
+
 ### 2026-12-27 — TASK-DLV-15: the hands-free section of the deliver playbook
 
 - Decision: `template/playbooks/deliver.md` has a "Hands-free" subsection at the end of "Under `/deliver all`" and a `/deliver all hands-free` row in "Commands". Wording chosen by the agent: the section's text, the row, and its "ask for" text ("Deliver tickets hands-free, following the "Hands-free" section of `playbooks/deliver.md`."). The park and halt rules and the skill and agent texts follow in TASK-DLV-17 and TASK-DLV-16.
