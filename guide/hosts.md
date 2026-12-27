@@ -21,6 +21,7 @@ Only the installer detects a host, once, when it writes `kitchen.yml`: a `github
 Uses the GitHub CLI, `gh`, signed in.
 
 - Open change requests: `gh pr list --state open --json headRefName`.
+- Open change requests with their comments: `gh pr list --state open --json number,headRefName,comments --limit 1000`. Comments are sorted by `createdAt`. Output in any other shape is an error, never a skipped entry. How many comments `gh` returns for a long thread is not verified.
 - One change request: `gh pr view <n> --json state,isDraft,baseRefName,headRefName,headRefOid,mergeable,body,statusCheckRollup,url`. When a check ran several times, its latest run counts.
 - The one allowed merge: `gh pr merge <n> --merge --match-head-commit <sha>`. GitHub then merges only that exact commit, so nothing pushed after the gate passed can ride along.
 - CI: `.github/workflows/check.yml`, job `check`. On pull requests it also runs `backlog_check.py --pr-body` and `deliver.py gate pr` on the live description; the `edited` trigger re-runs it when the description changes.
@@ -28,14 +29,14 @@ Uses the GitHub CLI, `gh`, signed in.
 
 ### gitlab
 
-Uses the GitLab CLI, `glab`, signed in: open merge requests, a merge request as JSON, the jobs of its head pipeline, and a merge pinned to the head commit with auto-merge off. Each command is checked against the official glab documentation, cited in `scripts/hosts.py`.
+Uses the GitLab CLI, `glab`, signed in: open merge requests, a merge request as JSON, the jobs of its head pipeline, and a merge pinned to the head commit with auto-merge off. Each command is checked against the official glab documentation, cited in `scripts/hosts.py`. Listing merge requests with their notes is not supported yet.
 
 - CI: `.gitlab-ci.yml`, job `check`, with a full clone so the gates can read the branch history. In merge-request pipelines it runs `deliver.py gate pr --from-record`: the check reads the description from the branch's committed delivery record. Before merging, `gate merge` compares that record with the live description.
 - Description template: `.gitlab/merge_request_templates/Default.md`.
 
 ### manual
 
-No CLI and no CI files. Open branches are the branches pushed to the configured remote (`remote` in `kitchen.yml`, `origin` when it is not set); with no remote of that name the set is empty, and a configured remote that cannot be listed is an error, never a guess. The GitHub and GitLab adapters add the same pushed branches to their open pull requests or merge requests. There is no change-request view and no merge command: the agent stops at "ready to merge" and a person merges. Run `python3 scripts/deliver.py check` (and `gate pr`) yourself before merging.
+No CLI and no CI files. Open branches are the branches pushed to the configured remote (`remote` in `kitchen.yml`, `origin` when it is not set); with no remote of that name the set is empty, and a configured remote that cannot be listed is an error, never a guess. The GitHub and GitLab adapters add the same pushed branches to their open pull requests or merge requests. There is no change-request view, no list of change requests with their comments, and no merge command: the agent stops at "ready to merge" and a person merges. Run `python3 scripts/deliver.py check` (and `gate pr`) yourself before merging.
 
 ## What `gate merge` asks of every host
 
@@ -64,11 +65,18 @@ class ChangeRequest:
     checks: list[Check]
     url: str
 
+@dataclass
+class OpenChangeRequest:
+    number: int
+    branch: str           # head branch
+    comments: list[str]   # the comments' texts, verbatim, oldest first
+
 class Host:
     name: str             # "github", "gitlab", "manual"
     word: str             # "pull request", "merge request", "change request"
     def open_branches(self) -> set[str]: ...              # heads of open change requests, plus pushed branches
     def view(self, number) -> ChangeRequest: ...          # raises NotSupported on manual
+    def open_change_requests(self) -> list[OpenChangeRequest]: ...  # raises NotSupported on gitlab and manual
     def merge_argv(self, number, sha) -> list[str] | None: ...  # the one allowed merge command; None on manual
 
 def get_host(cfg, root) -> Host: ...
@@ -78,7 +86,7 @@ def get_host(cfg, root) -> Host: ...
 
 ## Adding a host
 
-1. Add a `Host` subclass to `scripts/hosts.py` that implements `open_branches`, `view`, and `merge_argv` with the host's CLI, mapping its states onto `Check` and `ChangeRequest`. Pin the merge to the head commit; never use an auto-merge or admin option.
+1. Add a `Host` subclass to `scripts/hosts.py` that implements `open_branches`, `view`, `open_change_requests`, and `merge_argv` with the host's CLI, mapping its states onto `Check`, `ChangeRequest`, and `OpenChangeRequest`. A host that cannot list change requests with their comments yet overrides `open_change_requests` to raise `NotSupported` saying so. Pin the merge to the head commit; never use an auto-merge or admin option.
 2. Register it in `get_host`, and add its name to the `host` values `scripts/kitchen_lib.py` accepts (it never detects the host; the installer does).
 3. Teach the guard (`.claude/hooks/guard.py`) which of the host CLI's commands are reads and workflow steps (allowed) and which are writes (asked).
 4. Add CI and description templates under `template/<host>/`, with a job named `check` and the toolchain marker line, and teach `init.py` the new name: its `HOSTS` list, its `detect_host`, its `HOST_CLI` table, and the folder mapping in `map_template_path` (the installer maps host folders by name).

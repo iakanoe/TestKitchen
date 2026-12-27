@@ -464,9 +464,14 @@ class GitError(Exception):
     """A git command the scripts depend on failed."""
 
 
-def run(cmd, cwd, env=None, input=None):
-    """Run a command without a shell and capture its output as text."""
-    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, env=env, input=input)
+def run(cmd, cwd, env=None, input=None, encoding=None):
+    """Run a command without a shell and capture its output as text.
+
+    `encoding` names the encoding a command prints whatever the locale is; without it the output
+    is decoded with the locale's encoding.
+    """
+    return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, env=env, input=input,
+                          encoding=encoding)
 
 
 # Every git call the scripts parse runs with these settings, so the person's own git
