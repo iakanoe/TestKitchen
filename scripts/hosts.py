@@ -9,6 +9,9 @@ one class here (guide/hosts.md documents the interface).
     Host.name, Host.word          "github" / "pull request", "gitlab" / "merge request", "manual" / "change request"
     Host.open_branches() -> set   head branches of open change requests, plus branches pushed to the configured remote (CONF-R30)
     Host.view(number) -> ChangeRequest   raises NotSupported on manual, HostError when the CLI fails or prints output that is not JSON
+    Host.open_change_requests() -> list  each open change request with its comments (OpenChangeRequest, HOST-R32);
+                                         GitHub only so far: NotSupported on gitlab and manual, HostError when the CLI
+                                         fails or prints anything but the expected shape
     Host.merge_argv(number, sha) -> list | None   the only allowed merge command; None on manual
     get_host(cfg, root) -> Host
 
@@ -62,12 +65,20 @@ class ChangeRequest:
     mergeable_detail: str = ""  # the host's own word for mergeability, for messages
 
 
+@dataclass
+class OpenChangeRequest:
+    """An open change request as a list of them needs it (HOST-R32)."""
+    number: int
+    branch: str  # head branch
+    comments: List[str] = field(default_factory=list)  # the comments' texts, verbatim, oldest first
+
+
 class HostError(Exception):
-    """The host CLI is missing, signed out, failed, or exited 0 but printed output that is not JSON."""
+    """The host CLI is missing, signed out, failed, or exited 0 but printed output the adapter cannot read."""
 
 
 class NotSupported(HostError):
-    """The host has no CLI for this (the manual host)."""
+    """The adapter cannot do this: the manual host has no CLI for it, or it is not built for this host yet."""
 
 
 def _merge_args(number, sha):
@@ -149,20 +160,24 @@ class Host:
     def view(self, number):
         raise NotSupported(f"the manual host has no CLI to read change request {number}: a person checks and merges it")
 
+    def open_change_requests(self):
+        """The open change requests with their comments (HOST-R32); only git is here, so there are none to read."""
+        raise NotSupported("the manual host has no CLI to list change requests")
+
     def merge_argv(self, number, sha):
         """The only allowed merge command, as argv; None on the manual host (a person merges)."""
         return None
 
-    def _cli(self, *args):
+    def _cli(self, *args, encoding=None):
         try:
-            r = kitchen_lib.run([self.cli, *args], self.root)
+            r = kitchen_lib.run([self.cli, *args], self.root, encoding=encoding)
         except FileNotFoundError:
             raise HostError(f"`{self.cli}` is not installed or not on PATH; the {self.name} host needs it")
         if r.returncode:
             raise HostError(f"`{self.cli} {' '.join(args)}` failed: {(r.stderr or r.stdout).strip()}")
         return r.stdout
 
-    def _cli_json(self, *args, empty_ok=False):
+    def _cli_json(self, *args, empty_ok=False, encoding=None):
         """Run the CLI and return the JSON values it printed; HostError when its output is not JSON.
 
         A CLI that exits 0 may still print a banner, an error page, or a cut-off document, and the
@@ -174,8 +189,8 @@ class Host:
         """
         command = f"`{self.cli} {' '.join(args)}`"
         try:
-            values = _json_values(self._cli(*args))
-        except ValueError:  # json.JSONDecodeError: not JSON, cut off, or JSON followed by text
+            values = _json_values(self._cli(*args, encoding=encoding))
+        except ValueError:  # not JSON, cut off, followed by text, or bytes that are not in `encoding`
             raise HostError(f"{command} printed output that is not JSON") from None
         if not empty_ok and len(values) != 1:
             raise HostError(f"{command} printed output that is not a single JSON document")
@@ -242,6 +257,49 @@ def github_change_request(pr):
     )
 
 
+def github_open_change_requests(values, command):
+    """The JSON values `gh pr list` printed for `open_change_requests`, as OpenChangeRequests (HOST-R32).
+
+    Strict on purpose, unlike `_dicts`: an entry skipped here would drop a ticket's comments without
+    a word, so any other shape is a HostError naming the command, the field, and the entry's position
+    (both positions count from 1). Fields `gh` adds beyond the ones read are ignored.
+    """
+    def wrong(what):
+        raise HostError(f"{command} printed an unexpected shape: {what}")
+
+    if len(values) > 1:
+        wrong("more than one JSON document")
+    document = values[0] if values else None
+    if document is None:  # no output, or `null`: no open change requests
+        return []
+    if not isinstance(document, list):
+        wrong("the output is not a list")
+    requests = []
+    for position, entry in enumerate(document, 1):
+        at = f"entry {position} of the list"
+        if not isinstance(entry, dict):
+            wrong(f"{at} is not an object")
+        number, branch, comments = entry.get("number"), entry.get("headRefName"), entry.get("comments")
+        # `type`, not isinstance: JSON `true` is a Python int, and `2.0` is not a change request number.
+        if type(number) is not int or number < 1:
+            wrong(f"{at}: `number` is not a positive integer")
+        if not isinstance(branch, str) or not branch:
+            wrong(f"{at}: `headRefName` is not a non-empty string")
+        if not isinstance(comments, list):
+            wrong(f"{at}: `comments` is not a list")
+        for i, comment in enumerate(comments, 1):
+            if not isinstance(comment, dict):
+                wrong(f"{at}: `comments[{i}]` is not an object")
+            for name in ("body", "createdAt"):
+                if not isinstance(comment.get(name), str):
+                    wrong(f"{at}: `comments[{i}].{name}` is not a string")
+        # The order `gh` returns comments in is not verified, so sort. The timestamps are compared as the
+        # strings `gh` printed, and `sorted` is stable, so equal ones keep `gh`'s order.
+        ordered = sorted(comments, key=lambda c: c["createdAt"])
+        requests.append(OpenChangeRequest(number, branch, [c["body"] for c in ordered]))
+    return requests
+
+
 class GitHub(Host):
     """Pull requests through the GitHub CLI (https://cli.github.com/manual/)."""
     name = "github"
@@ -253,6 +311,14 @@ class GitHub(Host):
         values = self._cli_json("pr", "list", "--state", "open", "--json", "headRefName", "--limit", "1000",
                                 empty_ok=True)
         return {p["headRefName"] for p in _dicts(values) if p.get("headRefName")} | self.pushed_branches()
+
+    def open_change_requests(self):
+        # https://cli.github.com/manual/gh_pr_list (--json number,headRefName,comments). How many comments
+        # `gh` returns for a long thread is not verified (SPK-HOST-03): what it returns is what is read.
+        args = ("pr", "list", "--state", "open", "--json", "number,headRefName,comments", "--limit", "1000")
+        # `gh` prints UTF-8 whatever the locale is, and the comments must come through as written.
+        values = self._cli_json(*args, empty_ok=True, encoding="utf-8")
+        return github_open_change_requests(values, f"`{self.cli} {' '.join(args)}`")
 
     def view(self, number):
         # https://cli.github.com/manual/gh_pr_view (--json with the fields in GITHUB_FIELDS)
@@ -386,6 +452,10 @@ class GitLab(Host):
                 break
         return names | self.pushed_branches()
 
+    def open_change_requests(self):
+        # Which `glab` calls list merge requests with their notes is not settled yet (SPK-HOST-02).
+        raise NotSupported("listing merge requests with their notes is not supported yet")
+
     def view(self, number):
         number, _ = _merge_args(number, "0" * 40)
         (mr,) = self._cli_json("mr", "view", number, "--output", "json")
@@ -451,13 +521,20 @@ def self_test():
                                     ('[{"a": 1}] text', True, False), ("", False, False),
                                     ('{"a": 1}\n{"a": 2}', False, False), ('{"a": 1}', False, True)]:
         host = Host(".")
-        host._cli = lambda *args, out=out: out
+        host._cli = lambda *args, out=out, **kwargs: out
         try:
             host._cli_json("x", "y", empty_ok=empty_ok)
             got = True
         except HostError as e:
             got = False if "`None x y`" in str(e) else str(e)
         expect(f"json output {out!r} (empty_ok={empty_ok})", got, readable)
+    # A `gh pr list` answer with its comments out of order: they come back oldest first.
+    listed = github_open_change_requests(_json_values(
+        '[{"number": 7, "headRefName": "us-pay-03-x", "comments": ['
+        '{"body": "PARKED: a question", "createdAt": "2026-01-01T10:05:00Z"},'
+        '{"body": "first", "createdAt": "2026-01-01T10:00:00Z"}]}]'), "`gh pr list`")
+    expect("github open change requests", listed,
+           [OpenChangeRequest(7, "us-pay-03-x", ["first", "PARKED: a question"])])
     try:
         GitHub(".").merge_argv(7, "abc")
         failures.append("a short sha was accepted")

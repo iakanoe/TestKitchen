@@ -8,7 +8,7 @@ status: ready
 code: ["template/scripts/hosts.py"]
 ---
 
-The host adapters let the workflow scripts work the same way on GitHub (pull requests through `gh`), GitLab (merge requests through `glab`), and the manual host (no CLI: a person reads and merges change requests). Each adapter lists the branches that open change requests and pushes claim, reads one change request with its checks in a host-neutral shape, and defines the one merge command an agent may run, pinned to the head commit. The epic also covers the CI and description templates installed per host (`template/github/`, `template/gitlab/`), the host settings the workflow needs, and `guide/hosts.md`, which documents the interface for adding a host.
+The host adapters let the workflow scripts work the same way on GitHub (pull requests through `gh`), GitLab (merge requests through `glab`), and the manual host (no CLI: a person reads and merges change requests). Each adapter lists the branches that open change requests and pushes claim, reads one change request with its checks in a host-neutral shape, lists the open change requests with their comments (GitHub only so far), and defines the one merge command an agent may run, pinned to the head commit. The epic also covers the CI and description templates installed per host (`template/github/`, `template/gitlab/`), the host settings the workflow needs, and `guide/hosts.md`, which documents the interface for adding a host.
 
 ## Boundaries
 
@@ -23,3 +23,4 @@ The host adapters let the workflow scripts work the same way on GitHub (pull req
 - SPK-HOST-01.
 - SPK-HOST-02.
 - SPK-HOST-03.
+- SPK-HOST-04.
