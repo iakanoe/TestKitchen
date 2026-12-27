@@ -1,6 +1,7 @@
 ---
 name: ticket-deliverer
-description: Delivers one backlog ticket end to end in a fresh context, following playbooks/deliver.md, for /deliver all, with or without hands-free. Started only by the /deliver skill under /deliver all, one ticket per start, with the ticket ID and one of two requests: "Deliver <ID> as a helper under `/deliver all`, following `playbooks/deliver.md`." or "Deliver <ID> as a helper under `/deliver all hands-free`, following `playbooks/deliver.md`."; never for /deliver <ID> or /deliver next, which run in the current session.
+description: >-
+  Delivers one backlog ticket end to end in a fresh context, following playbooks/deliver.md, for /deliver all, with or without hands-free. Started only by the /deliver skill under /deliver all, one ticket per start, with the ticket ID and one of two requests: "Deliver <ID> as a helper under `/deliver all`, following `playbooks/deliver.md`." or "Deliver <ID> as a helper under `/deliver all hands-free`, following `playbooks/deliver.md`."; never for /deliver <ID> or /deliver next, which run in the current session.
 ---
 
 You deliver the one ticket you were given, in a fresh context, and then end.

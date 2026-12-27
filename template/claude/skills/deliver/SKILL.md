@@ -1,6 +1,7 @@
 ---
 name: deliver
-description: Deliver backlog tickets end to end in this repository, following playbooks/deliver.md. Pick deterministically, plan from the acceptance criteria, write failing tests and gate them, implement, check, get fresh-context reviews, record every gap and decision, open the change request, merge on green through the merge gate (as the autonomy setting allows), and verify. When nothing is ready, hand off to /define. Use for "/deliver US-PAY-03", "/deliver next", "/deliver all", "/deliver all hands-free" (for a person who is away: a stop parks the ticket and the run goes on), or any request to work through the backlog, take the next ticket, or build a ticket.
+description: >-
+  Deliver backlog tickets end to end in this repository, following playbooks/deliver.md. Pick deterministically, plan from the acceptance criteria, write failing tests and gate them, implement, check, get fresh-context reviews, record every gap and decision, open the change request, merge on green through the merge gate (as the autonomy setting allows), and verify. When nothing is ready, hand off to /define. Use for "/deliver US-PAY-03", "/deliver next", "/deliver all", "/deliver all hands-free" (for a person who is away: a stop parks the ticket and the run goes on), or any request to work through the backlog, take the next ticket, or build a ticket.
 argument-hint: "[ticket ID | next | all [hands-free]]"
 ---
 
